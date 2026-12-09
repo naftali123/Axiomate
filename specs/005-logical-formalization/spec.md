@@ -41,12 +41,60 @@ argument.
 The output is meant to be judged and compared later (stages 6 and 7). This
 feature produces and checks formulas; it does not compare them.
 
+The work is split in two (decided 2026-12-09, see Clarifications):
+
+- **The logical skeleton** – negation, connectives and conditions, and the
+  spans that become atoms – is built by **deterministic rules** from a fixed
+  lexicon of cue words and a small grammar. No model takes part. A sentence
+  the rules cannot break down is flagged, never guessed.
+- **The atoms** – which catalog predicate each atom span expresses and which
+  words fill which places – are **proposed by a language model** and checked
+  by the deterministic gate.
+
+For the example, the rules produce `(A ∧ B) → C` with A = «יורד גשם»,
+B = «הכביש חלק», C = «ניסע לאט»; the model then fills A, B and C.
+
+The reason for the split: a mistake in the skeleton (a lost negation, a
+reversed condition) inverts what a sentence says and would lead the solver to
+the opposite verdict, so this part must not depend on a model. Choosing a
+predicate and its places needs an understanding of the words that rules
+cannot yet give in Hebrew, and every such choice can be checked against the
+sentence and the catalog.
+
 It covers pipeline stages 1 (ingestion, extended to Hebrew), 2
 (interpretation) and 3 (validation gate) for this domain. The constitution
 applies unchanged: a language model proposes, deterministic code decides
 (principle I).
 
 ## User Scenarios
+
+### Story 0 – Break a sentence into its logical skeleton (Priority: P1)
+
+A Hebrew sentence goes through fixed rules that find its negations,
+connectives and conditions and cut it into atom spans. The result is the same
+on every run and involves no model.
+
+**Why this priority**: the skeleton decides what a sentence asserts. It is
+fully deterministic and can be built and measured before any model is called.
+
+**Independent test**: run the rules on the development sentences and compare
+each skeleton with the confirmed one.
+
+**Acceptance scenarios**:
+
+1. **Given** «אם יורד גשם והכביש חלק, אז ניסע לאט», **when** it is broken
+   down, **then** the skeleton is `(A ∧ B) → C` with the three atom spans and
+   the cue spans «אם», «ו», «אז».
+2. **Given** a condition after its consequent («ניסע לאט אם יירד גשם»),
+   **when** it is broken down, **then** the condition is still the antecedent.
+3. **Given** a negation cue, **when** it is broken down, **then** the skeleton
+   holds a negation whose scope follows the grammar's rule, or the sentence is
+   flagged `ambiguous_scope` when the grammar lists the pattern as ambiguous.
+4. **Given** a sentence the grammar cannot break down, **when** it is broken
+   down, **then** it is flagged `unparsed_structure` and no model is asked to
+   build its structure.
+5. **Given** a sentence with no connective and no negation, **when** it is
+   broken down, **then** the skeleton is a single atom span.
 
 ### Story 1 – Check a proposed formula against its sentence (Priority: P1)
 
@@ -74,9 +122,9 @@ copy is caught and every correct formula passes.
 3. **Given** a sentence with a negation word («לא», «אין», «אינו», …) and a
    formula with no matching negation, **when** it is checked, **then** it is
    rejected.
-4. **Given** a formula with a connective that no cue word in the sentence
-   supports (an «או» read as "and", an implication with no «אם»), **when** it
-   is checked, **then** it is rejected.
+4. **Given** a candidate that does not keep the skeleton exactly (an atom
+   added or merged, a connective changed, such as an «או» read as "and"),
+   **when** it is checked, **then** it is rejected.
 5. **Given** a sentence with a hedge or modal word («אולי», «כנראה», «צריך»,
    «לדבריו»), **when** a formula without a matching flag is checked, **then**
    it is flagged.
@@ -177,18 +225,38 @@ correctness, on development sentences and separately on held-out sentences.
   III).
 - **FR-006**: Every atom MUST carry the span of the word that expresses its
   predicate (its trigger); every connective MUST carry the span of its cue
-  word, or be recorded as an assumption.
+  word (FR-027).
 - **FR-007**: Every atom MUST record its tense as stated in the sentence
   (past, present, future) or *unspecified* (principle VI). The sentence's
   publication date is the time it was said.
 - **FR-008**: Explicit quantifiers («כל», «אף», «רוב», …) are out of the first
   version: a sentence that uses one is flagged `quantified`.
 
-### Functional requirements – interpretation
+### Functional requirements – logical skeleton (deterministic)
 
-- **FR-009**: Candidate formulas MAY be proposed by a language model. The
-  model receives the sentence, the context needed to read it and the predicate
-  catalog, and only that; no information about the user or the project.
+- **FR-024**: The skeleton MUST be built by fixed rules: a versioned lexicon
+  of cue words for negation («לא», «אין», «אינו», «בלי», …), conjunction
+  («ו», «וגם», «אבל», «אך», …), disjunction («או»), condition («אם … (אז)»,
+  «בתנאי ש», «רק אם», «אלא אם») and biconditional («אם ורק אם»), including
+  their forms with prefix letters; and a small versioned grammar that orders
+  them and cuts the sentence into atom spans.
+- **FR-025**: The skeleton builder MUST be deterministic, MUST NOT call a
+  model, and MUST record the lexicon and grammar versions with every
+  skeleton.
+- **FR-026**: A sentence the grammar cannot break down MUST be flagged
+  `unparsed_structure`; a sentence that matches a pattern the grammar lists as
+  ambiguous MUST be flagged `ambiguous_scope`. In both cases no structure is
+  proposed by any other means.
+- **FR-027**: Every connective in the skeleton MUST carry the span of its cue
+  word; a connective with no cue word is not produced.
+
+### Functional requirements – interpretation (atoms)
+
+- **FR-009**: For each atom span of a skeleton, a language model MAY propose
+  the predicate and the place for each argument. The model receives the
+  sentence, the atom spans, the context needed to read them and the predicate
+  catalog, and only that; no information about the user or the project. The
+  model never proposes or changes the skeleton.
 - **FR-010**: The system, not the model, MUST locate every quoted span in the
   stored text and compute its offsets. A quote not found verbatim in the
   sentence is rejected.
@@ -204,14 +272,16 @@ correctness, on development sentences and separately on held-out sentences.
 
 - **FR-014**: Every candidate formula MUST pass the gate before it is stored.
   The gate MUST be deterministic and MUST NOT call a model.
-- **FR-015**: The gate MUST reject a formula when: a predicate is not in the
+- **FR-015**: The gate MUST reject an atom when: its predicate is not in the
   catalog; a place number is not one of the predicate's; a quoted argument or
-  trigger is not in the sentence; a trigger is not one of the catalog's words
-  for that predicate; a connective's cue word is not in the sentence or is not
-  a cue for that connective.
-- **FR-016**: The gate MUST reject a formula that leaves out a negation or a
-  condition present in the sentence: every negation cue and every conditional
-  cue in the sentence must be used by the formula or covered by a flag.
+  trigger is not in the sentence; the trigger or an argument lies outside the
+  atom's span; the trigger is not one of the catalog's words for that
+  predicate.
+- **FR-016**: The gate MUST reject a candidate that does not keep the
+  skeleton exactly: one atom per atom span, no connective added, removed or
+  changed. As a safeguard on the rules themselves, every negation cue and
+  every conditional cue in the sentence must be used by the skeleton or
+  covered by a flag.
 - **FR-017**: The gate MUST flag a formula when the sentence holds a hedge,
   modal, reported-speech or quantifier word from a fixed lexicon and the
   formula carries no matching flag; and when it matches a fixed list of
@@ -245,8 +315,11 @@ correctness, on development sentences and separately on held-out sentences.
 - **Predicate catalog**: a versioned set of predicates.
 - **Atom**: a predicate, its trigger span, tense, and an argument or
   *unspecified* for each place.
-- **Formula**: a tree of atoms and connectives, each connective with its cue
-  span; plus flags and assumptions, as for a claim.
+- **Skeleton**: the connective tree of a sentence with an atom span at each
+  leaf and a cue span on each connective, with its lexicon and grammar
+  versions; built by rules only.
+- **Formula**: a skeleton whose atom spans are filled with atoms; plus flags
+  and assumptions, as for a claim.
 - **Gate outcome**, **model reply record** and **run**: as in spec 002.
 
 ## Out of scope
@@ -256,7 +329,8 @@ correctness, on development sentences and separately on held-out sentences.
 - Quantifiers, modal and temporal operators (flagged, not formalized).
 - Questions, commands and wishes (flagged, not formalized).
 - Languages other than Hebrew for this domain.
-- A rule-based producer that replaces the model (see clarification Q2).
+- Rules that fill atoms. They may be added later for simple patterns as the
+  catalog grows; in this feature atoms come from the model only.
 - Any change to the financial pipeline of specs 001–002.
 
 ## Success criteria
@@ -276,6 +350,13 @@ Thresholds are proposals until approved.
   pass the gate.
 - **SC-006**: every exported formula is accepted by the solver as well-formed.
 - **SC-007**: a second run makes no model call and leaves the store unchanged.
+- **SC-008 (skeleton precision)**: on the held-out sentences, at least 98% of
+  the skeletons the rules produce (not flagged) are equivalent to the
+  confirmed skeleton.
+- **SC-009 (skeleton coverage)**: on the held-out sentences that have a
+  confirmed formula, the rules produce a skeleton for at least 60%.
+- **SC-010 (atom precision)**: on the held-out sentences, at least 95% of the
+  atoms that pass the gate are the same as the confirmed atom for that span.
 
 Precision is set above coverage on purpose (principle IV).
 
@@ -301,6 +382,10 @@ strategy is in [../verification.md](../verification.md).
 | Formulas are right (SC-001) | Solver equivalence with the confirmed formula | Held-out set | ≥ 95% |
 | Enough is formalized (SC-002) | Solver equivalence with the confirmed formula | Held-out set | ≥ 50% |
 | Flags are not bypassed (SC-003) | Outcome on sentences labelled as flag | Held-out set | ≥ 95% not passed |
+| The skeleton is right (SC-008) | Solver equivalence with the confirmed skeleton, atom spans as variables | Held-out set | ≥ 98% |
+| The rules break down enough (SC-009) | Share of sentences with a confirmed formula that get a skeleton | Held-out set | ≥ 60% |
+| Atoms are right (SC-010) | Compare each passed atom with the confirmed atom for its span | Held-out set | ≥ 95% |
+| The skeleton is deterministic | Run the rules twice | All sentences | Identical skeletons |
 | Output is well-formed (SC-006) | Load every export into the solver | All stored formulas | 100% |
 | Runs are reproducible (SC-007) | Run twice; count calls; compare exports | Development set with stored replies | No call on the second run; exports identical |
 | Nothing is silently dropped | Count outcomes | Any run | Passed + flagged + rejected = proposed |
@@ -336,8 +421,8 @@ strategy is in [../verification.md](../verification.md).
 
 - **Spec 001 amendment**: Hebrew plain-text documents with general provenance
   (FR-001, FR-002).
-- **Model service**: as in spec 002 (Claude through Anthropic's API), unless
-  Q2 decides otherwise.
+- **Model service**: as in spec 002 (Claude through Anthropic's API), for
+  atoms only.
 - **Solver**: a standard SMT or SAT solver, used for export checks and for the
   equivalence measure. Chosen in the plan.
 - **Hebrew morphology**: the gate matches words through the inflected forms
@@ -352,22 +437,31 @@ Open, to be decided before approval:
 - **Q1 – Source of real sentences.** Proposed: an open-licence Hebrew source
   with clear provenance (for example Hebrew Wikipedia, CC BY-SA). Alternatives:
   news under an open licence, or constructed sentences only.
-- **Q2 – Who proposes formulas.** Proposed: a language model, as constitution
-  principle I allows, with every reply stored and every decision made by the
-  deterministic gate. Alternative: a rule-based producer (fixed grammar and
-  cue lexicon), fully deterministic but with much lower coverage on free
-  text. A middle path is to build the rule-based producer for connectives
-  only and let the model fill atoms.
 - **Q3 – First catalog.** Proposed: about 60–100 predicates, chosen from the
   development sentences, with place structures adapted from the Lojban root
   list where one fits. Whether the Lojban list's licence allows this is
   checked in the plan.
 - **Q4 – Thresholds.** Proposed as in Success criteria: 95% precision, 50%
-  coverage, 95% no false pass; 100% and 98% for the gate.
+  coverage, 95% no false pass; 100% and 98% for the gate; 98% skeleton
+  precision, 60% skeleton coverage, 95% atom precision. If skeleton coverage
+  falls short, the answer is to widen the grammar or lower the threshold,
+  never to let a model build the structure.
+
+Resolved on 2026-12-09:
+
+- **Q2 – Who proposes formulas.** Deterministic rules build the logical
+  skeleton; a language model only fills its atoms. Alternatives considered: a
+  model proposing whole formulas (rejected: an error in a connective or a
+  negation inverts the meaning, and the structure would then rest on a model);
+  rules only (rejected for now: no reliable Hebrew parser for choosing
+  predicates and places). Consequences: sentences the rules cannot break down
+  are flagged `unparsed_structure`, which lowers coverage; the skeleton,
+  catalog and gate can be built and measured without a model.
 
 ## Constitution check
 
-- I (model proposes, code decides): FR-009, FR-014; Q2.
+- I (model proposes, code decides): FR-009, FR-014, FR-025; Q2 – the
+  logical structure involves no model at all.
 - II (traceability): FR-005, FR-006, FR-010, FR-020.
 - III (no silent assumptions): FR-005, FR-006 (implicit referents and cues are
   assumptions).
