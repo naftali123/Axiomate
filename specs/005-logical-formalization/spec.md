@@ -1,0 +1,380 @@
+# Feature Specification: Logical Formalization of General Hebrew Sentences
+
+**Feature**: `005-logical-formalization`
+**Created**: 2026-12-09
+**Status**: Draft – awaiting approval
+**Domain**: General Hebrew text (a second domain, beside corporate financial disclosures)
+**Builds on**: [001-claim-foundation](../001-claim-foundation/spec.md),
+[002-interpretation-gate](../002-interpretation-gate/spec.md)
+
+## Purpose
+
+Specs 001 and 002 turn a sentence into one atomic financial claim: a metric, a
+value and a period. They cannot express how statements combine ("if … then",
+"and", "or", "not"), and they read only sentences that hold a figure.
+
+This feature turns a general Hebrew sentence into a **formula in predicate
+logic**:
+
+- **Atoms** are predicates with numbered places, taken from a fixed,
+  versioned predicate catalog. A predicate's places have fixed roles, in the
+  manner of Lojban root words: `travel(x1 traveller, x2 destination,
+  x3 origin, x4 route, x5 means)`.
+- **Arguments** fill places. Each filled argument is an exact span of the
+  sentence. A place the sentence does not fill is marked *unspecified*, never
+  guessed.
+- **Connectives** join atoms: negation, and, or, if-then, if-and-only-if.
+
+Example: «אם יורד גשם והכביש חלק, אז ניסע לאט» becomes
+
+```
+( rain(x1=unspecified) ∧ slippery(x1="הכביש") ) → travel_slowly(x1=we, x2=unspecified)
+   trigger «יורד גשם»      trigger «חלק»               trigger «ניסע לאט»
+   cues: «אם» → implies, «ו» → and
+```
+
+`rain(x1 place)`, `slippery(x1 surface)` and `travel_slowly(x1 traveller,
+x2 destination)` are catalog predicates. The subject of «ניסע» ("we") is not
+a word in the sentence, so it is recorded as an assumption, not as a quoted
+argument.
+
+The output is meant to be judged and compared later (stages 6 and 7). This
+feature produces and checks formulas; it does not compare them.
+
+It covers pipeline stages 1 (ingestion, extended to Hebrew), 2
+(interpretation) and 3 (validation gate) for this domain. The constitution
+applies unchanged: a language model proposes, deterministic code decides
+(principle I).
+
+## User Scenarios
+
+### Story 1 – Check a proposed formula against its sentence (Priority: P1)
+
+A candidate formula arrives for a sentence. Before it is stored, fixed rules
+check that every predicate, argument and connective in it rests on words that
+are actually in the sentence, and that no negation or condition in the
+sentence was dropped.
+
+**Why this priority**: as in spec 002, this is the safeguard that makes a
+model usable at all. It is deterministic and can be built and verified before
+any model is called.
+
+**Independent test**: submit correct formulas and copies with one element
+changed (a dropped negation, a swapped place, a changed connective, a wrong
+predicate, an argument not in the sentence) and confirm that every changed
+copy is caught and every correct formula passes.
+
+**Acceptance scenarios**:
+
+1. **Given** a formula whose predicates, arguments and connectives are all
+   backed by the sentence, **when** it is checked, **then** it passes.
+2. **Given** a formula with an argument that is not a verbatim span of the
+   sentence, **when** it is checked, **then** it is rejected, naming the atom
+   and place.
+3. **Given** a sentence with a negation word («לא», «אין», «אינו», …) and a
+   formula with no matching negation, **when** it is checked, **then** it is
+   rejected.
+4. **Given** a formula with a connective that no cue word in the sentence
+   supports (an «או» read as "and", an implication with no «אם»), **when** it
+   is checked, **then** it is rejected.
+5. **Given** a sentence with a hedge or modal word («אולי», «כנראה», «צריך»,
+   «לדבריו»), **when** a formula without a matching flag is checked, **then**
+   it is flagged.
+6. **Given** a predicate that is not in the catalog, or a place number the
+   predicate does not have, **when** it is checked, **then** it is rejected.
+
+### Story 2 – Formalize sentences from a stored Hebrew text (Priority: P2)
+
+A user stores a Hebrew text and asks for its sentences to be formalized. Each
+sentence gets a formula, a flag with a reason code, or both. Running the same
+request again gives the same result without calling the model.
+
+**Why this priority**: this is the capability the feature exists for.
+
+**Independent test**: formalize one stored text twice and confirm that each
+sentence has an outcome, each stored formula traces to its sentence, and the
+second run makes no model call and changes nothing.
+
+**Acceptance scenarios**:
+
+1. **Given** a stored Hebrew text, **when** formalization runs, **then** every
+   sentence gets exactly one recorded outcome: a passed formula, a flagged
+   formula, or a rejection.
+2. **Given** a sentence that needs a predicate outside the catalog, **when** it
+   is formalized, **then** it is flagged `unknown_predicate`, not mapped to the
+   nearest predicate.
+3. **Given** a sentence whose negation or connective scope can be read two ways,
+   **when** it is formalized, **then** it is flagged `ambiguous_scope`, not
+   resolved silently.
+4. **Given** an argument that is a pronoun or an implicit subject, **when** it
+   is formalized, **then** the referent is recorded as an assumption with its
+   origin, or the place is flagged `unresolved_reference`.
+5. **Given** a text already formalized with the same model, instructions and
+   catalog version, **when** formalization runs again, **then** stored replies
+   are reused, no call is made and the store does not change.
+
+### Story 3 – Read the result as logic (Priority: P3)
+
+A user reads a stored formula in a readable form and can hand it to a standard
+logic solver.
+
+**Independent test**: export the formulas of the evaluation set in solver
+input form and confirm that a solver loads every one without error.
+
+**Acceptance scenarios**:
+
+1. **Given** a stored formula, **when** it is shown, **then** it reads as a
+   formula with each atom's predicate, its places and the quoted words.
+2. **Given** a stored formula, **when** it is exported, **then** the export is
+   accepted by a standard solver as well-formed input.
+
+### Story 4 – Report how well it works (Priority: P3)
+
+A maintainer runs an evaluation and gets precision, coverage and flag
+correctness, on development sentences and separately on held-out sentences.
+
+### Edge cases
+
+- A condition without «אז»: «אם יירד גשם ניסע לאט».
+- A condition after the consequent: «ניסע לאט אם יירד גשם».
+- «אלא אם», «רק אם», «בתנאי ש».
+- A prefixed conjunction or negation: «והכביש», «שלא».
+- «אבל», «אך», «למרות ש» (and, with a contrast the logic does not keep).
+- «או» meant as exclusive or.
+- Double negation: «לא נכון שהוא לא בא».
+- Negation with an unclear scope: «הוא לא בא ודיבר».
+- An implicit subject in the verb: «ניסע», «הלכתי».
+- A pronoun pointing to an earlier sentence: «הוא».
+- Reported speech: «השר אמר שהמחירים יירדו».
+- Quantifiers: «כל», «אף», «חלק מ», «רוב».
+- Habitual or generic statements: «כשיורד גשם הכביש חלק».
+- A question, a command or a wish (not a statement).
+- Presupposition: «הוא הפסיק לעשן».
+- A sentence with no predicate in the catalog at all.
+
+## Requirements
+
+### Functional requirements – input
+
+- **FR-001**: The system MUST accept general Hebrew documents as plain text,
+  with provenance: source, publication date and language. This requires an
+  amendment to spec 001, which today accepts only English filings with
+  company and fiscal-period provenance.
+- **FR-002**: The system MUST split Hebrew text into sentences by fixed rules,
+  recorded with a rules version, as spec 001 does for English.
+
+### Functional requirements – representation
+
+- **FR-003**: The system MUST keep a **predicate catalog**: each predicate has
+  an id, a Hebrew gloss, a fixed list of numbered places with a role each, and
+  the Hebrew words that may express it (lemmas and inflected forms). The
+  catalog is versioned; every formula records the catalog version it uses.
+- **FR-004**: A **formula** MUST be a tree whose leaves are atoms and whose
+  inner nodes are the connectives `not`, `and`, `or`, `implies` and `iff`.
+- **FR-005**: An **atom** MUST name one catalog predicate and, for each place,
+  either an argument or the mark *unspecified*. An argument is either a quoted
+  span of the sentence or a referent recorded as an assumption (principle
+  III).
+- **FR-006**: Every atom MUST carry the span of the word that expresses its
+  predicate (its trigger); every connective MUST carry the span of its cue
+  word, or be recorded as an assumption.
+- **FR-007**: Every atom MUST record its tense as stated in the sentence
+  (past, present, future) or *unspecified* (principle VI). The sentence's
+  publication date is the time it was said.
+- **FR-008**: Explicit quantifiers («כל», «אף», «רוב», …) are out of the first
+  version: a sentence that uses one is flagged `quantified`.
+
+### Functional requirements – interpretation
+
+- **FR-009**: Candidate formulas MAY be proposed by a language model. The
+  model receives the sentence, the context needed to read it and the predicate
+  catalog, and only that; no information about the user or the project.
+- **FR-010**: The system, not the model, MUST locate every quoted span in the
+  stored text and compute its offsets. A quote not found verbatim in the
+  sentence is rejected.
+- **FR-011**: The model's reply MUST be stored unchanged under a key made of
+  the request's hash, the model version, the instruction version and the
+  catalog version. A run with the same key MUST reuse it and make no call.
+- **FR-012**: Stored replies for the evaluation sentences MUST be kept in the
+  repository, so tests and evaluation run without the model.
+- **FR-013**: A failed or unreadable reply MUST store nothing, MUST be
+  reported, and MUST NOT stop the rest of the text.
+
+### Functional requirements – validation gate
+
+- **FR-014**: Every candidate formula MUST pass the gate before it is stored.
+  The gate MUST be deterministic and MUST NOT call a model.
+- **FR-015**: The gate MUST reject a formula when: a predicate is not in the
+  catalog; a place number is not one of the predicate's; a quoted argument or
+  trigger is not in the sentence; a trigger is not one of the catalog's words
+  for that predicate; a connective's cue word is not in the sentence or is not
+  a cue for that connective.
+- **FR-016**: The gate MUST reject a formula that leaves out a negation or a
+  condition present in the sentence: every negation cue and every conditional
+  cue in the sentence must be used by the formula or covered by a flag.
+- **FR-017**: The gate MUST flag a formula when the sentence holds a hedge,
+  modal, reported-speech or quantifier word from a fixed lexicon and the
+  formula carries no matching flag; and when it matches a fixed list of
+  scope-ambiguity patterns (for example a negation followed by «ו» or «או»).
+- **FR-018**: The gate MUST give each candidate exactly one outcome –
+  `passed`, `flagged` (stored as not formalizable, with reason codes) or
+  `rejected` (not stored) – and record the outcome, the check that decided it
+  and the atom, place or connective concerned.
+- **FR-019**: When evidence is missing the gate MUST flag, never fill the gap
+  itself (principle IV).
+
+### Functional requirements – output
+
+- **FR-020**: Stored formulas MUST be append-only, like every other table, and
+  MUST be traceable to the sentence and to every quoted span.
+- **FR-021**: The system MUST render a formula in a readable form and export
+  it in a standard solver input format.
+
+### Functional requirements – evaluation
+
+- **FR-022**: Development and held-out sentences MUST be listed in a split
+  file; held-out sentences MUST NOT be used to write the catalog, the
+  instructions or the gate's lexicons.
+- **FR-023**: The evaluation report MUST state each number, the data it was
+  measured on and its threshold.
+
+### Key entities
+
+- **Predicate**: an id, a gloss, numbered places with roles, and its Hebrew
+  words.
+- **Predicate catalog**: a versioned set of predicates.
+- **Atom**: a predicate, its trigger span, tense, and an argument or
+  *unspecified* for each place.
+- **Formula**: a tree of atoms and connectives, each connective with its cue
+  span; plus flags and assumptions, as for a claim.
+- **Gate outcome**, **model reply record** and **run**: as in spec 002.
+
+## Out of scope
+
+- Comparing formulas, entailment, contradiction or any verdict (stages 6–7).
+- Coreference across sentences; entity identity across documents.
+- Quantifiers, modal and temporal operators (flagged, not formalized).
+- Questions, commands and wishes (flagged, not formalized).
+- Languages other than Hebrew for this domain.
+- A rule-based producer that replaces the model (see clarification Q2).
+- Any change to the financial pipeline of specs 001–002.
+
+## Success criteria
+
+Thresholds are proposals until approved.
+
+- **SC-001 (precision)**: on the held-out sentences, at least 95% of the passed
+  formulas are logically equivalent to the confirmed formula.
+- **SC-002 (coverage)**: on the held-out sentences that have a confirmed
+  formula, at least 50% get a passed formula that is equivalent to it.
+- **SC-003 (no false pass)**: on held-out sentences whose confirmed label is a
+  flag (hedged, ambiguous, quantified, out of catalog), at least 95% do not
+  pass.
+- **SC-004**: every deliberately corrupted formula is caught by the gate with
+  the expected reason code.
+- **SC-005**: at least 98% of the confirmed formulas of the development set
+  pass the gate.
+- **SC-006**: every exported formula is accepted by the solver as well-formed.
+- **SC-007**: a second run makes no model call and leaves the store unchanged.
+
+Precision is set above coverage on purpose (principle IV).
+
+## Verification
+
+This feature covers stages 1–3 for general Hebrew text. The project-wide
+strategy is in [../verification.md](../verification.md).
+
+**Definitions**
+
+- Two atoms are *the same* when they have the same predicate and, place by
+  place, the same argument: the same quoted span, the same recorded referent,
+  or both *unspecified*.
+- Two formulas are *equivalent* when, with same atoms mapped to the same
+  propositional variable, a solver proves each implies the other. Equivalence
+  is checked by the solver, not by comparing text, so `q ∧ p` equals `p ∧ q`.
+- *Precision*, *coverage* and *no false pass* are as in SC-001 to SC-003.
+
+| What is verified | Method | Data | Threshold |
+|---|---|---|---|
+| The gate catches wrong formulas (SC-004) | Submit corrupted copies of confirmed formulas | A deterministic generator, at least 10 per kind: negation dropped, negation added, connective changed, places swapped, predicate changed, argument not in sentence, flag removed | 100%, each with the expected code |
+| The gate lets correct formulas through (SC-005) | Submit confirmed formulas | Development set | ≥ 98% pass |
+| Formulas are right (SC-001) | Solver equivalence with the confirmed formula | Held-out set | ≥ 95% |
+| Enough is formalized (SC-002) | Solver equivalence with the confirmed formula | Held-out set | ≥ 50% |
+| Flags are not bypassed (SC-003) | Outcome on sentences labelled as flag | Held-out set | ≥ 95% not passed |
+| Output is well-formed (SC-006) | Load every export into the solver | All stored formulas | 100% |
+| Runs are reproducible (SC-007) | Run twice; count calls; compare exports | Development set with stored replies | No call on the second run; exports identical |
+| Nothing is silently dropped | Count outcomes | Any run | Passed + flagged + rejected = proposed |
+
+**Data collection**
+
+- **Sentences**: about 300, split into a development set (about 200) and a
+  held-out set (about 100), chosen by a fixed rule before formalization is
+  built. About a third are constructed sentences that cover every connective,
+  cue word and edge case listed above; the rest are real sentences from an
+  open-licence Hebrew source (see Q1), with provenance recorded as for the
+  filings.
+- **Confirmed formulas**: every label takes judgment, so each is confirmed by
+  a person (verification.md, "Confirmed labels"). A label may be drafted by a
+  model or a script but counts only once a person confirms it. A sentence's
+  label is either a formula or a flag with its reason code.
+- **Labelling guide**: written before labelling starts, with the catalog and
+  one worked example per connective and per flag.
+
+**What these numbers will not show**
+
+- Equivalence is judged against one confirmed reading. A sentence with two
+  reasonable readings should be labelled as a flag; if a person missed the
+  second reading, the numbers do not show it.
+- About 100 held-out sentences give a rough estimate: one error moves
+  precision by about one point.
+- Coverage depends on the catalog's size: a sentence outside the catalog is a
+  correct flag, but lowers coverage.
+- Whether formulas from different sentences can be compared (the purpose of
+  the catalog) is not measured here; it belongs to stages 6 and 7.
+
+## Dependencies and assumptions
+
+- **Spec 001 amendment**: Hebrew plain-text documents with general provenance
+  (FR-001, FR-002).
+- **Model service**: as in spec 002 (Claude through Anthropic's API), unless
+  Q2 decides otherwise.
+- **Solver**: a standard SMT or SAT solver, used for export checks and for the
+  equivalence measure. Chosen in the plan.
+- **Hebrew morphology**: the gate matches words through the inflected forms
+  listed in the catalog and a fixed list of prefix letters («ו», «ה», «ש», «ב»,
+  «כ», «ל», «מ»), with no external morphological tool. The plan may revise
+  this if the forms prove too many to list.
+
+## Clarifications
+
+Open, to be decided before approval:
+
+- **Q1 – Source of real sentences.** Proposed: an open-licence Hebrew source
+  with clear provenance (for example Hebrew Wikipedia, CC BY-SA). Alternatives:
+  news under an open licence, or constructed sentences only.
+- **Q2 – Who proposes formulas.** Proposed: a language model, as constitution
+  principle I allows, with every reply stored and every decision made by the
+  deterministic gate. Alternative: a rule-based producer (fixed grammar and
+  cue lexicon), fully deterministic but with much lower coverage on free
+  text. A middle path is to build the rule-based producer for connectives
+  only and let the model fill atoms.
+- **Q3 – First catalog.** Proposed: about 60–100 predicates, chosen from the
+  development sentences, with place structures adapted from the Lojban root
+  list where one fits. Whether the Lojban list's licence allows this is
+  checked in the plan.
+- **Q4 – Thresholds.** Proposed as in Success criteria: 95% precision, 50%
+  coverage, 95% no false pass; 100% and 98% for the gate.
+
+## Constitution check
+
+- I (model proposes, code decides): FR-009, FR-014; Q2.
+- II (traceability): FR-005, FR-006, FR-010, FR-020.
+- III (no silent assumptions): FR-005, FR-006 (implicit referents and cues are
+  assumptions).
+- IV (flag rather than guess): FR-008, FR-016, FR-017, FR-019; SC-003.
+- V (reproducibility): FR-011, FR-012, SC-007.
+- VI (time-indexed claims): FR-007.
+- VII (inconsistency is not falsehood): no verdicts in this feature.
+- VIII (verified, test-first): the Verification section fixes method, data
+  and thresholds; the held-out set is chosen before the stage is built.
+- IX (status page): updated with this draft.
