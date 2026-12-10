@@ -2,7 +2,7 @@
 
 **Feature**: `005-logical-formalization`
 **Created**: 2026-12-09
-**Status**: Draft – awaiting approval
+**Status**: Clarified 2026-12-10 – all questions resolved; awaiting approval of the spec
 **Domain**: General Hebrew text (a second domain, beside corporate financial disclosures)
 **Builds on**: [001-claim-foundation](../001-claim-foundation/spec.md),
 [002-interpretation-gate](../002-interpretation-gate/spec.md)
@@ -335,7 +335,7 @@ correctness, on development sentences and separately on held-out sentences.
 
 ## Success criteria
 
-Thresholds are proposals until approved.
+Thresholds approved 2026-12-10 (Q4).
 
 - **SC-001 (precision)**: on the held-out sentences, at least 95% of the passed
   formulas are logically equivalent to the confirmed formula.
@@ -396,7 +396,7 @@ strategy is in [../verification.md](../verification.md).
   held-out set (about 100), chosen by a fixed rule before formalization is
   built. About a third are constructed sentences that cover every connective,
   cue word and edge case listed above; the rest are real sentences from an
-  open-licence Hebrew source (see Q1), with provenance recorded as for the
+  Hebrew Wikipedia (Q1), with provenance recorded as for the
   filings.
 - **Confirmed formulas**: every label takes judgment, so each is confirmed by
   a person (verification.md, "Confirmed labels"). A label may be drafted by a
@@ -432,20 +432,21 @@ strategy is in [../verification.md](../verification.md).
 
 ## Clarifications
 
-Open, to be decided before approval:
+Resolved on 2026-12-10:
 
-- **Q1 – Source of real sentences.** Proposed: an open-licence Hebrew source
-  with clear provenance (for example Hebrew Wikipedia, CC BY-SA). Alternatives:
-  news under an open licence, or constructed sentences only.
-- **Q3 – First catalog.** Proposed: about 60–100 predicates, chosen from the
-  development sentences, with place structures adapted from the Lojban root
-  list where one fits. Whether the Lojban list's licence allows this is
-  checked in the plan.
-- **Q4 – Thresholds.** Proposed as in Success criteria: 95% precision, 50%
-  coverage, 95% no false pass; 100% and 98% for the gate; 98% skeleton
-  precision, 60% skeleton coverage, 95% atom precision. If skeleton coverage
-  falls short, the answer is to widen the grammar or lower the threshold,
-  never to let a model build the structure.
+- **Q1 – Source of real sentences.** Hebrew Wikipedia (CC BY-SA), with
+  provenance recorded for every sentence (article, revision, retrieval date,
+  hash). About a third of the set stays constructed sentences that cover every
+  connective, cue word and edge case.
+- **Q3 – First catalog.** About 60–100 predicates, chosen from the
+  development sentences only, with place structures adapted from the Lojban
+  root list where one fits. Whether the Lojban list's licence allows this is
+  checked in the plan; if it does not, place structures are written afresh.
+- **Q4 – Thresholds.** As in Success criteria: 95% precision, 50% coverage,
+  95% no false pass; 100% and 98% for the gate; 98% skeleton precision, 60%
+  skeleton coverage, 95% atom precision. If skeleton coverage falls short,
+  the answer is to widen the grammar or lower the threshold, never to let a
+  model build the structure.
 
 Resolved on 2026-12-09:
 
