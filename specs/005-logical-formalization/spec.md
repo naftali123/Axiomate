@@ -2,7 +2,7 @@
 
 **Feature**: `005-logical-formalization`
 **Created**: 2026-12-09
-**Status**: Clarified 2026-12-10 – all questions resolved; awaiting approval of the spec
+**Status**: Approved 2026-12-10
 **Domain**: General Hebrew text (a second domain, beside corporate financial disclosures)
 **Builds on**: [001-claim-foundation](../001-claim-foundation/spec.md),
 [002-interpretation-gate](../002-interpretation-gate/spec.md)
