@@ -1,14 +1,16 @@
 # Data Model: Claim Interpretation and Validation Gate
 
-The claim, flag and assumption records of spec 001 are unchanged. This feature
-adds the records below. All are append-only.
+The document, claim, atom, argument, flag and assumption records, the catalog
+and the value types are those of spec 001. This feature adds the records
+below. All are append-only.
 
 ## Model reply (file)
 
 | Field | Type | Notes |
 |---|---|---|
-| key | text | SHA-256 of instruction version, model id and request text |
+| key | text | SHA-256 of instruction version, model id, catalog version and request text |
 | instruction_version | text | Version of the instructions |
+| catalog_version | text | Version of the catalog the instructions describe |
 | model | text | Model id requested |
 | served_model | text | Model id the service reported |
 | request_text | text | Exactly what was sent: segment and marked context |
@@ -19,22 +21,32 @@ A file never changes once written.
 
 ## Candidate (inside a reply)
 
-The claim fields of spec 001 except `document_id`, `segment_index`,
-`span_start`, `span_end`, `said_on`, `status`, plus `quote`, `flags` and
-`assumptions`. Any claim field may be null. `company_cik` may be null, meaning
-the document's publisher.
+| Field | Notes |
+|---|---|
+| quote, quote_occurrence | As before: copied from the segment; which occurrence |
+| predicate | `revenue`, `net_income`, `earnings_per_share`, `operating_cash_flow` or `financial_figure` |
+| negated | true when the text denies the figure; the claim's tree is then `not(atom)` |
+| places | Keyed by place number. Each: `{"state": "given", "value": …}`, `{"state": "unspecified"}` or `{"state": "absent"}`; values in the shapes of spec 001's value types |
+| flags | Each with reason, and the place it concerns or none |
+| assumptions | Each with statement, and the place it supports or none (the predicate) |
 
-## Interpretation run (database)
+The shape is deliberately looser than the claim rules: any place may be
+unspecified. Place 1 (company) may be left unspecified for the system to fill
+with the filing's publisher. What is acceptable is decided by the gate and the
+claim store, never by the reply format.
+
+## Run (database; shared with spec 005)
 
 | Field | Type | Notes |
 |---|---|---|
-| id | text | SHA-256 of document id, instruction version, model id |
+| id | text | SHA-256 of producer, document id, instruction version, model id, catalog version |
+| producer | enum | `financial` (this feature), `formal` (spec 005) |
 | document_id | text | |
-| instruction_version, model | text | |
+| instruction_version, model, catalog_version | text | |
 | segments_selected | integer | |
 | calls_made, replies_reused, replies_failed | integer | |
 
-## Candidate outcome (database)
+## Outcome (database; shared with spec 005)
 
 | Field | Type | Notes |
 |---|---|---|
@@ -43,8 +55,8 @@ the document's publisher.
 | reply_key | text | |
 | seq | integer | Position of the candidate in the reply |
 | outcome | enum | `passed`, `flagged`, `rejected` |
-| check | text | The check that decided: `quote`, `schema`, `value`, `sign`, `scale`, `period`, `metric`, `hedge`, `duplicate`, or empty for `passed` |
-| field | text | The claim field concerned; optional |
+| check | text | The check that decided: `quote`, `schema`, `catalog`, `value`, `sign`, `scale`, `period`, `predicate`, `hedge`, `duplicate`, or empty for `passed`; spec 005 adds its own |
+| atom_index, place | integer | What the check concerned; optional |
 | claim_id | text | Set when a claim was stored |
 
 Rule: for every run, passed + flagged + rejected equals the number of
@@ -55,24 +67,39 @@ candidates in its replies.
 | Field | Type | Notes |
 |---|---|---|
 | outcome | enum | As above |
-| check, field, message | text | For a rejection |
-| flags | list | Flags the gate adds, with reason codes from spec 001 |
+| check, atom_index, place, message | | For a rejection |
+| flags | list | Flags the gate adds, each naming its atom and place |
 
-Gate flags use the existing reason codes: `missing_background` (scale without
-evidence), `underspecified_time` (period without evidence), `unmapped_metric`
-(metric without evidence, or a component of a metric),
-`hedged_or_conditional`, `reported_speech`, `implicit_scope`.
+Gate flags use the reason codes of spec 001: `missing_background` (scale
+without evidence), `underspecified_time` (period without evidence),
+`unmapped_metric` (predicate without evidence, a component of a metric, or
+`financial_figure`), `hedged_or_conditional`, `reported_speech`,
+`implicit_scope`.
+
+## Which checks apply where
+
+| Check | Applies to |
+|---|---|
+| `value`, `sign`, `scale`, `hedge` (approximation) | Every `amount` place with a given value |
+| `period` | Every `period` place with a given value |
+| `predicate` | The atom's predicate, through its catalog trigger terms |
+| `hedge` (forward-looking) | The `nature` place |
+| `hedge` (conditional, reported speech) | The claim as a whole |
 
 ## Evaluation report (file)
 
 | Field | Notes |
 |---|---|
 | data set | `development` or `held_out`, with the list of filings |
-| instruction_version, model | |
-| tagged figures | Count for the four metrics |
+| instruction_version, model, catalog_version | |
+| tagged figures | Count for the four predicates |
 | claims citing a tagged figure | Passed claims only |
 | precision, coverage, pass rate | Each with numerator, denominator and threshold |
 | disagreements | Each wrong claim with its tag, for review |
+
+A tag agrees with a claim when the tag's concept maps to the claim's
+predicate, the tag's value equals the amount's base value, and the tag's period
+equals the period place.
 
 ## Split file
 

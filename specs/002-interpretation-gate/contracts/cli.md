@@ -6,13 +6,18 @@ The rules of spec 001's contract apply: JSON in and out, exit 0 on success.
 
 Runs the gate on one claim without storing it.
 
-- Success: `{"outcome": "passed"|"flagged"|"rejected", "check", "field",
-  "message", "flags": [...]}`. A rejection is a successful check: exit 0.
-- Errors: `schema_invalid`, `document_not_found`, `unreadable_file`.
+Input: a claim in the form of spec 001's `claim add`, with one atom of a
+financial predicate, possibly under a negation.
+
+- Success: `{"outcome": "passed"|"flagged"|"rejected", "check", "atom_index",
+  "place", "message", "flags": [...]}`. A rejection is a successful check:
+  exit 0.
+- Errors: `schema_invalid`, `unknown_predicate`, `document_not_found`,
+  `unreadable_file`.
 
 ## `axiomate interpret <document_id> --replies <dir> [--allow-calls]`
 
-Proposes claims for a stored document, passes them through the gate and stores
+Proposes claims for a stored filing (a document of kind `filing`), passes them through the gate and stores
 those that pass or are flagged.
 
 - Without `--allow-calls` only stored replies are used; a segment with no
@@ -26,8 +31,8 @@ those that pass or are flagged.
   parse) is counted in `replies_failed` and the run goes on. A failure of the
   service (`model_unavailable`: no key, no network, refused request) stops the
   run and records nothing; replies already received stay in the directory.
-- Errors: `not_found`, `reply_missing`, `model_unavailable`,
-  `call_limit_reached`.
+- Errors: `not_found`, `wrong_kind` (the document is not a filing),
+  `reply_missing`, `model_unavailable`, `call_limit_reached`.
 
 ## `axiomate evaluate --split development|held_out [--splits <file>]`
 

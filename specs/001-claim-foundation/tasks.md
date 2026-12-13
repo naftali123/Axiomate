@@ -84,7 +84,7 @@ through an acquisition is left to the context stores.
 Delegation follows `CLAUDE.md`: `[delegate: …]` tasks may go to a sub-agent
 on that model; the primary session reviews each result before ticking it.
 
-- [ ] T035 Write `registry/kinds.json` version 1 (`filing`) and `registry/catalog.json` version 1 (the four financial predicates), exactly as in the data model.
+- [ ] T035 Write `registry/kinds.json` version 1 (`filing`) and `registry/catalog.json` version 1 (the four financial predicates and `financial_figure`, with their English trigger terms), exactly as in the data model.
 - [ ] T036 [P] Tests for the registries: both files load and validate; unknown keys, duplicate ids and places not numbered from 1 are refused; the version is reported.
 - [ ] T037 [P] Tests for the five value types: every rule in the data model's value-types table, decimals in plain form, canonical JSON.
 - [ ] T038 [P] Tests for the formula model: each operator's arity, atom references by index, every place with exactly one argument, the four argument states, canonical form round-trip.

@@ -2,10 +2,10 @@
 
 **Feature**: `001-claim-foundation`
 **Created**: 2026-11-11
-**Status**: Approved 2026-11-12 · Implemented 2026-11-13 · Revised 2026-12-13
-(generic store: documents carry a kind and attributes; claims are formulas over
-catalog predicates). The revision awaits approval; the code still follows the
-earlier version until the revision tasks are done.
+**Status**: Approved 2026-11-12 · Implemented 2026-11-13 · Revision approved
+2026-12-13 (generic store: documents carry a kind and attributes; claims are
+formulas over catalog predicates). The code still follows the earlier version
+until the revision tasks (phase 7) are done.
 **Domains**: corporate financial disclosures; general Hebrew text (spec 005)
 
 ## Purpose
@@ -162,7 +162,8 @@ its source sentence.
 - **FR-010**: The catalog MUST contain, for the financial domain, the
   predicates `revenue`, `net_income`, `earnings_per_share` and
   `operating_cash_flow`, each with the places company, period, amount, basis,
-  nature and an optional baseline period.
+  nature and an optional baseline period; and `financial_figure`, with the same
+  places and a label, for a figure that belongs to none of them.
 
 ### Functional requirements – claims
 

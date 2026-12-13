@@ -36,7 +36,10 @@ Spec 005 adds `wikipedia` (article, revision id, retrieval date).
 | places | Numbered from 1; each with role, value type, required, and constraints: `units` for `amount`, `values` for `enum`, `schemes` for `entity` |
 | triggers | Optional; word forms that express the predicate, each with its tense (used by spec 005) |
 
-Version 1 holds the four financial predicates, all with the same places:
+Version 1 holds the four financial predicates and `financial_figure`, for a
+figure that belongs to none of them (spec 002 always flags it
+`unmapped_metric`). All share the first six places; `financial_figure` adds a
+seventh:
 
 | Place | Role | Type | Required | Constraints |
 |---|---|---|---|---|
@@ -46,6 +49,11 @@ Version 1 holds the four financial predicates, all with the same places:
 | x4 | basis | enum | yes | `reported`, `adjusted` |
 | x5 | nature | enum | yes | `actual`, `guidance`, `forecast` |
 | x6 | baseline | period | no | present only when x3 is a change against that period |
+| x7 | label | text | yes | `financial_figure` only: the words naming the figure ("rental revenue") |
+
+Each financial predicate lists its English trigger terms ("net income", "net
+loss", …), all with tense `none`; spec 002's gate reads the predicate's
+evidence from them.
 
 ## Value types (fixed by this specification)
 

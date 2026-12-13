@@ -1,7 +1,7 @@
 # Implementation Plan: Document Store and Claim Foundation
 
 **Feature**: `001-claim-foundation` | **Date**: 2026-11-12, revised 2026-12-13 | **Spec**: [spec.md](spec.md)
-**Status**: Approved 2026-11-12 · Implemented 2026-11-13 · Revision awaiting approval
+**Status**: Approved 2026-11-12 · Implemented 2026-11-13 · Revision approved 2026-12-13
 
 ## Summary
 
