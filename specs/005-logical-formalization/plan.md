@@ -5,7 +5,7 @@
 
 ## Summary
 
-Store Hebrew texts beside the filings, in tables of their own. Collect the
+Redesign the document store so filings and general Hebrew texts share one document table. Collect the
 evaluation sentences and seal the held-out part before any rule is written.
 Build the predicate catalog from the development sentences. Then build, in
 this order and without any model: the deterministic skeleton builder, the
@@ -48,7 +48,7 @@ No violations.
 ```
 src/axiomate/
   documents/
-    hebrew_ingest.py   # store a Hebrew text with its provenance
+    ingest.py          # one ingestion path; filing provenance only for filings
     segment_he.py      # Hebrew sentence splitting rules
   formal/
     hebrew.py          # normalisation, tokens, prefix letters
@@ -64,7 +64,7 @@ src/axiomate/
     export.py          # readable form and SMT-LIB
   evaluate/
     formal.py          # equivalence with confirmed formulas; the report
-  store/schema_v3.sql  # Hebrew text tables and formula tables
+  store/schema.sql     # redesigned: document, filing, and the formula tables
 eval/formal/
   sources/             # Wikipedia extracts, unchanged, with manifest
   sentences.jsonl      # every evaluation sentence, with its origin
@@ -80,13 +80,18 @@ tools/
 
 ## Design decisions
 
-1. **Hebrew texts get their own tables** (`text_document`, `text_segment`),
-   not new rows in `document`. The `document` table is strict about English,
-   company and fiscal period, and an append-only table cannot be relaxed in
-   place. The spec 001 amendment therefore adds a second kind of document
-   rather than changing the first. Provenance: source name, source reference
-   (for Wikipedia: article title and revision id), retrieval date, publication
-   date if known, SHA-256 of the bytes, language `he`.
+1. **One document table for every kind of text.** No stored data needs to
+   be kept, so the schema is redesigned rather than extended. `document`
+   holds what every text has: id (SHA-256 of the bytes), language (`en` or
+   `he`), format, source name, source reference (for Wikipedia: article title
+   and revision id), retrieval date, publication date when known, the
+   original, the canonical text and the rule versions. What only a filing
+   has – publisher CIK, document type, fiscal year and period – moves to a
+   `filing` table with one row per filing document. Claims about companies
+   read the publisher from `filing`; formulas need no publisher. `segment` is
+   shared; the segmenter is chosen by language. The spec 001 amendment
+   (T001) records this split. Existing development stores are discarded and
+   rebuilt from the repository's data; no migration is written.
 
 2. **Hebrew sentence splitting.** A sentence ends at `.`, `!` or `?` followed
    by whitespace. It does not end inside a number (`3.5`), after an
@@ -160,13 +165,14 @@ tools/
     the sentence used by the skeleton or flagged) → lexicon flags (hedge,
     modal, reported speech, quantifier).
 
-11. **Storage**, schema version 3, append-only with triggers like every other
-    table: `text_document`, `text_segment`, `skeleton` (sentence, versions,
+11. **Storage**, append-only with triggers like every other table, in the
+    redesigned schema (decision 1): `skeleton` (sentence, versions,
     tree as canonical JSON, or a flag), `formula` (skeleton, run, status),
     `formula_atom` (formula, path in the tree, predicate, trigger span,
     tense), `formula_argument` (atom, place, span or assumption),
-    `formula_flag`, `formalization_run`, `formalization_outcome`. If spec
-    004 lands first and also needs version 3, this becomes version 4.
+    `formula_flag`, `formalization_run`, `formalization_outcome`. The
+    schema files are rewritten, not stacked as numbered migrations; the
+    version number restarts once the redesign lands.
 
 12. **Equality and equivalence for evaluation.** Atoms are compared by
     predicate and, place by place, by the normalised argument text (or the
@@ -204,7 +210,7 @@ tools/
 
 ## Command line (summary)
 
-- `axiomate text ingest FILE --source … --ref … --retrieved-on …`
+- `axiomate ingest FILE --language he --source … --ref … --retrieved-on …` (filing provenance only for filings)
 - `axiomate formal skeleton TEXT_ID` – skeletons only; no model.
 - `axiomate formal run TEXT_ID [--allow-calls] [--max-calls N]`
 - `axiomate formal show FORMULA_ID [--smtlib]`
@@ -232,11 +238,11 @@ Errors and outputs follow the conventions of specs 001–002.
 | Labelling 300 formulas takes the owner's time | Drafts by a model, confirmation by the owner; the guide fixes one way to write each case |
 | Lojban root list licence unclear | Checked before use (T014); fallback is to write place structures from scratch |
 | Wikipedia text changes | Revisions are pinned and extracts stored unchanged with hashes |
-| Schema version clash with spec 004 | Whichever lands second takes the next version number |
+| The redesign breaks the financial pipeline of specs 001–002 | Its tests run unchanged against the new schema before anything of this feature is added (T005) |
 
 ## Phases
 
-1. Hebrew texts: spec 001 amendment, schema, ingestion, sentence splitting.
+1. Document store redesign and Hebrew texts: spec 001 amendment, schema, ingestion, sentence splitting.
 2. Evaluation sentences: guide, constructed sentences, Wikipedia collection,
    split; held-out sealed.
 3. Catalog version 1 and the cue lexicon, from development data only.
