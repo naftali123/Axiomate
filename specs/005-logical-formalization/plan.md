@@ -3,6 +3,11 @@
 **Feature**: `005-logical-formalization` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
 **Status**: Draft – awaiting approval
 
+> **Pending revision.** The revised spec 001 (2026-12-13) now owns storage and
+> the predicate catalog. Decision 1, decision 8 (catalog location) and
+> decision 11 (tables) will be rewritten on top of it after spec 002 is
+> revised; until then the revised spec 001 prevails where they differ.
+
 ## Summary
 
 Redesign the document store so filings and general Hebrew texts share one document table. Collect the

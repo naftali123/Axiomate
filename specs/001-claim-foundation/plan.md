@@ -1,28 +1,30 @@
-# Implementation Plan: Disclosure Ingestion and Claim Foundation
+# Implementation Plan: Document Store and Claim Foundation
 
-**Feature**: `001-claim-foundation` | **Date**: 2026-11-12 | **Spec**: [spec.md](spec.md)
-**Status**: Approved 2026-11-12 · Implemented 2026-11-13
+**Feature**: `001-claim-foundation` | **Date**: 2026-11-12, revised 2026-12-13 | **Spec**: [spec.md](spec.md)
+**Status**: Approved 2026-11-12 · Implemented 2026-11-13 · Revision awaiting approval
 
 ## Summary
 
-Build the two foundations every later stage relies on: an immutable,
-content-addressed document store with addressable sentences, and a claim store
-that accepts only schema-conforming claims whose quoted span matches the stored
-text. Everything in this feature is deterministic; no language model is involved.
+Two foundations every later stage relies on: an immutable, content-addressed
+document store with addressable sentences, and a claim store that accepts only
+well-typed claims whose spans match the stored text. The revision makes both
+generic: documents carry a kind and attributes checked against a registry, and
+claims are formulas over predicates from a catalog, with typed arguments.
+Everything in this feature is deterministic; no language model is involved.
 
 ## Technical context
 
 | Item | Choice |
 |---|---|
 | Language | Python 3.12 |
-| Schema and validation | Pydantic 2 |
-| Storage | SQLite, through the standard library |
+| Schema and validation | Pydantic 2; one model per value type, registries validated on load |
+| Storage | SQLite, through the standard library; JSON columns checked with `json_valid` |
+| Registries | Versioned JSON files inside the package |
 | HTML text extraction | Standard-library HTML parser with project-owned rules |
-| Sentence segmentation | Project-owned rule-based segmenter |
+| Sentence segmentation | Project-owned rule-based segmenters, one per language |
 | Numbers | Decimal, never floating point |
 | Interface | Python library plus a command-line tool with JSON input and output |
 | Testing | pytest, written test-first |
-| Packaging | `pyproject.toml`, `src/` layout |
 | Runtime dependencies | Pydantic only |
 
 Reasons for each choice are in [research.md](research.md).
@@ -31,157 +33,147 @@ Reasons for each choice are in [research.md](research.md).
 
 | Principle | How this plan complies |
 |---|---|
-| I. Model proposes, code decides | No model in this feature. The claim-submission interface is the single entry point a later model stage will use, so nothing can bypass validation. |
-| II. Traceability | A claim stores document id, character offsets and the quoted text; storage refuses it unless the stored text at those offsets equals the quote. |
-| III. No silent assumptions | Assumptions are separate records with a mandatory origin. Status is derived from them, not chosen by the submitter. |
-| IV. Flag rather than guess | Flags carry a reason code from a fixed list. A claim with an unresolved flag is `not-formalizable`. |
-| V. Reproducibility | Identity is a content hash. No wall-clock time or random identifier is stored. Extractor and segmenter versions are recorded on each document. |
-| VI. Time-indexed claims | `said_on` and the fiscal period are both mandatory and stored separately. |
-| VII. Inconsistency is not falsehood | Not applicable; no verdicts in this feature. |
-| VIII. Verified, test-first | Tests precede code in every task group. The spec's Verification section fixes the method, data and threshold for stages 1 and 5 before any code is written; the data is collected in the setup phase. |
-| IX. Status page | Each task group that changes project state updates `status.html`. |
+| I. Model proposes, code decides | No model in this feature. `claims.submit` is the single entry point for every producer of claims (specs 002 and 005), so nothing can bypass validation. |
+| II. Traceability | A claim stores document id, offsets and the quote; every other span (cue, trigger, value) must match the stored text inside the same segment. |
+| III. No silent assumptions | An assumed argument needs an assumption record naming its atom and place, with a mandatory origin. Status is derived, not chosen. |
+| IV. Flag rather than guess | An unspecified required place needs an unresolved flag; the claim is then `not-formalizable`. |
+| V. Reproducibility | Identity is a content hash; no wall-clock time; rule, registry and catalog versions are recorded. |
+| VI. Time-indexed claims | `said_on` is mandatory; the period a fact is about is a typed place of its predicate. |
+| VIII. Verified, test-first | The revision is built against the Verification section; every measurement of the first version is reproduced on the new structure before the revision counts as done. |
+| IX. Status page | Updated at each checkpoint. |
 
-No violations; no complexity exceptions are needed.
+No violations.
 
 ## Project structure
 
 ```
 src/axiomate/
+  registry/
+    kinds.json       # document kinds and their attributes
+    catalog.json     # predicates and their places
+    registry.py      # load, validate and version both files
   documents/
-    ingest.py        # provenance checks, hashing, deduplication
+    ingest.py        # kind and attribute checks, hashing, deduplication
     html_text.py     # deterministic visible-text extraction
-    segment.py       # deterministic sentence segmentation
+    segment.py       # segmenter selection by language; English rules
   claims/
-    schema.py        # claim, flag, assumption models
+    values.py        # the five value types
+    formula.py       # tree, atoms, arguments; canonical form
     status.py        # derives the formalization status
-    submit.py        # schema and span-grounding checks, versioning
-    query.py         # lookup and source tracing
+    submit.py        # catalog, type and span checks, versioning
+    query.py         # lookup by predicate and arguments; source tracing
   store/
-    schema.sql       # tables and immutability triggers
+    schema.sql       # the fixed set of tables and immutability triggers
     db.py            # connection, transactions, canonical export
   cli.py
-tests/
-  unit/
-  integration/
-  fixtures/
-    documents/       # real filings, unchanged, with SOURCES.md and hashes
-    boundaries/      # hand-checked sentence boundaries
-    claims/          # hand-written good claims; generated bad claims
 tools/
   corrupt_claims.py  # deterministic generator of malformed claims
-specs/001-claim-foundation/
-  spec.md  plan.md  research.md  data-model.md  quickstart.md  tasks.md
-  contracts/cli.md
+  claims_to_atoms.py # rewrites the first version's claims as atoms, once
 ```
 
 ## Design decisions
 
 1. **Document identity is the SHA-256 of the original bytes.** Ingesting the
-   same bytes again returns the existing record. Ingesting the same bytes with
-   different provenance is rejected as a conflict rather than silently merged.
-2. **Canonical text.** Plain text is normalized (Unicode NFC, `\n` line endings).
-   HTML is reduced to visible text by fixed rules: hidden blocks are skipped and
-   embedded structured-data tags are removed while the figures they wrap are
-   kept. The canonical text is stored
-   and is what all offsets refer to; the original bytes are kept alongside it.
-3. **Segments.** Canonical text is split into sentences by rule. Block elements
-   end a segment, and each table row is one segment, so a figure in a table is
-   addressable separately from the same figure in a headline.
-4. **Addresses.** A sentence is addressed by document id and index. A span is a
-   document id plus start and end character offsets in the canonical text.
-5. **Span grounding.** A claim is stored only if the canonical text between its
-   offsets equals its quoted text exactly, and the span lies inside one segment.
-6. **Immutability in the database.** Triggers reject every update and delete on
-   documents, segments, claims, flags and assumptions.
-7. **Claim versioning.** A claim has a stable id and a version number. A
-   correction inserts the next version; earlier versions stay readable.
-8. **Derived status.** Any unresolved flag gives `not-formalizable`; otherwise
-   any assumption gives `formal-with-assumptions`; otherwise `formal`. A
-   submitted status that disagrees is rejected.
-9. **Companies** are identified by their SEC Central Index Key.
-10. **Periods** are stored as fiscal year, fiscal period (a quarter, the first
-    six or nine months, or the full year) and explicit start and end dates, so
-    non-calendar fiscal years are unambiguous.
-11. **Values** keep both the figure as stated (with its scale) and the
-    normalized figure in base units, both as decimals.
-12. **Stable ordering.** Query results are ordered by period end, publication
-    date, document id, segment index, claim id, version.
-13. **Determinism test.** The store has a canonical export; two independent runs
-    over the same inputs must produce identical exports.
+   same bytes with the same provenance returns the existing record; with any
+   provenance different, it is rejected as a conflict.
+2. **Kind and attributes.** `document` has columns only for what every text
+   has. What one kind needs is in `attributes` (JSON), checked against the
+   kind registry on ingestion: required attributes present, no unknown
+   attribute, every value of its type. Attributes are written once and read
+   whole, so a JSON column is used rather than an attribute-value table. A
+   frequently searched attribute gets an index on its JSON path.
+3. **Canonical text.** Plain text is normalized (Unicode NFC, `\n` line
+   endings). HTML is reduced to visible text by fixed rules: hidden blocks are
+   skipped and embedded structured-data tags are removed while the figures
+   they wrap are kept. In HTML, non-breaking spaces become ordinary spaces,
+   whitespace inside a block collapses to one space, and the non-empty cells
+   of a table row are joined by a tab. A row made of a list marker and one
+   cell of text is stored as ordinary text.
+4. **Segments.** The segmenter is chosen by language and its version stored
+   on the document. English rules: block elements end a segment; each table
+   row is one segment; a plain-text line is a table row between `<TABLE>`
+   markers or when it looks like columns; after an abbreviation, initials or
+   a heading number the segmenter does not split; a short unsplit block with
+   no closing punctuation is a heading.
+5. **Addresses.** A sentence is addressed by document id and index. A span is
+   a document id plus start and end offsets in the canonical text.
+6. **Span grounding.** The quote must equal the canonical text between its
+   offsets and lie inside one segment. Every other span of the claim – cues,
+   triggers, values – must lie inside that segment and is read from the
+   stored text, never taken from the submission.
+7. **The catalog.** A predicate has numbered places, each with a role, a value
+   type, whether it is required, and the type's constraints. The catalog is
+   versioned and each claim records the version it was checked against.
+   Removing or renumbering a place requires a new catalog version; claims
+   already stored keep theirs.
+8. **Value types are a closed set**: `entity`, `amount`, `period`, `enum`,
+   `text`. Each is a Pydantic model; the value column holds its canonical
+   JSON. The financial rules of the first version live in the types:
+   `amount` checks low ≤ high, equality unless a range, currency against unit;
+   `period` checks start ≤ end.
+9. **Every place has exactly one argument row**, in one of four states:
+   `given`, `assumed` (an assumption must name the atom and place),
+   `unspecified` (a required place needs a covering unresolved flag), `absent`
+   (only for a place that is not required). This replaces the field groups of
+   the first version: what was a group of fields is now one place.
+10. **Formula tree** in canonical JSON on the claim; atoms and arguments in
+    their own tables so they can be searched. The tree refers to atoms by
+    index. Canonical form: keys sorted, no whitespace, decimals in plain form.
+11. **Immutability in the database.** Triggers reject every update and delete
+    on every table.
+12. **Claim identity and versioning.** The id hashes document, span and the
+    sorted predicate set. A correction inserts the next version; earlier
+    versions stay readable.
+13. **Derived status.** Any unresolved flag gives `not-formalizable`; otherwise
+    any assumption gives `formal-with-assumptions`; otherwise `formal`.
+14. **Companies** are entities with the scheme `cik`, keys zero-padded to ten
+    digits.
+15. **Search** by predicate joins atom and argument and filters on JSON paths
+    of the values (`2.fiscal_year`). Results are ordered by the period end of
+    the first period place when there is one, then publication date, document
+    id, segment index, claim id, version.
+16. **Determinism test.** The store has a canonical export; two independent
+    runs over the same inputs must produce identical exports.
+17. **No migration.** The schema is rewritten. Stores built with the first
+    version are discarded and rebuilt from the repository's data.
 
-## Spec amendment made during planning
-
-The spec required every schema field on every claim. A claim that cannot be
-formalized (for example "revenue grew significantly") has no value to record.
-Added **FR-017**: on a `not-formalizable` claim, a field may be empty if a flag
-on the claim names that field as the reason.
-
-## Changes found while collecting the data
+## Knowledge kept from building the first version
 
 - **Year-to-date periods.** Quarterly reports state six-month and nine-month
-  figures as often as quarterly ones. The period field is now `fiscal_period`
-  with the added values `H1` and `9M`.
-- **Negative values.** A loss or a decrease is stored as a negative value.
-- **Claim fixtures carry the quote, not offsets.** Character offsets depend on
-  the stored text, which does not exist until the document is ingested. Each
-  fixture names its filing and quote; the test locates the quote after
-  ingestion and fills in the offsets before submitting the claim.
-- **HTML whitespace.** In text extracted from HTML, non-breaking spaces become
-  ordinary spaces and runs of whitespace inside a block collapse to one space.
-- **Sample composition.** The ten filings are all quarterly reports; annual
-  reports are several megabytes each and are left for a later addition.
-
-## Changes found while building ingestion
-
-- **Table cells.** In text extracted from HTML, the non-empty cells of a table
-  row are joined by a tab, so a row can be told from prose by the stored text
-  alone and segmentation is a pure function of canonical text and format.
-- **Lists laid out as tables.** A row made of a list marker and one cell of
-  text is stored as ordinary text, so its sentences are split.
-- **Plain-text tables.** A line is a table row when it lies between `<TABLE>`
-  markers or looks like columns (rule in `documents/segment.py`). A table the
-  source wrapped across lines is stored as separate rows; rejoining them is
-  left for later.
-- **Bias towards not splitting.** After an abbreviation, initials or a heading
-  number the segmenter does not split, even though a sentence can end there.
-- **Headings.** A short unsplit block without closing punctuation is a heading.
-- **Three more rejection codes** in the contract: `invalid_provenance`,
-  `empty_document`, `unreadable_file`. Documents must be UTF-8 (ASCII included).
-- **Pinned output.** The hash of each sample filing's canonical text is
-  recorded, so a change in extraction output cannot pass unnoticed.
-
-## Changes found while building claim submission
-
-- **Field groups for FR-017.** A sentence such as "revenue declined" has no
-  value at all, so kind, amount, scale and unit are all empty. One flag on the
-  value covers them together; the same holds for the period and the baseline.
-- **Absent versus empty.** A field missing from a submission is a malformed
-  claim; a field given as null is an admission that the text does not say,
-  and needs a flag.
-- **Duplicates and corrections.** Two more rejection codes: `claim_exists` and
-  `not_found` (for a correction of an unknown claim). An identical resubmission
-  is not an error and stores nothing new.
+  figures as often as quarterly ones: fiscal periods include `H1` and `9M`.
+- **Negative values.** A loss or a decrease is a negative amount.
+- **Fixtures carry the quote, not offsets.** Offsets depend on the stored
+  text; each fixture names its filing and quote, and the test locates the
+  quote after ingestion.
+- **Absent versus unspecified.** A place missing from a submission is a
+  malformed claim; a place given as `unspecified` is an admission that the
+  text does not say, and needs a flag.
+- **Duplicates and corrections.** An identical resubmission stores nothing
+  new; a different claim for the same id needs `--supersedes`.
 - **Order of checks** is fixed so that the same faulty claim always gets the
   same code.
 - **Value arithmetic is not checked here.** That the stated value times its
-  scale equals the normalized value is a check for the validation gate
-  (stage 3), not for storage.
+  scale equals the base value is a check for the validation gate.
+- **Pinned output.** The hash of each sample filing's canonical text is
+  recorded, so a change in extraction output cannot pass unnoticed.
 
 ## Risks
 
 | Risk | Mitigation |
 |---|---|
-| Segmenter mis-splits financial text (abbreviations, decimals) | Abbreviation list and fixture tests from real disclosures; segmenter version stored so documents can be re-segmented explicitly later |
-| HTML parser behaviour changes between Python versions | Extractor version recorded per document; pinned Python version; golden-file tests |
-| Schema too narrow for later stages | Schema is versioned; claims record the schema version they conform to |
+| Guarantees move from database constraints to code | One write path (`claims.submit`, `documents.ingest`); a test that no other module writes to the tables; the database still checks JSON validity, states and immutability |
+| Queries across atoms and JSON values are slower | Indexes on predicate and on the JSON paths that are searched; the data is small |
+| The rewrite of the 21 claims changes their meaning | `claims_to_atoms.py` is checked field by field against the originals |
+| Segmenter mis-splits text | Version stored per document; boundary measurement repeated |
+| Catalog changes break stored claims | Each claim records its catalog version; places are never renumbered within a version |
 
 ## Phases
 
-1. Setup: packaging, test runner, and collection of the verification data.
-2. Foundation: database schema with immutability triggers, canonical export.
-3. Story 1: ingestion.
-4. Story 2: claim submission.
-5. Story 3: query and tracing.
-6. Polish: determinism run, quickstart validation, status page.
+The first version was built in phases 1–6 (see [tasks.md](tasks.md)). The
+revision is phase 7:
 
-Detailed tasks are in [tasks.md](tasks.md).
+1. Registries: kind registry, catalog with the four financial predicates.
+2. Value types and the formula model.
+3. Schema and ingestion with kinds and attributes.
+4. Claim submission, query and tracing on the new structure.
+5. Fixtures rewritten; every measurement repeated.

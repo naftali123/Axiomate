@@ -3,6 +3,9 @@
 **Inputs**: [spec.md](spec.md), [plan.md](plan.md), [data-model.md](data-model.md),
 [contracts/cli.md](contracts/cli.md)
 
+Phases 1–6 built the first version (2026-11-13) and stay as its record. Phase
+7 rebuilds the store on the revised design.
+
 `[P]` marks tasks that can run in parallel. `[S1]`–`[S3]` tie a task to a user
 story. Within each story, tests are written first and must fail before the
 implementation is written (constitution principle VIII).
@@ -76,12 +79,43 @@ case "a company changes its name or is acquired" needs no code in this
 feature: a company is identified by its key, not its name; a change of key
 through an acquisition is left to the context stores.
 
+## Phase 7 – Revision: generic store (2026-12-13)
+
+Delegation follows `CLAUDE.md`: `[delegate: …]` tasks may go to a sub-agent
+on that model; the primary session reviews each result before ticking it.
+
+- [ ] T035 Write `registry/kinds.json` version 1 (`filing`) and `registry/catalog.json` version 1 (the four financial predicates), exactly as in the data model.
+- [ ] T036 [P] Tests for the registries: both files load and validate; unknown keys, duplicate ids and places not numbered from 1 are refused; the version is reported.
+- [ ] T037 [P] Tests for the five value types: every rule in the data model's value-types table, decimals in plain form, canonical JSON.
+- [ ] T038 [P] Tests for the formula model: each operator's arity, atom references by index, every place with exactly one argument, the four argument states, canonical form round-trip.
+- [ ] T039 [delegate: sonnet] Implement `registry/registry.py`, `claims/values.py` and `claims/formula.py` until the tests of T036–T038 pass (plan decisions 7–10).
+- [ ] T040 [P] Tests for the rewritten schema: the fixed set of tables of the data model, `json_valid` on every JSON column, updates and deletes refused on every table.
+- [ ] T041 [P] Tests for ingestion by kind: each required attribute missing, an unknown attribute, each attribute of the wrong type – each rejected with its code and the attribute named; a language with no segmenter rejected; `provenance_conflict` when any provenance differs.
+- [ ] T042 [delegate: sonnet] Rewrite `store/schema.sql` and `documents/ingest.py`, add segmenter selection by language and the `ingest` options of the contract, until the tests of T040–T041 pass and every Story 1 test of phase 3 passes on the new structure (plan decisions 1–4, 17).
+- [ ] T043 Write `tools/claims_to_atoms.py`; rewrite the 21 good claims as atoms (polarity as a negation node, comparison as the baseline place) and check each field by field against its original.
+- [ ] T044 Write at least 10 claims with connectives from sentences of the development filings, under `tests/fixtures/claims/good/`.
+- [ ] T045 [delegate: sonnet] Rewrite `tools/corrupt_claims.py`: at least five corrupted claims per rejection code of `claim add` in the contract, from the good claims of T043–T044, deterministic, each with its expected code, atom and place.
+- [ ] T046 Tests for the seven acceptance scenarios of Story 2 and for every rejection code of `claim add`.
+- [ ] T047 [delegate: sonnet] Rewrite `claims/submit.py` and `claims/status.py` and `axiomate claim add` until the tests of T046 pass (data model: argument rules, identity, order of checks).
+- [ ] T048 Tests for Story 3 on the new structure: search by predicate and argument paths, company keys without leading zeros, stable order, latest version versus all versions.
+- [ ] T049 [delegate: sonnet] Rewrite `claims/query.py`, `axiomate claim list` and `axiomate claim source` until the tests of T048 pass (plan decision 15).
+- [ ] T050 [delegate: haiku] Write a test that no module other than `documents/ingest.py`, `claims/submit.py` and `store/db.py` executes an `INSERT` statement.
+- [ ] T051 [delegate: haiku] Determinism: two fresh runs over all fixtures give identical exports, also with the claims submitted in reverse order (SC-005).
+- [ ] T052 Measure against the Verification section – good claims accepted 100% with the expected status, bad claims rejected 100% with the expected code, formulas round-trip 100%, Story 1 numbers unchanged – and update `status.html`.
+- [ ] T053 [delegate: sonnet] Run `quickstart.md` end to end with the installed tool and correct any drift between it and the tool.
+
+**Checkpoint**: the revision is done when every measurement of the first
+version is reproduced on the new structure and the new rows of the
+Verification section are met.
+
 ## Dependencies
 
 - Phase 2 blocks phases 3–5.
 - Phase 4 needs phase 3 (claims point into stored documents).
 - Phase 5 needs phase 4.
 - Within a phase, `[P]` tasks touch different files and can run together.
+- Phase 7: T035 first; T039 needs T036–T038; T042 needs T039–T041; T043–T045
+  need T039; T047 needs T042–T046; T049 needs T047–T048; T050–T053 last.
 
 ## Suggested delivery
 
