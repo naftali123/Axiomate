@@ -1,21 +1,19 @@
 # Implementation Plan: Logical Formalization of General Hebrew Sentences
 
-**Feature**: `005-logical-formalization` | **Date**: 2026-12-10 | **Spec**: [spec.md](spec.md)
-**Status**: Draft – awaiting approval
-
-> **Pending revision.** The revised spec 001 (2026-12-13) now owns storage and
-> the predicate catalog. Decision 1, decision 8 (catalog location) and
-> decision 11 (tables) will be rewritten on top of it after spec 002 is
-> revised; until then the revised spec 001 prevails where they differ.
+**Feature**: `005-logical-formalization` | **Date**: 2026-12-10, revised 2026-12-13 | **Spec**: [spec.md](spec.md)
+**Status**: Revised on top of the generic store of specs 001–002 – awaiting approval
 
 ## Summary
 
-Redesign the document store so filings and general Hebrew texts share one document table. Collect the
+Everything this feature stores goes through the generic store of spec 001
+and the run records of spec 002; it adds no tables. It adds a Hebrew
+segmenter, two document kinds, the general predicates, the skeleton builder,
+its gate checks and the export. Collect the
 evaluation sentences and seal the held-out part before any rule is written.
 Build the predicate catalog from the development sentences. Then build, in
 this order and without any model: the deterministic skeleton builder, the
-formula model and the gate (with its corruption generator), and the path from
-stored replies to stored formulas. Only then call the model to fill atoms on
+gate (with its corruption generator), and the path from stored replies to
+stored claims. Only then call the model to fill atoms on
 the development set. Last, export to a solver and run the evaluation, with the
 held-out set run once.
 
@@ -53,23 +51,21 @@ No violations.
 ```
 src/axiomate/
   documents/
-    ingest.py          # one ingestion path; filing provenance only for filings
-    segment_he.py      # Hebrew sentence splitting rules
+    segment_he.py      # Hebrew sentence splitting rules (selected by spec 001)
+  registry/
+    kinds.json         # + `wikipedia`, `constructed` (spec 001's file)
+    catalog.json       # + the general predicates (spec 001's file)
   formal/
     hebrew.py          # normalisation, tokens, prefix letters
-    catalog.py         # load and validate the predicate catalog
-    catalog/predicates.json
     cues.py            # cue-word lexicon, versioned
     skeleton.py        # the grammar: sentence -> skeleton or flag
-    formula.py         # skeleton, atom and formula models; equality
-    gate.py            # checks a filled skeleton; one outcome per sentence
+    gate.py            # the checks of this feature, on top of spec 001's
     prompt.py          # the instructions for filling atoms, versioned
-    reply.py           # the model's reply shape
+    reply.py           # the model's reply shape; reply -> claim of spec 001
     run.py             # one pass over a stored text, with counts
     export.py          # readable form and SMT-LIB
   evaluate/
     formal.py          # equivalence with confirmed formulas; the report
-  store/schema.sql     # redesigned: document, filing, and the formula tables
 eval/formal/
   sources/             # Wikipedia extracts, unchanged, with manifest
   sentences.jsonl      # every evaluation sentence, with its origin
@@ -85,18 +81,13 @@ tools/
 
 ## Design decisions
 
-1. **One document table for every kind of text.** No stored data needs to
-   be kept, so the schema is redesigned rather than extended. `document`
-   holds what every text has: id (SHA-256 of the bytes), language (`en` or
-   `he`), format, source name, source reference (for Wikipedia: article title
-   and revision id), retrieval date, publication date when known, the
-   original, the canonical text and the rule versions. What only a filing
-   has – publisher CIK, document type, fiscal year and period – moves to a
-   `filing` table with one row per filing document. Claims about companies
-   read the publisher from `filing`; formulas need no publisher. `segment` is
-   shared; the segmenter is chosen by language. The spec 001 amendment
-   (T001) records this split. Existing development stores are discarded and
-   rebuilt from the repository's data; no migration is written.
+1. **Hebrew texts are documents of spec 001.** Wikipedia extracts are of
+   kind `wikipedia` (attributes: article title, revision id, retrieval date;
+   publication date is the revision's date); evaluation sentences written by
+   hand are of kind `constructed` (attributes: author, purpose). Both kinds
+   accept language `he` and format `text`. Ingestion, deduplication,
+   immutability and segment storage are spec 001's; this feature adds only the
+   Hebrew segmenter it selects.
 
 2. **Hebrew sentence splitting.** A sentence ends at `.`, `!` or `?` followed
    by whitespace. It does not end inside a number (`3.5`), after an
@@ -140,19 +131,22 @@ tools/
    gives `unparsed_structure`.
 
 6. **The skeleton depends on the catalog**, because clause boundaries are
-   found through trigger forms. A skeleton records the lexicon, grammar and
-   catalog versions. This extends FR-025, which names the lexicon and grammar
-   versions; the catalog version is added for the same reason.
+   found through trigger forms. The run records the lexicon, grammar and
+   catalog versions (the run's catalog version is spec 002's field; the
+   lexicon and grammar versions go in its rules-version field). A skeleton is
+   recomputed from the sentence and these versions, never stored.
 
 7. **Tense from the catalog.** Each trigger form in the catalog carries its
    tense (past, present, future, or none for a noun or adjective). The atom's
    tense is that of its trigger, so tense needs no model and no extra rule.
 
-8. **Catalog format.** One entry per predicate: `id`, Hebrew gloss, places
-   (`n`, Hebrew role, English role), trigger forms (each with its tense), and
-   an optional Lojban root it was adapted from. Version 1 is written from the
-   development sentences only, 60–100 predicates. The Lojban root list is used
-   only after its licence is confirmed (task T014); otherwise place
+8. **General predicates** are entries of spec 001's catalog in domain
+   `general`, in its format: id, glosses, places (role, type `text` or
+   `entity`, required), trigger forms with their tenses, and an optional
+   Lojban root they were adapted from. Only a place the predicate cannot be
+   stated without is required. The first set is written from the development
+   sentences only, 60–100 predicates, as the next catalog version. The Lojban root list is used
+   only after its licence is confirmed (task T011); otherwise place
    structures are written from scratch.
 
 9. **The model's task.** One call per sentence that has a skeleton. The
@@ -163,21 +157,19 @@ tools/
    cannot express connectives.
 
 10. **Gate order**, first contradiction rejects, missing evidence flags:
-    skeleton kept (one atom per span, nothing added) → catalog (predicate
-    exists, places exist) → trigger (in the span, one of the predicate's
+    skeleton kept (one atom per span, nothing added) → the claim checks of
+    spec 001 (catalog, places, types, spans) → trigger (in the span, one of the predicate's
     forms) → arguments (each quote in the span, no overlap with the trigger
     or another argument) → cue coverage (every negation and condition cue in
     the sentence used by the skeleton or flagged) → lexicon flags (hedge,
     modal, reported speech, quantifier).
 
-11. **Storage**, append-only with triggers like every other table, in the
-    redesigned schema (decision 1): `skeleton` (sentence, versions,
-    tree as canonical JSON, or a flag), `formula` (skeleton, run, status),
-    `formula_atom` (formula, path in the tree, predicate, trigger span,
-    tense), `formula_argument` (atom, place, span or assumption),
-    `formula_flag`, `formalization_run`, `formalization_outcome`. The
-    schema files are rewritten, not stacked as numbered migrations; the
-    version number restarts once the redesign lands.
+11. **Storage.** A filled skeleton becomes a claim of spec 001: its tree is
+    the skeleton with atom indexes at the leaves and cue spans on the
+    connectives; atoms, arguments, flags and assumptions are spec 001's
+    records. Runs and outcomes are spec 002's records with producer `formal`;
+    a sentence flagged by the skeleton builder has an outcome (`flagged`,
+    check `skeleton`) and no claim. This feature adds no tables.
 
 12. **Equality and equivalence for evaluation.** Atoms are compared by
     predicate and, place by place, by the normalised argument text (or the
@@ -205,20 +197,19 @@ tools/
 
 ## Data model (summary)
 
-- **Skeleton**: `{"op": "implies", "cue": [s, e], "args": [..]}`, leaves
-  `{"atom": [s, e]}`; or `{"flag": "unparsed_structure"}`.
-- **Atom**: predicate id, trigger span, tense, and for each place one of
-  `{"span": [s, e]}`, `{"assumption": "..."}` or `"unspecified"`.
-- **Formula**: a skeleton whose leaves are atoms, plus flags and assumptions;
-  status `formal`, `formal-with-assumptions` or `not-formalizable`, derived as
-  for claims.
+- **Skeleton** (in memory): `{"op": "implies", "cue": [s, e], "args": [..]}`,
+  leaves `{"span": [s, e]}`; or `{"flag": "unparsed_structure"}`.
+- **Claim**: spec 001's, with the skeleton as tree (leaves become
+  `{"atom": i}`) and one atom per atom span.
+- **Reply** (per atom span): predicate id, trigger quote, arguments by place
+  (quote, or referent statement for an assumed argument), and flags.
 
 ## Command line (summary)
 
-- `axiomate ingest FILE --language he --source … --ref … --retrieved-on …` (filing provenance only for filings)
+- `axiomate ingest FILE --kind wikipedia --language he --format text --published-on … --attr article=… --attr revision_id=… --attr retrieved_on=…` (spec 001)
 - `axiomate formal skeleton TEXT_ID` – skeletons only; no model.
 - `axiomate formal run TEXT_ID [--allow-calls] [--max-calls N]`
-- `axiomate formal show FORMULA_ID [--smtlib]`
+- `axiomate formal show CLAIM_ID [--smtlib]`
 - `axiomate formal evaluate --split development|held-out`
 
 Errors and outputs follow the conventions of specs 001–002.
@@ -241,19 +232,20 @@ Errors and outputs follow the conventions of specs 001–002.
 | The `ו` rule splits a word that begins with ו | Exception list in the versioned lexicon; skeleton precision (98%) catches it on held-out |
 | Catalog tuned to the development set | Held-out sentences sealed before the catalog; out-of-catalog sentences count as correct flags but lower coverage, reported as such |
 | Labelling 300 formulas takes the owner's time | Drafts by a model, confirmation by the owner; the guide fixes one way to write each case |
-| Lojban root list licence unclear | Checked before use (T014); fallback is to write place structures from scratch |
+| Lojban root list licence unclear | Checked before use (T011); fallback is to write place structures from scratch |
 | Wikipedia text changes | Revisions are pinned and extracts stored unchanged with hashes |
-| The redesign breaks the financial pipeline of specs 001–002 | Its tests run unchanged against the new schema before anything of this feature is added (T005) |
+| Shared records do not fit general sentences | Found while building phases 4–6; any change goes into specs 001–002 themselves, not around them |
 
 ## Phases
 
-1. Document store redesign and Hebrew texts: spec 001 amendment, schema, ingestion, sentence splitting.
+1. Hebrew texts: the two document kinds and the Hebrew segmenter (needs
+   spec 001's phase 7).
 2. Evaluation sentences: guide, constructed sentences, Wikipedia collection,
    split; held-out sealed.
 3. Catalog version 1 and the cue lexicon, from development data only.
 4. Skeleton builder, measured on development (no model).
-5. Formulas and the gate, with the corruption generator (no model).
-6. Formalization from stored replies; storage and export (no model).
+5. The gate, with the corruption generator (no model).
+6. Formalization from stored replies into spec 001's claims; export (no model).
 7. Live calls for atoms on development. *Needs the API key.*
 8. Evaluation; held-out run once.
 9. Polish.

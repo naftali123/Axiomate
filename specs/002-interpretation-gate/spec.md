@@ -4,7 +4,7 @@
 **Created**: 2026-11-13
 **Status**: Approved 2026-11-13 · Revised 2026-12-13 for the generic store of
 spec 001 (candidates are atoms of financial predicates; the gate chooses its
-checks by place type). The revision awaits approval.
+checks by place type). The revision was approved on 2026-12-13.
 **Domain**: Corporate financial disclosures
 **Builds on**: [001-claim-foundation](../001-claim-foundation/spec.md)
 

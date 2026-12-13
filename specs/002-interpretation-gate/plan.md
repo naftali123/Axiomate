@@ -1,7 +1,7 @@
 # Implementation Plan: Claim Interpretation and Validation Gate
 
 **Feature**: `002-interpretation-gate` | **Date**: 2026-11-13, revised 2026-12-13 | **Spec**: [spec.md](spec.md)
-**Status**: Approved 2026-11-13 · Revision awaiting approval
+**Status**: Approved 2026-11-13 · Revision approved 2026-12-13
 
 ## Summary
 

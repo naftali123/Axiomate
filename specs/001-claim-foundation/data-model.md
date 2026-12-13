@@ -24,7 +24,8 @@ Version 1 holds `filing`:
 | fiscal_year | integer | no |
 | fiscal_period | enum: `Q1`–`Q4`, `H1`, `9M`, `FY` | no |
 
-Spec 005 adds `wikipedia` (article, revision id, retrieval date).
+Spec 005 adds `wikipedia` (article, revision id, retrieval date) and
+`constructed` (author, purpose).
 
 ### Predicate catalog (`registry/catalog.json`)
 

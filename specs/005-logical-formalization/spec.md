@@ -2,14 +2,18 @@
 
 **Feature**: `005-logical-formalization`
 **Created**: 2026-12-09
-**Status**: Approved 2026-12-10
+**Status**: Approved 2026-12-10 · Revised 2026-12-13 to build on the generic
+store of spec 001 (storage, catalog format and formula structure now come from
+there). The revision awaits approval.
 **Domain**: General Hebrew text (a second domain, beside corporate financial disclosures)
 **Builds on**: [001-claim-foundation](../001-claim-foundation/spec.md),
 [002-interpretation-gate](../002-interpretation-gate/spec.md)
 
 ## Purpose
 
-Specs 001 and 002 turn a sentence into one atomic financial claim: a metric, a
+Specs 001 and 002 store claims as formulas over catalog predicates, but
+produce only the simplest kind from text: one atom of a financial predicate.
+Without this feature they turn a sentence into one atomic financial claim: a metric, a
 value and a period. They cannot express how statements combine ("if … then",
 "and", "or", "not"), and they read only sentences that hold a figure.
 
@@ -21,14 +25,15 @@ logic**:
   manner of Lojban root words: `travel(x1 traveller, x2 destination,
   x3 origin, x4 route, x5 means)`.
 - **Arguments** fill places. Each filled argument is an exact span of the
-  sentence. A place the sentence does not fill is marked *unspecified*, never
-  guessed.
+  sentence. An optional place the sentence does not fill is *absent*; a
+  required place the sentence does not fill is *unspecified* and flagged.
+  Neither is ever guessed.
 - **Connectives** join atoms: negation, and, or, if-then, if-and-only-if.
 
 Example: «אם יורד גשם והכביש חלק, אז ניסע לאט» becomes
 
 ```
-( rain(x1=unspecified) ∧ slippery(x1="הכביש") ) → travel_slowly(x1=we, x2=unspecified)
+( rain(x1=absent) ∧ slippery(x1="הכביש") ) → travel_slowly(x1=we, x2=absent)
    trigger «יורד גשם»      trigger «חלק»               trigger «ניסע לאט»
    cues: «אם» → implies, «ו» → and
 ```
@@ -204,33 +209,37 @@ correctness, on development sentences and separately on held-out sentences.
 
 ### Functional requirements – input
 
-- **FR-001**: The system MUST accept general Hebrew documents as plain text,
-  with provenance: source, publication date and language. This requires an
-  amendment to spec 001, which today accepts only English filings with
-  company and fiscal-period provenance.
-- **FR-002**: The system MUST split Hebrew text into sentences by fixed rules,
-  recorded with a rules version, as spec 001 does for English.
+- **FR-001**: Hebrew texts MUST be stored as documents of spec 001. This
+  feature adds two document kinds to the kind registry: `wikipedia` (article
+  title, revision id, retrieval date; publication date is the revision's date)
+  and `constructed` (author and purpose; for sentences written for the
+  evaluation set), both in language `he`.
+- **FR-002**: This feature MUST provide the Hebrew segmenter that spec 001
+  selects by language: fixed rules, recorded with a rules version.
 
 ### Functional requirements – representation
 
-- **FR-003**: The system MUST keep a **predicate catalog**: each predicate has
-  an id, a Hebrew gloss, a fixed list of numbered places with a role each, and
-  the Hebrew words that may express it (lemmas and inflected forms). The
-  catalog is versioned; every formula records the catalog version it uses.
-- **FR-004**: A **formula** MUST be a tree whose leaves are atoms and whose
-  inner nodes are the connectives `not`, `and`, `or`, `implies` and `iff`.
-- **FR-005**: An **atom** MUST name one catalog predicate and, for each place,
-  either an argument or the mark *unspecified*. An argument is either a quoted
-  span of the sentence or a referent recorded as an assumption (principle
-  III).
-- **FR-006**: Every atom MUST carry the span of the word that expresses its
-  predicate (its trigger); every connective MUST carry the span of its cue
-  word (FR-027).
-- **FR-007**: Every atom MUST record its tense as stated in the sentence
-  (past, present, future) or *unspecified* (principle VI). The sentence's
-  publication date is the time it was said.
+- **FR-003**: Claims, atoms, arguments, flags and assumptions MUST be those of
+  spec 001: a claim is a formula over atoms of catalog predicates. This
+  feature adds no tables.
+- **FR-004**: This feature MUST add the **general predicates** to the catalog
+  of spec 001 (domain `general`): each with a Hebrew gloss, numbered places,
+  and its Hebrew trigger forms, each form tagged with its tense. Places are of
+  type `text` or `entity` (a quoted span). Only a place the predicate cannot
+  be stated without is required; an unfilled optional place is *absent*,
+  meaning the sentence does not say.
+- **FR-005**: An argument that is not a word of the sentence (an implicit
+  subject, a pronoun's referent) MUST be `assumed`, with an assumption of
+  origin `model`, as spec 001 requires.
+- **FR-006**: Every atom MUST carry its trigger span; every connective MUST
+  carry the span of its cue word (FR-027).
+- **FR-007**: An atom's tense MUST be the tense of its trigger form in the
+  catalog (principle VI). The document's publication date is when it was said.
 - **FR-008**: Explicit quantifiers («כל», «אף», «רוב», …) are out of the first
   version: a sentence that uses one is flagged `quantified`.
+- **FR-028**: This feature adds the flag reasons `unparsed_structure`,
+  `ambiguous_scope`, `quantified`, `unknown_predicate` and
+  `coordinated_argument` to spec 001's list.
 
 ### Functional requirements – logical skeleton (deterministic)
 
@@ -240,13 +249,15 @@ correctness, on development sentences and separately on held-out sentences.
   «בתנאי ש», «רק אם», «אלא אם») and biconditional («אם ורק אם»), including
   their forms with prefix letters; and a small versioned grammar that orders
   them and cuts the sentence into atom spans.
-- **FR-025**: The skeleton builder MUST be deterministic, MUST NOT call a
-  model, and MUST record the lexicon and grammar versions with every
-  skeleton.
+- **FR-025**: The skeleton builder MUST be deterministic and MUST NOT call a
+  model. The versions of its lexicon and grammar MUST be recorded on every run
+  (the `run` record of spec 002); a skeleton is recomputed from the sentence
+  and these versions, not stored.
 - **FR-026**: A sentence the grammar cannot break down MUST be flagged
   `unparsed_structure`; a sentence that matches a pattern the grammar lists as
   ambiguous MUST be flagged `ambiguous_scope`. In both cases no structure is
-  proposed by any other means.
+  proposed by any other means, no claim is stored, and the run records the
+  sentence's outcome as `flagged` with the check `skeleton`.
 - **FR-027**: Every connective in the skeleton MUST carry the span of its cue
   word; a connective with no cue word is not produced.
 
@@ -272,8 +283,8 @@ correctness, on development sentences and separately on held-out sentences.
 
 - **FR-014**: Every candidate formula MUST pass the gate before it is stored.
   The gate MUST be deterministic and MUST NOT call a model.
-- **FR-015**: The gate MUST reject an atom when: its predicate is not in the
-  catalog; a place number is not one of the predicate's; a quoted argument or
+- **FR-015**: Beyond the checks of the claim store of spec 001 (catalog,
+  places, types, spans), the gate MUST reject an atom when: a quoted argument or
   trigger is not in the sentence; the trigger or an argument lies outside the
   atom's span; the trigger is not one of the catalog's words for that
   predicate.
@@ -295,8 +306,8 @@ correctness, on development sentences and separately on held-out sentences.
 
 ### Functional requirements – output
 
-- **FR-020**: Stored formulas MUST be append-only, like every other table, and
-  MUST be traceable to the sentence and to every quoted span.
+- **FR-020**: Formulas MUST be stored through the claim store of spec 001, and
+  runs and outcomes in the records of spec 002 with producer `formal`.
 - **FR-021**: The system MUST render a formula in a readable form and export
   it in a standard solver input format.
 
@@ -310,16 +321,13 @@ correctness, on development sentences and separately on held-out sentences.
 
 ### Key entities
 
-- **Predicate**: an id, a gloss, numbered places with roles, and its Hebrew
-  words.
-- **Predicate catalog**: a versioned set of predicates.
-- **Atom**: a predicate, its trigger span, tense, and an argument or
-  *unspecified* for each place.
+- **General predicate**: a catalog entry of spec 001 in domain `general`, with
+  Hebrew trigger forms tagged by tense.
 - **Skeleton**: the connective tree of a sentence with an atom span at each
-  leaf and a cue span on each connective, with its lexicon and grammar
-  versions; built by rules only.
-- **Formula**: a skeleton whose atom spans are filled with atoms; plus flags
-  and assumptions, as for a claim.
+  leaf and a cue span on each connective; built by rules only, recomputed
+  from the sentence and the rule versions.
+- **Formula**: a claim of spec 001 whose tree is the skeleton and whose atoms
+  fill its spans.
 - **Gate outcome**, **model reply record** and **run**: as in spec 002.
 
 ## Out of scope
@@ -369,7 +377,7 @@ strategy is in [../verification.md](../verification.md).
 
 - Two atoms are *the same* when they have the same predicate and, place by
   place, the same argument: the same quoted span, the same recorded referent,
-  or both *unspecified*.
+  or both *absent* (or both *unspecified*).
 - Two formulas are *equivalent* when, with same atoms mapped to the same
   propositional variable, a solver proves each implies the other. Equivalence
   is checked by the solver, not by comparing text, so `q ∧ p` equals `p ∧ q`.
@@ -419,8 +427,8 @@ strategy is in [../verification.md](../verification.md).
 
 ## Dependencies and assumptions
 
-- **Spec 001 amendment**: Hebrew plain-text documents with general provenance
-  (FR-001, FR-002).
+- **Specs 001 and 002 (revised 2026-12-13)**: the store, the catalog format,
+  the formula structure, the claim rules, and the run and outcome records.
 - **Model service**: as in spec 002 (Claude through Anthropic's API), for
   atoms only.
 - **Solver**: a standard SMT or SAT solver, used for export checks and for the
@@ -431,6 +439,16 @@ strategy is in [../verification.md](../verification.md).
   this if the forms prove too many to list.
 
 ## Clarifications
+
+Resolved on 2026-12-13 (revision):
+
+- **Built on the generic store.** Storage, the catalog format, the formula
+  structure and the claim rules are those of the revised spec 001; runs and
+  outcomes those of the revised spec 002. This feature adds the Hebrew
+  segmenter, two document kinds, the general predicates, the skeleton builder,
+  its gate checks and the export. Skeletons are recomputed, not stored.
+- **Unfilled places.** An optional place the sentence does not fill is
+  *absent*; only a required one is *unspecified*, which flags the claim.
 
 Resolved on 2026-12-10:
 

@@ -39,10 +39,11 @@ claim store, never by the reply format.
 
 | Field | Type | Notes |
 |---|---|---|
-| id | text | SHA-256 of producer, document id, instruction version, model id, catalog version |
+| id | text | SHA-256 of producer, document id, instruction version, model id, catalog version, rules version |
 | producer | enum | `financial` (this feature), `formal` (spec 005) |
 | document_id | text | |
 | instruction_version, model, catalog_version | text | |
+| rules_version | text | Canonical JSON of the versions of the deterministic rules the producer used (this feature: the gate lexicon; spec 005: also its cue lexicon and grammar) |
 | segments_selected | integer | |
 | calls_made, replies_reused, replies_failed | integer | |
 
