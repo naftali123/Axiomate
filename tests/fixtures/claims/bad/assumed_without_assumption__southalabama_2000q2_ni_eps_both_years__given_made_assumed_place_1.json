@@ -1,0 +1,13 @@
+{
+  "name": "assumed_without_assumption__southalabama_2000q2_ni_eps_both_years__given_made_assumed_place_1",
+  "base": "southalabama_2000q2_ni_eps_both_years",
+  "expected_error": "assumed_without_assumption",
+  "expected_field": "atoms[0].arguments.1",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.1.state",
+      "value": "assumed"
+    }
+  ]
+}

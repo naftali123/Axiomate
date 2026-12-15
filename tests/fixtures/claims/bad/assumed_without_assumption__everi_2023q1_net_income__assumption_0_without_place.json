@@ -1,0 +1,12 @@
+{
+  "name": "assumed_without_assumption__everi_2023q1_net_income__assumption_0_without_place",
+  "base": "everi_2023q1_net_income",
+  "expected_error": "assumed_without_assumption",
+  "expected_field": "atoms[0].arguments.2",
+  "operations": [
+    {
+      "op": "delete",
+      "path": "claim.assumptions[0].place"
+    }
+  ]
+}

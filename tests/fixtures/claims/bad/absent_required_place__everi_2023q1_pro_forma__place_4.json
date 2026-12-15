@@ -1,0 +1,15 @@
+{
+  "name": "absent_required_place__everi_2023q1_pro_forma__place_4",
+  "base": "everi_2023q1_pro_forma",
+  "expected_error": "absent_required_place",
+  "expected_field": "atoms[1].arguments.4",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[1].arguments.4",
+      "value": {
+        "state": "absent"
+      }
+    }
+  ]
+}

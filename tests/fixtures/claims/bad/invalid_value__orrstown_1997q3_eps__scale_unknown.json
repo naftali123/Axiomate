@@ -1,0 +1,13 @@
+{
+  "name": "invalid_value__orrstown_1997q3_eps__scale_unknown",
+  "base": "orrstown_1997q3_eps",
+  "expected_error": "invalid_value",
+  "expected_field": "atoms[0].arguments.3.value",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.3.value.scale",
+      "value": "dozens"
+    }
+  ]
+}

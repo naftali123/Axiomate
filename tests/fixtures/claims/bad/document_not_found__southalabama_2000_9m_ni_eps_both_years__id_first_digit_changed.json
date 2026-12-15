@@ -1,0 +1,12 @@
+{
+  "name": "document_not_found__southalabama_2000_9m_ni_eps_both_years__id_first_digit_changed",
+  "base": "southalabama_2000_9m_ni_eps_both_years",
+  "expected_error": "document_not_found",
+  "expected_field": "document_id",
+  "operations": [
+    {
+      "op": "set_document_id",
+      "value": "a9f87975377a63ce1c8882e10c493fb7b56c4be300582d7bb6d2825f0824e102"
+    }
+  ]
+}

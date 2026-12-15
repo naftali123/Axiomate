@@ -162,7 +162,39 @@
           "tense": "none"
         },
         {
+          "form": "net after-tax loss",
+          "tense": "none"
+        },
+        {
+          "form": "net after-tax earnings",
+          "tense": "none"
+        },
+        {
+          "form": "net after-tax income (loss)",
+          "tense": "none"
+        },
+        {
+          "form": "net after-tax (loss) income",
+          "tense": "none"
+        },
+        {
           "form": "net after tax income",
+          "tense": "none"
+        },
+        {
+          "form": "net after tax loss",
+          "tense": "none"
+        },
+        {
+          "form": "net after tax earnings",
+          "tense": "none"
+        },
+        {
+          "form": "net after tax income (loss)",
+          "tense": "none"
+        },
+        {
+          "form": "net after tax (loss) income",
           "tense": "none"
         }
       ]

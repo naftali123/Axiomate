@@ -1,0 +1,15 @@
+{
+  "name": "unspecified_without_flag__orrstown_1996_9m_net_income__place_1",
+  "base": "orrstown_1996_9m_net_income",
+  "expected_error": "unspecified_without_flag",
+  "expected_field": "atoms[0].arguments.1",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.1",
+      "value": {
+        "state": "unspecified"
+      }
+    }
+  ]
+}

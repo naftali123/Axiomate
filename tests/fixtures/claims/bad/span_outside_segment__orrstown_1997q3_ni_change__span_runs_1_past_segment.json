@@ -1,0 +1,12 @@
+{
+  "name": "span_outside_segment__orrstown_1997q3_ni_change__span_runs_1_past_segment",
+  "base": "orrstown_1997q3_ni_change",
+  "expected_error": "span_outside_segment",
+  "expected_field": "span_end",
+  "operations": [
+    {
+      "op": "extend_past_segment",
+      "by": 1
+    }
+  ]
+}

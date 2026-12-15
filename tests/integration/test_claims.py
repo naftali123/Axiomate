@@ -375,6 +375,17 @@ def test_range_bound_and_approximate_values_are_stored_as_such(filings, amount):
     assert {k: stored[k] for k in amount} == amount
 
 
+def test_relative_period_is_stored_explicitly_with_its_assumption(filings):
+    result = submit(filings, claim_of(filings, "everi_2023q1_net_income"))
+    stored = get_claim(filings, result.claim_id)
+    assert "the same period in the prior year" in stored["quote"]
+    period = stored["atoms"][0]["arguments"]["2"]
+    assert period["state"] == "assumed" and (period["value"]["start"], period["value"]["end"]) == \
+        ("2023-01-01", "2023-03-31")
+    assert [(a["atom"], a["place"]) for a in stored["assumptions"]] == [(0, 2)]
+    assert stored["status"] == "formal-with-assumptions"
+
+
 def test_non_calendar_fiscal_year_keeps_fiscal_label_and_explicit_dates(filings):
     result = submit(filings, claim_of(filings, "geospace_fy2021q3_rental_revenue"))
     period = get_claim(filings, result.claim_id)["atoms"][0]["arguments"]["2"]["value"]

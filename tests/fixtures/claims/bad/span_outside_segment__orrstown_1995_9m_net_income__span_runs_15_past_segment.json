@@ -1,0 +1,12 @@
+{
+  "name": "span_outside_segment__orrstown_1995_9m_net_income__span_runs_15_past_segment",
+  "base": "orrstown_1995_9m_net_income",
+  "expected_error": "span_outside_segment",
+  "expected_field": "span_end",
+  "operations": [
+    {
+      "op": "extend_past_segment",
+      "by": 15
+    }
+  ]
+}

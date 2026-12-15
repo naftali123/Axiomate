@@ -1,0 +1,12 @@
+{
+  "name": "status_mismatch__orrstown_1997_9m_net_income__status_not_formalizable",
+  "base": "orrstown_1997_9m_net_income",
+  "expected_error": "status_mismatch",
+  "expected_field": "status",
+  "operations": [
+    {
+      "op": "set_status",
+      "value": "not-formalizable"
+    }
+  ]
+}

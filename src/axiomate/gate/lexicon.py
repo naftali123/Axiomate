@@ -1,36 +1,34 @@
-"""Fixed word lists: terms for each metric, and hedging words.
+"""Reading the text for a predicate and for hedges.
 
-`metric_evidence` says whether a text names a metric:
-- "term": the metric itself is named ("total revenues", "net income");
+`predicate_evidence` says whether a text names a financial predicate:
+- "term": the predicate itself is named ("total revenues", "net income");
 - "component": only a part of it is named ("rental revenue", "Games revenues");
 - None: nothing relevant.
 
-Rules:
-- Revenue: "revenue(s)" or "sales". The word before it decides: an ordinary
-  word ("total", "net", "our", "the", "in", "of" ...) or nothing gives a term;
-  any other word names a part. "X total revenues" with a capitalized X also
-  names a part.
-- Net income: "net income", "net loss", "net earnings" and variants. Wording
-  that turns it into a per-share figure before any number is not net income.
-- Earnings per share: "per share", "earnings per", "EPS".
-- Operating cash flow: "operating activities", "cash flow(s) from operations",
-  "operating cash flow".
+The terms are the predicate's English trigger forms in the catalog (spec 001,
+`registry/catalog.json`), matched case-insensitively as whole words, with any
+run of whitespace between words. This module keeps only what is not a term:
+- Revenue: the word before the term decides. An ordinary word ("total",
+  "net", "our", "the", "in", "of" ...) or nothing gives a term; any other word
+  names a part. "X total revenues" with a capitalized X also names a part.
+- Net income: wording that turns it into a per-share figure before any number
+  is not net income.
+- Hedging words: approximation, forward-looking, conditional, reported speech.
 """
 from __future__ import annotations
 
 import re
+from functools import cache
 from typing import Optional
 
-_REVENUE = re.compile(r"\b(?:revenues?|sales)\b", re.IGNORECASE)
+from axiomate.registry.registry import Catalog, load_catalog
+
 _PLAIN_BEFORE_REVENUE = frozenset({
     "total", "net", "consolidated", "our", "the", "in", "of", "and", "its", "their", "quarterly", "annual", "had",
     "with", "to", "for", "on", "that", "as", "while", "aggregate", "overall",
 })
-_NET_INCOME = re.compile(
-    r"\bnet\s+(?:after[- ]tax\s+)?(?:\(loss\)\s+income|income\s+\(loss\)|income|loss|earnings)\b", re.IGNORECASE)
-_PER_SHARE = re.compile(r"\bper\s+(?:common\s+|diluted\s+|basic\s+)?share\b|\bearnings\s+per\b|\bEPS\b", re.IGNORECASE)
-_OPERATING_CASH = re.compile(r"\boperating\s+activities\b|\bcash\s+flows?\s+from\s+operations\b|\boperating\s+cash\s+flows?\b", re.IGNORECASE)
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’\-]*")
+
 
 _APPROXIMATION = frozenset({"approximately", "about", "roughly", "nearly", "almost", "around", "approx", "approx.", "~"})
 _FORWARD = re.compile(
@@ -40,9 +38,23 @@ _CONDITIONAL = re.compile(r"\b(?:may|might|could|if|unless|should)\b|\b[Ss]ubjec
 _REPORTED = re.compile(r"\baccording\s+to\b|\breportedly\b|\banalysts?\b", re.IGNORECASE)
 
 
-def _revenue_evidence(text: str) -> Optional[str]:
+def _terms(catalog: Catalog, predicate: str) -> Optional[re.Pattern]:
+    """One pattern for the trigger forms of a predicate; None when it has none."""
+    return _pattern(tuple(t.form for t in catalog.predicates[predicate].triggers))
+
+
+@cache
+def _pattern(forms: tuple[str, ...]) -> Optional[re.Pattern]:
+    if not forms:
+        return None
+    longest_first = sorted(forms, key=len, reverse=True)
+    alternatives = (r"\s+".join(re.escape(word) for word in form.split()) for form in longest_first)
+    return re.compile(r"(?<![A-Za-z])(?:" + "|".join(alternatives) + r")(?![A-Za-z])", re.IGNORECASE)
+
+
+def _revenue_evidence(text: str, terms: re.Pattern) -> Optional[str]:
     best = None
-    for match in _REVENUE.finditer(text):
+    for match in terms.finditer(text):
         words = _WORD.findall(text[:match.start()].split("\t")[-1])
         before = words[-1] if words else ""
         if before.lower() == "total" and len(words) > 1 and words[-2][0].isupper() and words[-2].lower() not in _PLAIN_BEFORE_REVENUE:
@@ -54,27 +66,28 @@ def _revenue_evidence(text: str) -> Optional[str]:
     return best
 
 
-def _net_income_evidence(text: str) -> Optional[str]:
-    for match in _NET_INCOME.finditer(text):
-        rest = text[match.end():]
-        until_number = re.split(r"\d", rest, maxsplit=1)[0]
-        if not _PER_SHARE.search(until_number):
+def _net_income_evidence(text: str, terms: re.Pattern, per_share: Optional[re.Pattern]) -> Optional[str]:
+    for match in terms.finditer(text):
+        until_number = re.split(r"\d", text[match.end():], maxsplit=1)[0]
+        if per_share is None or not per_share.search(until_number):
             return "term"
     return None
 
 
-def metric_evidence(text: str, metric: str) -> Optional[str]:
-    """Whether `text` names `metric`: "term", "component" or None."""
+def predicate_evidence(text: str, predicate: str, catalog: Optional[Catalog] = None) -> Optional[str]:
+    """Whether `text` names `predicate`: "term", "component" or None."""
+    catalog = catalog or load_catalog()
+    if predicate not in catalog.predicates:
+        raise ValueError(f"unknown predicate: {predicate}")
+    terms = _terms(catalog, predicate)
+    if terms is None:
+        return None
     text = " ".join(text.replace("\t", " \t ").split(" "))
-    if metric == "revenue":
-        return _revenue_evidence(text)
-    if metric == "net_income":
-        return _net_income_evidence(text)
-    if metric == "earnings_per_share":
-        return "term" if _PER_SHARE.search(text) else None
-    if metric == "operating_cash_flow":
-        return "term" if _OPERATING_CASH.search(text) else None
-    raise ValueError(f"unknown metric: {metric}")
+    if predicate == "revenue":
+        return _revenue_evidence(text, terms)
+    if predicate == "net_income":
+        return _net_income_evidence(text, terms, _terms(catalog, "earnings_per_share"))
+    return "term" if terms.search(text) else None
 
 
 def approximation_before(text: str, position: int) -> bool:

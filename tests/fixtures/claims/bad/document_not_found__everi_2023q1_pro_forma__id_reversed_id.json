@@ -1,0 +1,12 @@
+{
+  "name": "document_not_found__everi_2023q1_pro_forma__id_reversed_id",
+  "base": "everi_2023q1_pro_forma",
+  "expected_error": "document_not_found",
+  "expected_field": "document_id",
+  "operations": [
+    {
+      "op": "set_document_id",
+      "value": "39b64e184ae737eeb5898b18b22a2787c8cb1d515d34c1edaea240426352d057"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "unknown_predicate__southalabama_2000h1_ni_eps_both_years__predicate_free_cash_flow",
+  "base": "southalabama_2000h1_ni_eps_both_years",
+  "expected_error": "unknown_predicate",
+  "expected_field": "atoms[1].predicate",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[1].predicate",
+      "value": "free_cash_flow"
+    }
+  ]
+}

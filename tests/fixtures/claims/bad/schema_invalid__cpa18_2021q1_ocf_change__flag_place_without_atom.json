@@ -1,0 +1,19 @@
+{
+  "name": "schema_invalid__cpa18_2021q1_ocf_change__flag_place_without_atom",
+  "base": "cpa18_2021q1_ocf_change",
+  "expected_error": "schema_invalid",
+  "expected_field": "flags[0].place",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.flags",
+      "value": [
+        {
+          "reason": "vague_quantity",
+          "resolved": false,
+          "place": 3
+        }
+      ]
+    }
+  ]
+}

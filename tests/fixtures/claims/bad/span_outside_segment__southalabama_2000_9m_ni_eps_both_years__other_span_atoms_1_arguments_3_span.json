@@ -1,0 +1,12 @@
+{
+  "name": "span_outside_segment__southalabama_2000_9m_ni_eps_both_years__other_span_atoms_1_arguments_3_span",
+  "base": "southalabama_2000_9m_ni_eps_both_years",
+  "expected_error": "span_outside_segment",
+  "expected_field": "atoms[1].arguments.3.span",
+  "operations": [
+    {
+      "op": "span_past_segment",
+      "path": "atoms[1].arguments.3.span"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "span_mismatch__everi_2024q1_revenue_change__quote_truncated",
+  "base": "everi_2024q1_revenue_change",
+  "expected_error": "span_mismatch",
+  "expected_field": "quote",
+  "operations": [
+    {
+      "op": "set_quote",
+      "value": "Total revenues decreased by approximately $11.1 mill"
+    }
+  ]
+}

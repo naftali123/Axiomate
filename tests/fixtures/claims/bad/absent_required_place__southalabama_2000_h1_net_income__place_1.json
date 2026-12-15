@@ -1,0 +1,15 @@
+{
+  "name": "absent_required_place__southalabama_2000_h1_net_income__place_1",
+  "base": "southalabama_2000_h1_net_income",
+  "expected_error": "absent_required_place",
+  "expected_field": "atoms[0].arguments.1",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.1",
+      "value": {
+        "state": "absent"
+      }
+    }
+  ]
+}

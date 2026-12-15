@@ -1,0 +1,12 @@
+{
+  "name": "span_mismatch__orrstown_1997_9m_net_income__quote_digit_changed",
+  "base": "orrstown_1997_9m_net_income",
+  "expected_error": "span_mismatch",
+  "expected_field": "quote",
+  "operations": [
+    {
+      "op": "set_quote",
+      "value": "Net income for the first nine months of 2997 was $ 2,006,000"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "name": "unspecified_without_flag__everi_2024q1_total_revenue_change__flag_on_atom_2",
+  "base": "everi_2024q1_total_revenue_change",
+  "expected_error": "unspecified_without_flag",
+  "expected_field": "atoms[1].arguments.5",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[1].arguments.5",
+      "value": {
+        "state": "unspecified"
+      }
+    },
+    {
+      "op": "set",
+      "path": "claim.flags",
+      "value": [
+        {
+          "reason": "unresolved_reference",
+          "resolved": false,
+          "atom": 2,
+          "place": 5
+        }
+      ]
+    }
+  ]
+}

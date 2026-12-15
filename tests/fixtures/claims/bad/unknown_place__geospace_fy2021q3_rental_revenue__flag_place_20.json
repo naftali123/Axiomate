@@ -1,0 +1,26 @@
+{
+  "name": "unknown_place__geospace_fy2021q3_rental_revenue__flag_place_20",
+  "base": "geospace_fy2021q3_rental_revenue",
+  "expected_error": "unknown_place",
+  "expected_field": "flags[1].place",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.flags",
+      "value": [
+        {
+          "reason": "unmapped_metric",
+          "atom": 0,
+          "resolved": false,
+          "note": "Rental revenue is a component of revenue, not one of the four first-version metrics."
+        },
+        {
+          "reason": "missing_background",
+          "resolved": false,
+          "atom": 0,
+          "place": 20
+        }
+      ]
+    }
+  ]
+}

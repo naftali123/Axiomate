@@ -1,0 +1,12 @@
+{
+  "name": "document_not_found__orrstown_1996_9m_eps__id_all_f",
+  "base": "orrstown_1996_9m_eps",
+  "expected_error": "document_not_found",
+  "expected_field": "document_id",
+  "operations": [
+    {
+      "op": "set_document_id",
+      "value": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+    }
+  ]
+}

@@ -41,11 +41,10 @@ def _parser() -> argparse.ArgumentParser:
     claim_add.add_argument("--supersedes", metavar="CLAIM_ID", help="store as a correction of this claim")
     claim_check = claim_actions.add_parser("check", help="run the validation gate on a claim without storing it")
     claim_check.add_argument("file")
-    claim_list = claim_actions.add_parser("list", help="claims about a company, metric and fiscal period")
-    claim_list.add_argument("--company-cik")
-    claim_list.add_argument("--metric")
-    claim_list.add_argument("--fiscal-year")
-    claim_list.add_argument("--fiscal-period")
+    claim_list = claim_actions.add_parser("list", help="claims with an atom of a predicate matching given arguments")
+    claim_list.add_argument("--predicate", required=True)
+    claim_list.add_argument("--arg", action="append", default=[], metavar="PATH=VALUE",
+                            help="a place argument such as 2.fiscal_year=2024; repeatable")
     claim_list.add_argument("--all-versions", action="store_true")
     source = claim_actions.add_parser("source", help="the sentence and document a claim comes from")
     source.add_argument("claim_id")
@@ -137,9 +136,13 @@ def _run(args: argparse.Namespace) -> object:
         try:
             if args.action == "source":
                 return claim_source(conn, args.claim_id, args.version)
-            return list_claims(
-                conn, company_cik=args.company_cik, metric=args.metric, fiscal_year=args.fiscal_year,
-                fiscal_period=args.fiscal_period, all_versions=args.all_versions)
+            arguments = {}
+            for item in args.arg:
+                path, separator, value = item.partition("=")
+                if not separator or not path:
+                    raise AxiomateError("schema_invalid", f"--arg {item!r} is not PATH=VALUE", "arg")
+                arguments[path] = value
+            return list_claims(conn, args.predicate, arguments, all_versions=args.all_versions)
         finally:
             conn.close()
     if args.command == "claim":

@@ -94,13 +94,13 @@ on that model; the primary session reviews each result before ticking it.
 - [x] T042 [delegate: sonnet] Rewrite `store/schema.sql` and `documents/ingest.py`, add segmenter selection by language and the `ingest` options of the contract, until the tests of T040–T041 pass and every Story 1 test of phase 3 passes on the new structure (plan decisions 1–4, 17).
 - [x] T043 Write `tools/claims_to_atoms.py`; rewrite the 21 good claims as atoms (polarity as a negation node, comparison as the baseline place) and check each field by field against its original.
 - [x] T044 Write at least 10 claims with connectives from sentences of the development filings, under `tests/fixtures/claims/good/`.
-- [ ] T045 [delegate: sonnet] Rewrite `tools/corrupt_claims.py`: at least five corrupted claims per rejection code of `claim add` in the contract, from the good claims of T043–T044, deterministic, each with its expected code, atom and place.
+- [x] T045 [delegate: sonnet] Rewrite `tools/corrupt_claims.py`: at least five corrupted claims per rejection code of `claim add` in the contract, from the good claims of T043–T044, deterministic, each with its expected code, atom and place.
 - [x] T046 Tests for the seven acceptance scenarios of Story 2 and for every rejection code of `claim add`.
-- [ ] T047 [delegate: sonnet] Rewrite `claims/submit.py` and `claims/status.py` and `axiomate claim add` until the tests of T046 pass (data model: argument rules, identity, order of checks).
+- [x] T047 [delegate: sonnet] Rewrite `claims/submit.py` and `claims/status.py` and `axiomate claim add` until the tests of T046 pass (data model: argument rules, identity, order of checks).
 - [x] T048 Tests for Story 3 on the new structure: search by predicate and argument paths, company keys without leading zeros, stable order, latest version versus all versions.
-- [ ] T049 [delegate: sonnet] Rewrite `claims/query.py`, `axiomate claim list` and `axiomate claim source` until the tests of T048 pass (plan decision 15).
+- [x] T049 [delegate: sonnet] Rewrite `claims/query.py`, `axiomate claim list` and `axiomate claim source` until the tests of T048 pass (plan decision 15).
 - [ ] T050 [delegate: haiku] Write a test that no module other than `documents/ingest.py`, `claims/submit.py` and `store/db.py` executes an `INSERT` statement.
-- [ ] T051 [delegate: haiku] Determinism: two fresh runs over all fixtures give identical exports, also with the claims submitted in reverse order (SC-005).
+- [x] T051 [delegate: haiku] Determinism: two fresh runs over all fixtures give identical exports, also with the claims submitted in reverse order (SC-005).
 - [ ] T052 Measure against the Verification section – good claims accepted 100% with the expected status, bad claims rejected 100% with the expected code, formulas round-trip 100%, Story 1 numbers unchanged – and update `status.html`.
 - [ ] T053 [delegate: sonnet] Run `quickstart.md` end to end with the installed tool and correct any drift between it and the tool.
 

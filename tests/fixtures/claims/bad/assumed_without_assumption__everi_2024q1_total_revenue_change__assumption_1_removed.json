@@ -1,0 +1,12 @@
+{
+  "name": "assumed_without_assumption__everi_2024q1_total_revenue_change__assumption_1_removed",
+  "base": "everi_2024q1_total_revenue_change",
+  "expected_error": "assumed_without_assumption",
+  "expected_field": "atoms[1].arguments.6",
+  "operations": [
+    {
+      "op": "delete",
+      "path": "claim.assumptions[1]"
+    }
+  ]
+}

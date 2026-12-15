@@ -1,0 +1,15 @@
+{
+  "name": "absent_required_place__orrstown_1996_9m_eps__place_2",
+  "base": "orrstown_1996_9m_eps",
+  "expected_error": "absent_required_place",
+  "expected_field": "atoms[0].arguments.2",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.2",
+      "value": {
+        "state": "absent"
+      }
+    }
+  ]
+}

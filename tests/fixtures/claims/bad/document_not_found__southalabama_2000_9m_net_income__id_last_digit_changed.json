@@ -1,0 +1,12 @@
+{
+  "name": "document_not_found__southalabama_2000_9m_net_income__id_last_digit_changed",
+  "base": "southalabama_2000_9m_net_income",
+  "expected_error": "document_not_found",
+  "expected_field": "document_id",
+  "operations": [
+    {
+      "op": "set_document_id",
+      "value": "09f87975377a63ce1c8882e10c493fb7b56c4be300582d7bb6d2825f0824e100"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "schema_invalid__geospace_fy2021q3_rental_revenue__unknown_key_in_atom",
+  "base": "geospace_fy2021q3_rental_revenue",
+  "expected_error": "schema_invalid",
+  "expected_field": "atoms[0].confidence",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].confidence",
+      "value": 0.9
+    }
+  ]
+}

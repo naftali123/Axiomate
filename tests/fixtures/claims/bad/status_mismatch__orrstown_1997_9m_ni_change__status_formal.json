@@ -1,0 +1,12 @@
+{
+  "name": "status_mismatch__orrstown_1997_9m_ni_change__status_formal",
+  "base": "orrstown_1997_9m_ni_change",
+  "expected_error": "status_mismatch",
+  "expected_field": "status",
+  "operations": [
+    {
+      "op": "set_status",
+      "value": "formal"
+    }
+  ]
+}

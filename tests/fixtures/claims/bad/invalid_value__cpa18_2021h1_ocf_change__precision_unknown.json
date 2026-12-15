@@ -1,0 +1,13 @@
+{
+  "name": "invalid_value__cpa18_2021h1_ocf_change__precision_unknown",
+  "base": "cpa18_2021h1_ocf_change",
+  "expected_error": "invalid_value",
+  "expected_field": "atoms[0].arguments.3.value",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.3.value.precision",
+      "value": "roughly"
+    }
+  ]
+}
