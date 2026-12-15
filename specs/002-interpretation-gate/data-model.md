@@ -81,8 +81,12 @@ without evidence), `underspecified_time` (period without evidence),
 
 | Check | Applies to |
 |---|---|
-| `value`, `sign`, `scale`, `hedge` (approximation) | Every `amount` place with a given value |
-| `period` | Every `period` place with a given value |
+| `value`, `sign`, `scale`, `hedge` (approximation) | Every `amount` place with a value, given or assumed |
+| `period` | Every `period` place with a value, given or assumed |
+
+An assumption on a place excuses only missing evidence (plan decision 8); a
+contradiction rejects whatever the state. Places that are unspecified or
+absent are not checked.
 | `predicate` | The atom's predicate, through its catalog trigger terms |
 | `hedge` (forward-looking) | The `nature` place |
 | `hedge` (conditional, reported speech) | The claim as a whole |

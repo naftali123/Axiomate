@@ -51,21 +51,32 @@
             "value": "actual"
           },
           "6": {
-            "state": "given",
+            "state": "assumed",
             "value": {
               "kind": "duration",
               "fiscal_year": null,
               "fiscal_period": null,
               "start": "2020-01-01",
               "end": "2020-06-30"
-            }
+            },
+            "span": [
+              125,
+              148
+            ]
           }
         }
       }
     ]
   },
   "flags": [],
-  "assumptions": [],
-  "expected_status": "formal",
+  "assumptions": [
+    {
+      "statement": "\"the same period in 2020\" is 2020-01-01 to 2020-06-30",
+      "atom": 0,
+      "place": 6,
+      "origin": "human"
+    }
+  ],
+  "expected_status": "formal-with-assumptions",
   "checked_against": "facts: 37104000 - 38924000 = -1820000"
 }

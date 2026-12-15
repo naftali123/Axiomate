@@ -69,7 +69,11 @@
               "fiscal_period": null,
               "start": "2023-01-01",
               "end": "2023-03-31"
-            }
+            },
+            "span": [
+              154,
+              187
+            ]
           }
         }
       },
@@ -100,7 +104,7 @@
               "precision": "approximate",
               "low": "-6",
               "high": "-6",
-              "stated": "-6",
+              "stated": "6",
               "scale": "units",
               "unit": "percent",
               "currency": null
@@ -122,7 +126,11 @@
               "fiscal_period": null,
               "start": "2023-01-01",
               "end": "2023-03-31"
-            }
+            },
+            "span": [
+              154,
+              187
+            ]
           }
         }
       },

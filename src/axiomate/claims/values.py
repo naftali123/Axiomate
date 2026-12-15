@@ -98,6 +98,8 @@ def _amount(place: Place, value: Any) -> dict:
     value = _keys(value, ("precision", "low", "high", "stated", "scale", "unit", "currency"), "amount")
     precision = _choice(value["precision"], PRECISIONS, "precision")
     low, high, stated = (plain_decimal(value[k]) for k in ("low", "high", "stated"))
+    if Decimal(stated) < 0:
+        raise ValueError("stated is the figure as written, without a sign; the sign is in low and high")
     if Decimal(low) > Decimal(high):
         raise ValueError("low must not exceed high")
     if precision != "range" and Decimal(low) != Decimal(high):

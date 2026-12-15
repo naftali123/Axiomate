@@ -108,10 +108,14 @@ tools/
    with none for the claimed one, is a contradiction. A component term
    ("rental revenue") requires the `unmapped_metric` flag; so does
    `financial_figure` always.
-8. **What the gate cannot do.** A place that rests on an assumption is not
-   checked against the text: the gate only confirms the assumption is there.
-   Whether such assumptions are right is measured by the evaluation, on the
-   tagged figures, not guaranteed by the gate.
+8. **What an assumption excuses, and what the gate cannot do.** A place that
+   rests on an assumption is still checked for contradiction: a different
+   figure, sign, scale word or stated period rejects it. The assumption only
+   excuses evidence the text does not give: the scale of an amount, a period,
+   or (an assumption on the atom with no place) the predicate. A negative
+   value always needs something in the text to show for it. Whether the
+   assumptions are right is measured by the evaluation, on the tagged
+   figures, not guaranteed by the gate.
 9. **Which segments are sent.** Only segments that contain a digit and a
    trigger term of a financial predicate (or a component term), or table rows
    whose label contains one. The rule uses the same terms as the gate and
@@ -186,6 +190,26 @@ tools/
   tags carry assumptions for period and scale by construction, so on them the
   gate's period and scale checks only confirm the assumption exists. They do
   exercise the reading of displayed figures, signs and row labels.
+
+## Changes found while moving the gate to atoms (2026-12-15)
+
+- **A period place is read in its own span when it has one.** A formula's
+  quote may state the periods of several atoms, and a baseline is often a
+  relative phrase ("the same period in 1996"). Such a place carries the span
+  of its phrase and rests on an assumption; the quote's other periods do not
+  contradict it. A place without a span is read in the quote as before.
+- **A change takes its sign from the direction word** before its figure
+  ("decreased by $11.1 million, or 6%" makes both amounts negative); an
+  increase word contradicts a negative change.
+- **Hand-written claims corrected.** Three baselines ("the same period in
+  2020") had been marked as given; they rest on an assumption. One
+  percentage had a signed `stated` figure; spec 001 now refuses a signed
+  `stated`.
+- **One plain word added before "revenue"**: "reflected", so that "reflected
+  revenue of …" is not read as a component.
+- **Results reproduced on atoms**: 84 of 84 corrupted claims caught by the
+  expected check, atom and place; 126 of 126 correct claims pass (30
+  hand-written, 96 from tags); 20 of 20 probes pass.
 
 ## Changes found while building interpretation
 

@@ -59,10 +59,10 @@ Needs phase 7 of spec 001 (the generic store). Delegation follows
 `CLAUDE.md`: `[delegate: …]` tasks may go to a sub-agent on that model; the
 primary session reviews each result before ticking it.
 
-- [ ] T035 Move the predicate terms of `gate/lexicon.py` into the English trigger terms of the catalog (spec 001, `registry/catalog.json`); keep component, hedge and forward-looking terms in the lexicon. Test that every term the first version recognised is still recognised for the same predicate.
-- [ ] T036 Tests for the gate on atoms: the five acceptance scenarios of Story 1, the check-to-type table of the data model, and the order of checks of plan decision 1, each rejection naming its atom and place.
-- [ ] T037 [delegate: sonnet] Rewrite `tools/claims_from_facts.py` and `tools/corrupt_for_gate.py` to produce atoms (spec 001 data model; this data model), deterministic; the corrupted set keeps at least 10 per kind, the predicate kind replacing the metric kind.
-- [ ] T038 Rewrite `gate/check.py` (and add `gate/checks.py`) so that checks apply per place type (plan decisions 1–8, 20–21).
+- [x] T035 Move the predicate terms of `gate/lexicon.py` into the English trigger terms of the catalog (spec 001, `registry/catalog.json`); keep component, hedge and forward-looking terms in the lexicon. Test that every term the first version recognised is still recognised for the same predicate.
+- [x] T036 Tests for the gate on atoms: the five acceptance scenarios of Story 1, the check-to-type table of the data model, and the order of checks of plan decision 1, each rejection naming its atom and place.
+- [x] T037 [delegate: sonnet] Rewrite `tools/claims_from_facts.py` and `tools/corrupt_for_gate.py` to produce atoms (spec 001 data model; this data model), deterministic; the corrupted set keeps at least 10 per kind, the predicate kind replacing the metric kind.
+- [x] T038 Rewrite `gate/check.py` (and add `gate/checks.py`) so that checks apply per place type (plan decisions 1–8, 20–21).
 - [ ] T039 [delegate: haiku] Measure: rerun both generated sets and the 21 hand-written claims; report per kind the corrupted claims caught and the check that caught them, and the correct claims passing, beside the first version's results (84/84 by the expected check, 115/115).
 - [ ] T040 [P] Tests for the reply model and for turning a reply into a claim of spec 001: quote found, not found, duplicate (same span and predicate), unspecified places, `negated`, company left for the publisher, another company, `financial_figure`.
 - [ ] T041 [delegate: sonnet] Rewrite `interpret/reply.py` and the claim-building part of `interpret/run.py` until the tests of T040 pass (plan decisions 15–16, 20).

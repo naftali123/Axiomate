@@ -119,6 +119,7 @@ def test_range_allows_low_below_high():
     {"currency": "US"},
     {"low": 1.5, "high": 1.5},                                 # floats are inexact
     {"stated": "one"},
+    {"stated": "-1.8"},                                        # the sign belongs to low and high
     {"extra": 1},
 ])
 def test_bad_amounts_are_refused(change):

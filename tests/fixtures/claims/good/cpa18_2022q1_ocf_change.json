@@ -51,21 +51,32 @@
             "value": "actual"
           },
           "6": {
-            "state": "given",
+            "state": "assumed",
             "value": {
               "kind": "duration",
               "fiscal_year": null,
               "fiscal_period": null,
               "start": "2021-01-01",
               "end": "2021-03-31"
-            }
+            },
+            "span": [
+              129,
+              152
+            ]
           }
         }
       }
     ]
   },
   "flags": [],
-  "assumptions": [],
-  "expected_status": "formal",
+  "assumptions": [
+    {
+      "statement": "\"the same period in 2021\" is 2021-01-01 to 2021-03-31",
+      "atom": 0,
+      "place": 6,
+      "origin": "human"
+    }
+  ],
+  "expected_status": "formal-with-assumptions",
   "checked_against": "facts: 30047000 - 16652000 = 13395000"
 }

@@ -25,7 +25,7 @@ from axiomate.registry.registry import Catalog, load_catalog
 
 _PLAIN_BEFORE_REVENUE = frozenset({
     "total", "net", "consolidated", "our", "the", "in", "of", "and", "its", "their", "quarterly", "annual", "had",
-    "with", "to", "for", "on", "that", "as", "while", "aggregate", "overall",
+    "with", "to", "for", "on", "that", "as", "while", "aggregate", "overall", "reflected",
 })
 _WORD = re.compile(r"[A-Za-z][A-Za-z'’\-]*")
 

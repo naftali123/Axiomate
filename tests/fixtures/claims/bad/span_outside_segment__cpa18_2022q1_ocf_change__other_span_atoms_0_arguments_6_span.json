@@ -1,0 +1,12 @@
+{
+  "name": "span_outside_segment__cpa18_2022q1_ocf_change__other_span_atoms_0_arguments_6_span",
+  "base": "cpa18_2022q1_ocf_change",
+  "expected_error": "span_outside_segment",
+  "expected_field": "atoms[0].arguments.6.span",
+  "operations": [
+    {
+      "op": "span_past_segment",
+      "path": "atoms[0].arguments.6.span"
+    }
+  ]
+}

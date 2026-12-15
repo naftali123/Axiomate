@@ -64,7 +64,7 @@ Values are canonical JSON. Decimals are text in one plain form (`1.80` becomes
 | Type | Shape | Rules |
 |---|---|---|
 | `entity` | `{"scheme": "cik", "id": "0001318568"}` or `{"span": [s, e]}` | Scheme from the place's list |
-| `amount` | `{"precision", "low", "high", "stated", "scale", "unit", "currency"}` | Precision: `exact`, `approximate`, `at_least`, `at_most`, `range`. `low` ≤ `high`, equal unless a range; base units; negative for a loss or a decrease. Scale: `units`, `thousands`, `millions`, `billions`. Unit: `currency`, `currency_per_share`, `percent`, from the place's list. Currency: ISO 4217, required unless the unit is `percent` |
+| `amount` | `{"precision", "low", "high", "stated", "scale", "unit", "currency"}` | Precision: `exact`, `approximate`, `at_least`, `at_most`, `range`. `low` ≤ `high`, equal unless a range; base units; negative for a loss or a decrease. `stated`: the figure as written, never negative. Scale: `units`, `thousands`, `millions`, `billions`. Unit: `currency`, `currency_per_share`, `percent`, from the place's list. Currency: ISO 4217, required unless the unit is `percent` |
 | `period` | `{"kind", "fiscal_year", "fiscal_period", "start", "end"}` | Kind `duration` or `instant`; `start` ≤ `end` |
 | `enum` | `"reported"` | One of the place's values |
 | `text` | `{"span": [s, e]}` | The span lies inside the claim's segment |

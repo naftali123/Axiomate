@@ -1,0 +1,12 @@
+{
+  "name": "span_outside_segment__orrstown_1997_9m_ni_change__other_span_atoms_3_arguments_6_span",
+  "base": "orrstown_1997_9m_ni_change",
+  "expected_error": "span_outside_segment",
+  "expected_field": "atoms[3].arguments.6.span",
+  "operations": [
+    {
+      "op": "span_past_segment",
+      "path": "atoms[3].arguments.6.span"
+    }
+  ]
+}

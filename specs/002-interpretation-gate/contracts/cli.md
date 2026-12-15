@@ -12,8 +12,12 @@ financial predicate, possibly under a negation.
 - Success: `{"outcome": "passed"|"flagged"|"rejected", "check", "atom_index",
   "place", "message", "flags": [...]}`. A rejection is a successful check:
   exit 0.
-- Errors: `schema_invalid`, `unknown_predicate`, `document_not_found`,
-  `unreadable_file`.
+- Errors: `schema_invalid`, `document_not_found`, `unreadable_file`, and
+  the claim-rule codes of spec 001's `claim add` that come before grounding
+  (`unknown_predicate`, `unknown_place`, `missing_place`,
+  `absent_required_place`, `invalid_value`, `unspecified_without_flag`,
+  `assumed_without_assumption`). A quote that is not at its address is a
+  rejection by the `quote` check, not an error.
 
 ## `axiomate interpret <document_id> --replies <dir> [--allow-calls]`
 
