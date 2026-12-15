@@ -67,7 +67,7 @@ primary session reviews each result before ticking it.
 - [x] T040 [P] Tests for the reply model and for turning a reply into a claim of spec 001: quote found, not found, duplicate (same span and predicate), unspecified places, `negated`, company left for the publisher, another company, `financial_figure`.
 - [x] T041 [delegate: sonnet] Rewrite `interpret/reply.py` and the claim-building part of `interpret/run.py` until the tests of T040 pass (plan decisions 15–16, 20).
 - [x] T042 [delegate: sonnet] Move runs and outcomes to the shared `run` and `outcome` tables of the data model, in spec 001's `store/schema.sql`, with immutability tests; update `interpret/run.py` and its tests (plan decision 14).
-- [ ] T043 [delegate: sonnet] Rewrite the matching of `evaluate/tagged.py` for atoms (data model, evaluation report: predicate, base amount, period place) until its tests of T026, rewritten for atoms, pass.
+- [x] T043 [delegate: sonnet] Rewrite the matching of `evaluate/tagged.py` for atoms (data model, evaluation report: predicate, base amount, period place) until its tests of T026, rewritten for atoms, pass.
 - [x] T044 Write the instructions version 2 (`interpret/prompt.py`): atoms, places, `negated`, `financial_figure`; the reply key now includes the catalog version (plan decisions 12, 22).
 - [x] T045 Update `status.html` with the reproduced gate numbers.
 

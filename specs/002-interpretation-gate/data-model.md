@@ -100,7 +100,7 @@ absent are not checked.
 | tagged figures | Count for the four predicates |
 | claims citing a tagged figure | Passed claims only |
 | precision, coverage, pass rate | Each with numerator, denominator and threshold |
-| disagreements | Each wrong claim with its tag, for review |
+| disagreements | Each wrong claim with its tag and the fields that differ (`predicate`, `value`, `period`, `baseline`, `negated`), for review |
 
 A tag agrees with a claim when the tag's concept maps to the claim's
 predicate, the tag's value equals the amount's base value, and the tag's period

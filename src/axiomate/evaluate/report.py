@@ -6,21 +6,22 @@ threshold it is compared with (spec 002: SC-001 and SC-002).
 """
 from __future__ import annotations
 
-import hashlib
 import json
 import sqlite3
 from decimal import ROUND_DOWN, Decimal
 from pathlib import Path
 from typing import Any, Optional
 
+from axiomate import gate
+from axiomate.claims.query import get_claim
+from axiomate.claims.values import canonical_json
 from axiomate.errors import AxiomateError
 from axiomate.evaluate.tagged import judge, locate
 from axiomate.interpret.prompt import INSTRUCTION_VERSION, MODEL
+from axiomate.registry.registry import load_catalog
+from axiomate.store import runs
 
 THRESHOLDS = {"precision": "0.98", "coverage": "0.70"}
-_CLAIM_FIELDS = ("id", "quote", "span_start", "span_end", "metric", "comparison", "value_low", "value_high",
-                 "stated_value", "period_kind", "period_start", "period_end")
-
 
 def _ratio(numerator: int, denominator: int, threshold: Optional[str] = None) -> dict[str, Any]:
     value = None
@@ -39,19 +40,21 @@ def _document(conn: sqlite3.Connection, root: Path, entry: dict[str, str], instr
     row = conn.execute("SELECT original FROM document WHERE id = ?", (document_id,)).fetchone()
     if row is None:
         raise AxiomateError("not_found", f"{entry['file']} is not in the store", "split")
-    run_id = hashlib.sha256(f"{document_id}:{instruction_version}:{model}".encode("utf-8")).hexdigest()
-    run = conn.execute("SELECT segments_selected, replies_failed FROM interpretation_run WHERE id = ?", (run_id,)).fetchone()
+    run_id = runs.run_id("financial", document_id, instruction_version, model, load_catalog().version,
+                         canonical_json({"gate": gate.RULES_VERSION}))
+    run = conn.execute("SELECT segments_selected, replies_failed FROM run WHERE id = ?", (run_id,)).fetchone()
     if run is None:
         raise AxiomateError("not_found", f"{entry['file']} has no interpretation run for these instructions and model", "split")
     facts = json.loads((root / entry["facts"] / (Path(entry["file"]).stem + ".json")).read_text(encoding="utf-8"))["facts"]
     _, spans = locate(row["original"].decode("utf-8"), [f["id"] for f in facts])
     for fact in facts:
         fact["start"], fact["end"] = spans.get(fact["id"], (None, None))
-    claims = [dict(r) for r in conn.execute(
-        f"SELECT {', '.join('c.' + f for f in _CLAIM_FIELDS)} FROM candidate_outcome o JOIN claim c ON c.id = o.claim_id"
-        " WHERE o.run_id = ? AND o.outcome = 'passed' ORDER BY c.span_start, c.id", (run_id,))]
+    claims = sorted(
+        (get_claim(conn, r["claim_id"]) for r in conn.execute(
+            "SELECT DISTINCT claim_id FROM outcome WHERE run_id = ? AND outcome = 'passed'", (run_id,))),
+        key=lambda c: (c["span_start"], c["claim_id"]))
     outcomes = {r["outcome"]: r["n"] for r in conn.execute(
-        "SELECT outcome, count(*) AS n FROM candidate_outcome WHERE run_id = ? GROUP BY outcome", (run_id,))}
+        "SELECT outcome, count(*) AS n FROM outcome WHERE run_id = ? GROUP BY outcome", (run_id,))}
     result = judge(claims, facts)
     result.update(file=entry["file"], document_id=document_id, segments_selected=run["segments_selected"],
                   replies_failed=run["replies_failed"], candidates=sum(outcomes.values()),
