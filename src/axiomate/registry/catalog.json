@@ -1,0 +1,409 @@
+{
+  "version": "1",
+  "predicates": [
+    {
+      "id": "revenue",
+      "domain": "financial",
+      "glosses": {
+        "en": "x1 had revenue x3 in period x2, on basis x4, as x5 (x3 a change against x6 when x6 is given)"
+      },
+      "places": [
+        {
+          "place": 1,
+          "role": "company",
+          "type": "entity",
+          "required": true,
+          "schemes": [
+            "cik"
+          ]
+        },
+        {
+          "place": 2,
+          "role": "period",
+          "type": "period",
+          "required": true
+        },
+        {
+          "place": 3,
+          "role": "amount",
+          "type": "amount",
+          "required": true,
+          "units": [
+            "currency",
+            "percent"
+          ]
+        },
+        {
+          "place": 4,
+          "role": "basis",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "reported",
+            "adjusted"
+          ]
+        },
+        {
+          "place": 5,
+          "role": "nature",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "actual",
+            "guidance",
+            "forecast"
+          ]
+        },
+        {
+          "place": 6,
+          "role": "baseline",
+          "type": "period",
+          "required": false
+        }
+      ],
+      "triggers": [
+        {
+          "form": "revenue",
+          "tense": "none"
+        },
+        {
+          "form": "revenues",
+          "tense": "none"
+        },
+        {
+          "form": "sales",
+          "tense": "none"
+        }
+      ]
+    },
+    {
+      "id": "net_income",
+      "domain": "financial",
+      "glosses": {
+        "en": "x1 had net income x3 in period x2, on basis x4, as x5 (x3 a change against x6 when x6 is given)"
+      },
+      "places": [
+        {
+          "place": 1,
+          "role": "company",
+          "type": "entity",
+          "required": true,
+          "schemes": [
+            "cik"
+          ]
+        },
+        {
+          "place": 2,
+          "role": "period",
+          "type": "period",
+          "required": true
+        },
+        {
+          "place": 3,
+          "role": "amount",
+          "type": "amount",
+          "required": true,
+          "units": [
+            "currency",
+            "percent"
+          ]
+        },
+        {
+          "place": 4,
+          "role": "basis",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "reported",
+            "adjusted"
+          ]
+        },
+        {
+          "place": 5,
+          "role": "nature",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "actual",
+            "guidance",
+            "forecast"
+          ]
+        },
+        {
+          "place": 6,
+          "role": "baseline",
+          "type": "period",
+          "required": false
+        }
+      ],
+      "triggers": [
+        {
+          "form": "net income",
+          "tense": "none"
+        },
+        {
+          "form": "net loss",
+          "tense": "none"
+        },
+        {
+          "form": "net earnings",
+          "tense": "none"
+        },
+        {
+          "form": "net income (loss)",
+          "tense": "none"
+        },
+        {
+          "form": "net (loss) income",
+          "tense": "none"
+        },
+        {
+          "form": "net after-tax income",
+          "tense": "none"
+        },
+        {
+          "form": "net after tax income",
+          "tense": "none"
+        }
+      ]
+    },
+    {
+      "id": "earnings_per_share",
+      "domain": "financial",
+      "glosses": {
+        "en": "x1 had earnings per share x3 in period x2, on basis x4, as x5 (x3 a change against x6 when x6 is given)"
+      },
+      "places": [
+        {
+          "place": 1,
+          "role": "company",
+          "type": "entity",
+          "required": true,
+          "schemes": [
+            "cik"
+          ]
+        },
+        {
+          "place": 2,
+          "role": "period",
+          "type": "period",
+          "required": true
+        },
+        {
+          "place": 3,
+          "role": "amount",
+          "type": "amount",
+          "required": true,
+          "units": [
+            "currency_per_share",
+            "percent"
+          ]
+        },
+        {
+          "place": 4,
+          "role": "basis",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "reported",
+            "adjusted"
+          ]
+        },
+        {
+          "place": 5,
+          "role": "nature",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "actual",
+            "guidance",
+            "forecast"
+          ]
+        },
+        {
+          "place": 6,
+          "role": "baseline",
+          "type": "period",
+          "required": false
+        }
+      ],
+      "triggers": [
+        {
+          "form": "per share",
+          "tense": "none"
+        },
+        {
+          "form": "per common share",
+          "tense": "none"
+        },
+        {
+          "form": "per diluted share",
+          "tense": "none"
+        },
+        {
+          "form": "per basic share",
+          "tense": "none"
+        },
+        {
+          "form": "earnings per",
+          "tense": "none"
+        },
+        {
+          "form": "EPS",
+          "tense": "none"
+        }
+      ]
+    },
+    {
+      "id": "operating_cash_flow",
+      "domain": "financial",
+      "glosses": {
+        "en": "x1 had operating cash flow x3 in period x2, on basis x4, as x5 (x3 a change against x6 when x6 is given)"
+      },
+      "places": [
+        {
+          "place": 1,
+          "role": "company",
+          "type": "entity",
+          "required": true,
+          "schemes": [
+            "cik"
+          ]
+        },
+        {
+          "place": 2,
+          "role": "period",
+          "type": "period",
+          "required": true
+        },
+        {
+          "place": 3,
+          "role": "amount",
+          "type": "amount",
+          "required": true,
+          "units": [
+            "currency",
+            "percent"
+          ]
+        },
+        {
+          "place": 4,
+          "role": "basis",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "reported",
+            "adjusted"
+          ]
+        },
+        {
+          "place": 5,
+          "role": "nature",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "actual",
+            "guidance",
+            "forecast"
+          ]
+        },
+        {
+          "place": 6,
+          "role": "baseline",
+          "type": "period",
+          "required": false
+        }
+      ],
+      "triggers": [
+        {
+          "form": "operating activities",
+          "tense": "none"
+        },
+        {
+          "form": "cash flow from operations",
+          "tense": "none"
+        },
+        {
+          "form": "cash flows from operations",
+          "tense": "none"
+        },
+        {
+          "form": "operating cash flow",
+          "tense": "none"
+        },
+        {
+          "form": "operating cash flows",
+          "tense": "none"
+        }
+      ]
+    },
+    {
+      "id": "financial_figure",
+      "domain": "financial",
+      "glosses": {
+        "en": "x1 had the figure named x7, of value x3, in period x2, on basis x4, as x5 (x3 a change against x6 when x6 is given)"
+      },
+      "places": [
+        {
+          "place": 1,
+          "role": "company",
+          "type": "entity",
+          "required": true,
+          "schemes": [
+            "cik"
+          ]
+        },
+        {
+          "place": 2,
+          "role": "period",
+          "type": "period",
+          "required": true
+        },
+        {
+          "place": 3,
+          "role": "amount",
+          "type": "amount",
+          "required": true,
+          "units": [
+            "currency",
+            "currency_per_share",
+            "percent"
+          ]
+        },
+        {
+          "place": 4,
+          "role": "basis",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "reported",
+            "adjusted"
+          ]
+        },
+        {
+          "place": 5,
+          "role": "nature",
+          "type": "enum",
+          "required": true,
+          "values": [
+            "actual",
+            "guidance",
+            "forecast"
+          ]
+        },
+        {
+          "place": 6,
+          "role": "baseline",
+          "type": "period",
+          "required": false
+        },
+        {
+          "place": 7,
+          "role": "label",
+          "type": "text",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

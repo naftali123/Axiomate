@@ -1,7 +1,7 @@
 # Implementation Plan: Logical Formalization of General Hebrew Sentences
 
 **Feature**: `005-logical-formalization` | **Date**: 2026-12-10, revised 2026-12-13 | **Spec**: [spec.md](spec.md)
-**Status**: Revised on top of the generic store of specs 001–002 – awaiting approval
+**Status**: Approved 2026-12-15 (revised on top of the generic store of specs 001–002)
 
 ## Summary
 

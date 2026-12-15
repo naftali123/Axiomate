@@ -4,27 +4,58 @@
   "quote": "we had net income of approximately $4.6 million for the three months ended March 31, 2024",
   "quote_occurrence": 1,
   "claim": {
-    "company_cik": "0001318568",
-    "metric": "net_income",
-    "value_kind": "approximate",
-    "value_low": "4600000",
-    "value_high": "4600000",
-    "stated_value": "4.6",
-    "stated_scale": "millions",
-    "unit": "currency",
-    "currency": "USD",
-    "period_kind": "duration",
-    "fiscal_year": 2024,
-    "fiscal_period": "Q1",
-    "period_start": "2024-01-01",
-    "period_end": "2024-03-31",
-    "basis": "reported",
-    "nature": "actual",
-    "comparison": "absolute",
-    "baseline_start": null,
-    "baseline_end": null,
-    "polarity": "affirmed",
-    "said_on": "2024-05-08"
+    "said_on": "2024-05-08",
+    "tree": {
+      "atom": 0
+    },
+    "atoms": [
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001318568"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2024,
+              "fiscal_period": "Q1",
+              "start": "2024-01-01",
+              "end": "2024-03-31"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "approximate",
+              "low": "4600000",
+              "high": "4600000",
+              "stated": "4.6",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      }
+    ]
   },
   "flags": [],
   "assumptions": [],

@@ -1,0 +1,212 @@
+{
+  "name": "geospace_fy2021_9m_revenue_change",
+  "document": "geospace_fy2021q3_10q.html",
+  "quote": "Consolidated revenue for the nine months ended June 30, 2021 was $75.4 million, an increase of $9.1 million, or 13.8%, from the corresponding period of the prior fiscal year",
+  "quote_occurrence": 1,
+  "claim": {
+    "said_on": "2021-08-06",
+    "tree": {
+      "op": "and",
+      "args": [
+        {
+          "atom": 0
+        },
+        {
+          "atom": 1
+        },
+        {
+          "atom": 2
+        }
+      ]
+    },
+    "atoms": [
+      {
+        "predicate": "revenue",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001001115"
+            }
+          },
+          "2": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2021,
+              "fiscal_period": "9M",
+              "start": "2020-10-01",
+              "end": "2021-06-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "75400000",
+              "high": "75400000",
+              "stated": "75.4",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      },
+      {
+        "predicate": "revenue",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001001115"
+            }
+          },
+          "2": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2021,
+              "fiscal_period": "9M",
+              "start": "2020-10-01",
+              "end": "2021-06-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "9100000",
+              "high": "9100000",
+              "stated": "9.1",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": null,
+              "fiscal_period": null,
+              "start": "2019-10-01",
+              "end": "2020-06-30"
+            }
+          }
+        }
+      },
+      {
+        "predicate": "revenue",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001001115"
+            }
+          },
+          "2": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2021,
+              "fiscal_period": "9M",
+              "start": "2020-10-01",
+              "end": "2021-06-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "13.8",
+              "high": "13.8",
+              "stated": "13.8",
+              "scale": "units",
+              "unit": "percent",
+              "currency": null
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": null,
+              "fiscal_period": null,
+              "start": "2019-10-01",
+              "end": "2020-06-30"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "flags": [],
+  "assumptions": [
+    {
+      "statement": "The fiscal year ends on September 30, so these months are the first nine months of fiscal 2021",
+      "atom": 0,
+      "place": 2,
+      "origin": "context_store"
+    },
+    {
+      "statement": "The fiscal year ends on September 30, so these months are the first nine months of fiscal 2021",
+      "atom": 1,
+      "place": 2,
+      "origin": "context_store"
+    },
+    {
+      "statement": "\"the corresponding period of the prior fiscal year\" is 2019-10-01 to 2020-06-30",
+      "atom": 1,
+      "place": 6,
+      "origin": "human"
+    },
+    {
+      "statement": "The fiscal year ends on September 30, so these months are the first nine months of fiscal 2021",
+      "atom": 2,
+      "place": 2,
+      "origin": "context_store"
+    },
+    {
+      "statement": "\"the corresponding period of the prior fiscal year\" is 2019-10-01 to 2020-06-30",
+      "atom": 2,
+      "place": 6,
+      "origin": "human"
+    }
+  ],
+  "expected_status": "formal-with-assumptions",
+  "checked_against": "hand"
+}

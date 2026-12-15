@@ -18,6 +18,9 @@ the kind's attributes, either as repeated `--attr name=value` or as
 - Errors: `unknown_kind`, `missing_attribute`, `unknown_attribute`,
   `invalid_attribute` (wrong type or value; the attribute is named),
   `missing_provenance` (kind, language, format or publication date absent),
+  `invalid_provenance` (the publication date is not a date),
+  `schema_invalid` (a malformed `--attr`, or an attributes file that is not a
+  JSON object),
   `unsupported_format` (also when the bytes are not UTF-8 text),
   `unsupported_language` (not accepted for the kind, or no segmenter),
   `provenance_conflict`, `empty_document`, `unreadable_file`.

@@ -27,13 +27,12 @@ def _parser() -> argparse.ArgumentParser:
 
     add = commands.add_parser("ingest", help="store a document")
     add.add_argument("file")
-    add.add_argument("--publisher-cik")
-    add.add_argument("--type", dest="document_type")
-    add.add_argument("--published-on")
-    add.add_argument("--fiscal-year")
-    add.add_argument("--fiscal-period")
+    add.add_argument("--kind")
+    add.add_argument("--language")
     add.add_argument("--format")
-    add.add_argument("--language", default="en")
+    add.add_argument("--published-on")
+    add.add_argument("--attr", action="append", default=[], metavar="NAME=VALUE", help="a kind attribute; repeatable")
+    add.add_argument("--attributes", metavar="FILE.json", help="the kind's attributes as a JSON object")
 
     document = commands.add_parser("document", help="look at stored documents")
     actions = document.add_subparsers(dest="action", required=True)
@@ -80,15 +79,33 @@ def _read(path: str) -> bytes:
         raise AxiomateError("unreadable_file", f"cannot read {path}: {error.strerror}", "file") from None
 
 
+def _attributes(args: argparse.Namespace) -> dict:
+    """The attributes given by --attributes and --attr (the latter win)."""
+    attributes: dict = {}
+    if args.attributes is not None:
+        try:
+            attributes = json.loads(_read(args.attributes).decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise AxiomateError("schema_invalid", f"{args.attributes} is not valid JSON: {error}", "attributes") from None
+        if not isinstance(attributes, dict):
+            raise AxiomateError("schema_invalid", f"{args.attributes} must hold a JSON object", "attributes")
+    for item in args.attr:
+        name, equals, value = item.partition("=")
+        if not equals or not name:
+            raise AxiomateError("schema_invalid", f"--attr must be written name=value, not {item!r}", "attr")
+        attributes[name] = value
+    return attributes
+
+
 def _run(args: argparse.Namespace) -> object:
     if args.command == "ingest":
         data = _read(args.file)
+        attributes = _attributes(args)
         conn = db.connect(args.db)
         try:
             result = ingest(
-                conn, data, publisher_cik=args.publisher_cik, document_type=args.document_type,
-                published_on=args.published_on, fiscal_year=args.fiscal_year, fiscal_period=args.fiscal_period,
-                format=args.format, language=args.language)
+                conn, data, kind=args.kind, language=args.language, format=args.format,
+                published_on=args.published_on, attributes=attributes)
         finally:
             conn.close()
         return {"document_id": result.document_id, "segments": result.segments, "created": result.created}

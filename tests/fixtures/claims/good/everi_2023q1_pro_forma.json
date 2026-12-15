@@ -1,0 +1,151 @@
+{
+  "name": "everi_2023q1_pro_forma",
+  "document": "everi_2024q1_10q.html",
+  "quote": "reflected revenue of approximately $207.4 million and net income of approximately $27.9 million for the three months ended March 31, 2023",
+  "quote_occurrence": 1,
+  "claim": {
+    "said_on": "2024-05-08",
+    "tree": {
+      "op": "and",
+      "args": [
+        {
+          "atom": 0
+        },
+        {
+          "atom": 1
+        }
+      ],
+      "cue": [
+        50,
+        53
+      ]
+    },
+    "atoms": [
+      {
+        "predicate": "revenue",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001318568"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2023,
+              "fiscal_period": "Q1",
+              "start": "2023-01-01",
+              "end": "2023-03-31"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "approximate",
+              "low": "207400000",
+              "high": "207400000",
+              "stated": "207.4",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            },
+            "span": [
+              21,
+              49
+            ]
+          },
+          "4": {
+            "state": "assumed",
+            "value": "adjusted"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        },
+        "trigger": [
+          10,
+          17
+        ]
+      },
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001318568"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2023,
+              "fiscal_period": "Q1",
+              "start": "2023-01-01",
+              "end": "2023-03-31"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "approximate",
+              "low": "27900000",
+              "high": "27900000",
+              "stated": "27.9",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            },
+            "span": [
+              68,
+              95
+            ]
+          },
+          "4": {
+            "state": "assumed",
+            "value": "adjusted"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        },
+        "trigger": [
+          54,
+          64
+        ]
+      }
+    ]
+  },
+  "flags": [],
+  "assumptions": [
+    {
+      "statement": "Pro forma figures, as if the Video King acquisition occurred on January 1, 2023, stated earlier in the sentence",
+      "atom": 0,
+      "place": 4,
+      "origin": "human"
+    },
+    {
+      "statement": "Pro forma figures, as if the Video King acquisition occurred on January 1, 2023, stated earlier in the sentence",
+      "atom": 1,
+      "place": 4,
+      "origin": "human"
+    }
+  ],
+  "expected_status": "formal-with-assumptions",
+  "checked_against": "hand"
+}

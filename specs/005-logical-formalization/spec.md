@@ -4,7 +4,7 @@
 **Created**: 2026-12-09
 **Status**: Approved 2026-12-10 · Revised 2026-12-13 to build on the generic
 store of spec 001 (storage, catalog format and formula structure now come from
-there). The revision awaits approval.
+there). The revision was approved on 2026-12-15.
 **Domain**: General Hebrew text (a second domain, beside corporate financial disclosures)
 **Builds on**: [001-claim-foundation](../001-claim-foundation/spec.md),
 [002-interpretation-gate](../002-interpretation-gate/spec.md)

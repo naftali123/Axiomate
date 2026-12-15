@@ -37,6 +37,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from typing import Callable
 
 SEGMENTER_VERSION = "1"
 
@@ -84,6 +85,10 @@ def segment(text: str, fmt: str) -> list[Segment]:
         else:
             segments.extend(_prose(text, start, end))
     return segments
+
+
+# Segmenters by language: (version, function(text, format)). A language without an entry cannot be ingested.
+SEGMENTERS: dict[str, tuple[str, Callable[[str, str], list[Segment]]]] = {"en": (SEGMENTER_VERSION, segment)}
 
 
 def _trim(text: str, start: int, end: int) -> tuple[int, int]:

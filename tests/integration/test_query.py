@@ -1,4 +1,4 @@
-"""Story 3 acceptance scenarios (task T027)."""
+"""Story 3 acceptance scenarios on the generic store (spec 001, task T048; plan decision 15)."""
 import json
 
 import pytest
@@ -27,73 +27,117 @@ def ids_of(claims):
     return [c["claim_id"] for c in claims]
 
 
-# Scenario 1: only matching claims, in a stable order.
-def test_query_returns_exactly_the_claims_for_company_metric_and_period(stored):
+def period_end(claim):
+    """The end of the period place of the claim's first atom: the first key of the stable order."""
+    return claim["atoms"][0]["arguments"]["2"]["value"]["end"]
+
+
+def key(claim):
+    return (period_end(claim), claim["said_on"], claim["document_id"], claim["segment_index"], claim["claim_id"],
+            claim["version"])
+
+
+def net_income(conn, cik=ORRSTOWN, year=1996, period=None, **options):
+    arguments = {"1.id": cik, "2.fiscal_year": year}
+    if period is not None:
+        arguments["2.fiscal_period"] = period
+    return list_claims(conn, "net_income", arguments, **options)
+
+
+# Scenario 1: only claims with a matching atom, in a stable order.
+def test_query_returns_exactly_the_claims_for_company_predicate_and_period(stored):
     conn, ids = stored
-    found = list_claims(conn, company_cik=ORRSTOWN, metric="net_income", fiscal_year=1996, fiscal_period="9M")
+    found = net_income(conn, period="9M")
     assert ids_of(found) == [ids["orrstown_1996_9m_net_income"], ids["orrstown_1996_9m_net_income_restated"]]
     assert [c["said_on"] for c in found] == sorted(c["said_on"] for c in found)
-    assert {(c["company_cik"], c["metric"], c["fiscal_year"], c["fiscal_period"]) for c in found} == {
-        (ORRSTOWN, "net_income", 1996, "9M")}
 
 
 def test_query_without_a_period_returns_the_whole_fiscal_year_in_order(stored):
     conn, ids = stored
-    found = list_claims(conn, company_cik=ORRSTOWN, metric="net_income", fiscal_year=1996)
+    found = net_income(conn)
     assert set(ids_of(found)) == {ids["orrstown_1996_9m_net_income"], ids["orrstown_1996_9m_net_income_restated"],
                                   ids["orrstown_1996q3_net_income_restated"]}
-    keys = [(c["period_end"], c["said_on"], c["document_id"], c["segment_index"], c["claim_id"]) for c in found]
-    assert keys == sorted(keys)
+    assert [key(c) for c in found] == sorted(key(c) for c in found)
 
 
-def test_query_does_not_mix_companies_metrics_or_years(stored):
+def test_any_atom_of_a_formula_can_match(stored):
     conn, ids = stored
-    assert ids_of(list_claims(conn, company_cik=EVERI, metric="net_income", fiscal_year=2024)) == [ids["everi_2024q1_net_income"]]
-    assert ids_of(list_claims(conn, company_cik=EVERI, metric="net_income", fiscal_year=2023)) == [ids["everi_2023q1_net_income"]]
-    assert list_claims(conn, company_cik=EVERI, metric="earnings_per_share", fiscal_year=2024) == []
-    assert list_claims(conn, company_cik="0000000001", metric="revenue", fiscal_year=2024) == []
+    eps = list_claims(conn, "earnings_per_share", {"1.id": "783739", "2.fiscal_year": 1999, "2.fiscal_period": "Q1"})
+    assert ids_of(eps) == [ids["southalabama_2000q1_ni_eps_both_years"]]
+    pro_forma = list_claims(conn, "net_income", {"1.id": EVERI, "4": "adjusted"})
+    assert ids_of(pro_forma) == [ids["everi_2023q1_pro_forma"]]
 
 
-def test_query_order_does_not_depend_on_the_order_of_submission(filings, tmp_path):
-    fixtures = [support.load(p) for p in support.GOOD]
-    for fixture in reversed(fixtures):
-        submit(filings, support.submission(filings, fixture))
-    found = list_claims(filings, company_cik=ORRSTOWN, metric="net_income", fiscal_year=1996)
-    keys = [(c["period_end"], c["said_on"], c["document_id"], c["segment_index"], c["claim_id"]) for c in found]
-    assert len(found) == 3 and keys == sorted(keys)
+def test_all_arguments_must_match_the_same_atom(stored):
+    conn, ids = stored
+    # Net income of 1.6 million belongs to the 1999 atom only, not to the 2000 atoms of the same claim.
+    found = list_claims(conn, "net_income", {"1.id": "783739", "2.fiscal_year": 1999, "3.low": "1600000"})
+    assert ids_of(found) == [ids["southalabama_2000q1_ni_eps_both_years"]]
+    assert list_claims(conn, "net_income", {"1.id": "783739", "2.fiscal_year": 2000, "3.low": "1600000"}) == []
+
+
+def test_query_by_amount_and_enum_values(stored):
+    conn, ids = stored
+    found = list_claims(conn, "revenue", {"1.id": EVERI, "3.precision": "approximate", "5": "actual"})
+    assert ids["everi_2024q1_total_revenue_change"] in ids_of(found)
+    assert all(c["atoms"] for c in found)
+
+
+def test_query_does_not_mix_companies_predicates_or_years(stored):
+    conn, ids = stored
+    assert ids_of(net_income(conn, EVERI, 2024)) == [ids["everi_2024q1_net_income"]]
+    assert set(ids_of(net_income(conn, EVERI, 2023))) == {ids["everi_2023q1_net_income"], ids["everi_2023q1_pro_forma"]}
+    assert list_claims(conn, "earnings_per_share", {"1.id": EVERI, "2.fiscal_year": 2024}) == []
+    assert list_claims(conn, "revenue", {"1.id": "0000000001"}) == []
+
+
+def test_company_keys_may_be_given_without_leading_zeros(stored):
+    conn, _ = stored
+    assert ids_of(net_income(conn, "826154")) == ids_of(net_income(conn, ORRSTOWN))
+    assert ids_of(net_income(conn, 826154)) == ids_of(net_income(conn, ORRSTOWN))
+
+
+def test_query_order_does_not_depend_on_the_order_of_submission(filings):
+    for path in reversed(support.GOOD):
+        submit(filings, support.submission(filings, support.load(path)))
+    found = net_income(filings)
+    assert len(found) == 3 and [key(c) for c in found] == sorted(key(c) for c in found)
 
 
 def test_query_returns_the_latest_version_unless_all_are_asked_for(stored):
     conn, ids = stored
     claim = support.submission(conn, support.good("everi_2024q1_net_income"))
-    corrected = dict(claim, value_kind="exact")
-    submit(conn, corrected, supersedes=ids["everi_2024q1_net_income"])
-    latest = list_claims(conn, company_cik=EVERI, metric="net_income", fiscal_year=2024)
-    assert [(c["version"], c["value_kind"]) for c in latest] == [(2, "exact")]
-    every = list_claims(conn, company_cik=EVERI, metric="net_income", fiscal_year=2024, all_versions=True)
-    assert [(c["version"], c["value_kind"]) for c in every] == [(1, "approximate"), (2, "exact")]
+    claim["atoms"][0]["arguments"]["3"]["value"]["precision"] = "exact"
+    submit(conn, claim, supersedes=ids["everi_2024q1_net_income"])
+    latest = net_income(conn, EVERI, 2024)
+    precision = lambda c: c["atoms"][0]["arguments"]["3"]["value"]["precision"]
+    assert [(c["version"], precision(c)) for c in latest] == [(2, "exact")]
+    every = net_income(conn, EVERI, 2024, all_versions=True)
+    assert [(c["version"], precision(c)) for c in every] == [(1, "approximate"), (2, "exact")]
 
 
 def test_a_claim_corrected_to_another_period_leaves_the_old_query(stored):
     conn, ids = stored
     claim = support.submission(conn, support.good("everi_2024q1_net_income"))
-    moved = dict(claim, fiscal_year=2023, period_start="2023-01-01", period_end="2023-03-31")
-    submit(conn, moved, supersedes=ids["everi_2024q1_net_income"])
-    assert list_claims(conn, company_cik=EVERI, metric="net_income", fiscal_year=2024) == []
-    assert len(list_claims(conn, company_cik=EVERI, metric="net_income", fiscal_year=2024, all_versions=True)) == 1
-    assert len(list_claims(conn, company_cik=EVERI, metric="net_income", fiscal_year=2023)) == 2
+    claim["atoms"][0]["arguments"]["2"]["value"].update(fiscal_year=2023, start="2023-01-01", end="2023-03-31")
+    submit(conn, claim, supersedes=ids["everi_2024q1_net_income"])
+    assert net_income(conn, EVERI, 2024) == []
+    assert len(net_income(conn, EVERI, 2024, all_versions=True)) == 1
+    assert len(net_income(conn, EVERI, 2023)) == 3
 
 
-@pytest.mark.parametrize("arguments, code, field", [
-    ({"company_cik": "ACME"}, "schema_invalid", "company_cik"),
-    ({"metric": "ebitda"}, "unknown_metric", "metric"),
-    ({"fiscal_year": "soon"}, "schema_invalid", "fiscal_year"),
-    ({"fiscal_period": "Q5"}, "schema_invalid", "fiscal_period"),
+@pytest.mark.parametrize("predicate, arguments, code, field", [
+    ("ebitda", {}, "unknown_predicate", "predicate"),
+    ("revenue", {"9.id": "1"}, "unknown_place", "9.id"),
+    ("revenue", {"x.id": "1"}, "schema_invalid", "x.id"),
+    ("revenue", {"1.colour": "red"}, "schema_invalid", "1.colour"),
+    ("revenue", {"2.fiscal_year": "soon"}, "schema_invalid", "2.fiscal_year"),
+    ("revenue", {"4.basis": "reported"}, "schema_invalid", "4.basis"),
+    ("revenue", {"1.id": "ACME"}, "schema_invalid", "1.id"),
 ])
-def test_malformed_query_is_rejected(filings, arguments, code, field):
-    query = {"company_cik": EVERI, "metric": "revenue", "fiscal_year": 2024} | arguments
+def test_malformed_query_is_rejected(filings, predicate, arguments, code, field):
     with pytest.raises(AxiomateError) as raised:
-        list_claims(filings, **query)
+        list_claims(filings, predicate, arguments)
     assert (raised.value.code, raised.value.field) == (code, field)
 
 
@@ -134,7 +178,7 @@ def test_source_of_an_earlier_version_and_of_an_unknown_claim(stored):
 # Scenario 3: flags and assumptions come back with the claim.
 def test_flags_and_assumptions_are_returned_with_the_claim(stored):
     conn, ids = stored
-    found = list_claims(conn, company_cik=EVERI, metric="revenue", fiscal_year=2024, fiscal_period="Q1")
+    found = list_claims(conn, "revenue", {"1.id": EVERI, "2.fiscal_year": 2024, "2.fiscal_period": "Q1"})
     by_id = {c["claim_id"]: c for c in found}
     reason = by_id[ids["everi_2024q1_revenue_reason"]]
     assert reason["status"] == "not-formalizable" and reason["flags"][0]["reason"] == "vague_quantity"
@@ -153,8 +197,8 @@ def run(capsys, *args):
 def test_command_line_list_source_and_export(stored, capsys):
     conn, ids = stored
     path = conn.execute("PRAGMA database_list").fetchone()[2]
-    code, found = run(capsys, "--db", path, "claim", "list", "--company-cik", "826154", "--metric", "net_income",
-                      "--fiscal-year", "1996", "--fiscal-period", "9M")
+    code, found = run(capsys, "--db", path, "claim", "list", "--predicate", "net_income", "--arg", "1.id=826154",
+                      "--arg", "2.fiscal_year=1996", "--arg", "2.fiscal_period=9M")
     assert code == 0 and ids_of(found) == [ids["orrstown_1996_9m_net_income"], ids["orrstown_1996_9m_net_income_restated"]]
     assert found[1]["assumptions"]
 
@@ -163,10 +207,10 @@ def test_command_line_list_source_and_export(stored, capsys):
 
     code, out = run(capsys, "--db", path, "claim", "source", "0" * 64)
     assert code != 0 and out["error"] == "not_found"
-    code, out = run(capsys, "--db", path, "claim", "list", "--company-cik", EVERI, "--metric", "ebitda", "--fiscal-year", "2024")
-    assert code != 0 and out["error"] == "unknown_metric"
-    code, out = run(capsys, "--db", path, "claim", "list", "--metric", "revenue", "--fiscal-year", "2024")
-    assert code != 0 and out["error"] == "schema_invalid" and out["field"] == "company_cik"
+    code, out = run(capsys, "--db", path, "claim", "list", "--predicate", "ebitda")
+    assert code != 0 and out["error"] == "unknown_predicate"
+    code, out = run(capsys, "--db", path, "claim", "list", "--predicate", "revenue", "--arg", "1.id")
+    assert code != 0 and out["error"] == "schema_invalid" and out["field"] == "arg"
 
     code, dump = run(capsys, "--db", path, "export")
     assert code == 0 and len(dump["claim"]) == len(ids) and len(dump["document"]) == 10

@@ -4,33 +4,65 @@
   "quote": "net income of approximately $28.1 million for the same period in the prior year",
   "quote_occurrence": 1,
   "claim": {
-    "company_cik": "0001318568",
-    "metric": "net_income",
-    "value_kind": "approximate",
-    "value_low": "28100000",
-    "value_high": "28100000",
-    "stated_value": "28.1",
-    "stated_scale": "millions",
-    "unit": "currency",
-    "currency": "USD",
-    "period_kind": "duration",
-    "fiscal_year": 2023,
-    "fiscal_period": "Q1",
-    "period_start": "2023-01-01",
-    "period_end": "2023-03-31",
-    "basis": "reported",
-    "nature": "actual",
-    "comparison": "absolute",
-    "baseline_start": null,
-    "baseline_end": null,
-    "polarity": "affirmed",
-    "said_on": "2024-05-08"
+    "said_on": "2024-05-08",
+    "tree": {
+      "atom": 0
+    },
+    "atoms": [
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001318568"
+            }
+          },
+          "2": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2023,
+              "fiscal_period": "Q1",
+              "start": "2023-01-01",
+              "end": "2023-03-31"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "approximate",
+              "low": "28100000",
+              "high": "28100000",
+              "stated": "28.1",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      }
+    ]
   },
   "flags": [],
   "assumptions": [
     {
       "statement": "\"the same period in the prior year\" is the three months ended March 31, 2023",
-      "field": "period_start",
+      "atom": 0,
+      "place": 2,
       "origin": "human"
     }
   ],

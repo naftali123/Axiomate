@@ -1,0 +1,249 @@
+{
+  "name": "orrstown_1997q3_ni_change",
+  "document": "orrstown_1997q3_10q.txt",
+  "quote": "recorded net income of $ 728,000 for the\nthird quarter of 1997 compared to $ 608,000 for the same period in 1996,\nrepresenting an increase of $ 120,000 or 19.7 %",
+  "quote_occurrence": 1,
+  "claim": {
+    "said_on": "1997-11-14",
+    "tree": {
+      "op": "and",
+      "args": [
+        {
+          "atom": 0
+        },
+        {
+          "atom": 1
+        },
+        {
+          "atom": 2
+        },
+        {
+          "atom": 3
+        }
+      ]
+    },
+    "atoms": [
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000826154"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 1997,
+              "fiscal_period": "Q3",
+              "start": "1997-07-01",
+              "end": "1997-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "728000",
+              "high": "728000",
+              "stated": "728000",
+              "scale": "units",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      },
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000826154"
+            }
+          },
+          "2": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 1996,
+              "fiscal_period": "Q3",
+              "start": "1996-07-01",
+              "end": "1996-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "608000",
+              "high": "608000",
+              "stated": "608000",
+              "scale": "units",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      },
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000826154"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 1997,
+              "fiscal_period": "Q3",
+              "start": "1997-07-01",
+              "end": "1997-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "120000",
+              "high": "120000",
+              "stated": "120000",
+              "scale": "units",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": null,
+              "fiscal_period": null,
+              "start": "1996-07-01",
+              "end": "1996-09-30"
+            }
+          }
+        }
+      },
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000826154"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 1997,
+              "fiscal_period": "Q3",
+              "start": "1997-07-01",
+              "end": "1997-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "19.7",
+              "high": "19.7",
+              "stated": "19.7",
+              "scale": "units",
+              "unit": "percent",
+              "currency": null
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": null,
+              "fiscal_period": null,
+              "start": "1996-07-01",
+              "end": "1996-09-30"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "flags": [],
+  "assumptions": [
+    {
+      "statement": "\"the same period in 1996\" is 1996-07-01 to 1996-09-30",
+      "atom": 1,
+      "place": 2,
+      "origin": "human"
+    },
+    {
+      "statement": "\"the same period in 1996\" is 1996-07-01 to 1996-09-30; the increase is against it",
+      "atom": 2,
+      "place": 6,
+      "origin": "human"
+    },
+    {
+      "statement": "\"the same period in 1996\" is 1996-07-01 to 1996-09-30; the percentage is against it",
+      "atom": 3,
+      "place": 6,
+      "origin": "human"
+    }
+  ],
+  "expected_status": "formal-with-assumptions",
+  "checked_against": "hand: 728000 - 608000 = 120000; 120000 / 608000 = 19.7% rounded"
+}

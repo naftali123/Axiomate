@@ -84,20 +84,20 @@ through an acquisition is left to the context stores.
 Delegation follows `CLAUDE.md`: `[delegate: …]` tasks may go to a sub-agent
 on that model; the primary session reviews each result before ticking it.
 
-- [ ] T035 Write `registry/kinds.json` version 1 (`filing`) and `registry/catalog.json` version 1 (the four financial predicates and `financial_figure`, with their English trigger terms), exactly as in the data model.
-- [ ] T036 [P] Tests for the registries: both files load and validate; unknown keys, duplicate ids and places not numbered from 1 are refused; the version is reported.
-- [ ] T037 [P] Tests for the five value types: every rule in the data model's value-types table, decimals in plain form, canonical JSON.
-- [ ] T038 [P] Tests for the formula model: each operator's arity, atom references by index, every place with exactly one argument, the four argument states, canonical form round-trip.
-- [ ] T039 [delegate: sonnet] Implement `registry/registry.py`, `claims/values.py` and `claims/formula.py` until the tests of T036–T038 pass (plan decisions 7–10).
-- [ ] T040 [P] Tests for the rewritten schema: the fixed set of tables of the data model, `json_valid` on every JSON column, updates and deletes refused on every table.
-- [ ] T041 [P] Tests for ingestion by kind: each required attribute missing, an unknown attribute, each attribute of the wrong type – each rejected with its code and the attribute named; a language with no segmenter rejected; `provenance_conflict` when any provenance differs.
-- [ ] T042 [delegate: sonnet] Rewrite `store/schema.sql` and `documents/ingest.py`, add segmenter selection by language and the `ingest` options of the contract, until the tests of T040–T041 pass and every Story 1 test of phase 3 passes on the new structure (plan decisions 1–4, 17).
-- [ ] T043 Write `tools/claims_to_atoms.py`; rewrite the 21 good claims as atoms (polarity as a negation node, comparison as the baseline place) and check each field by field against its original.
-- [ ] T044 Write at least 10 claims with connectives from sentences of the development filings, under `tests/fixtures/claims/good/`.
+- [x] T035 Write `registry/kinds.json` version 1 (`filing`) and `registry/catalog.json` version 1 (the four financial predicates and `financial_figure`, with their English trigger terms), exactly as in the data model.
+- [x] T036 [P] Tests for the registries: both files load and validate; unknown keys, duplicate ids and places not numbered from 1 are refused; the version is reported.
+- [x] T037 [P] Tests for the five value types: every rule in the data model's value-types table, decimals in plain form, canonical JSON.
+- [x] T038 [P] Tests for the formula model: each operator's arity, atom references by index, every place with exactly one argument, the four argument states, canonical form round-trip.
+- [x] T039 [delegate: sonnet] Implement `registry/registry.py`, `claims/values.py` and `claims/formula.py` until the tests of T036–T038 pass (plan decisions 7–10).
+- [x] T040 [P] Tests for the rewritten schema: the fixed set of tables of the data model, `json_valid` on every JSON column, updates and deletes refused on every table.
+- [x] T041 [P] Tests for ingestion by kind: each required attribute missing, an unknown attribute, each attribute of the wrong type – each rejected with its code and the attribute named; a language with no segmenter rejected; `provenance_conflict` when any provenance differs.
+- [x] T042 [delegate: sonnet] Rewrite `store/schema.sql` and `documents/ingest.py`, add segmenter selection by language and the `ingest` options of the contract, until the tests of T040–T041 pass and every Story 1 test of phase 3 passes on the new structure (plan decisions 1–4, 17).
+- [x] T043 Write `tools/claims_to_atoms.py`; rewrite the 21 good claims as atoms (polarity as a negation node, comparison as the baseline place) and check each field by field against its original.
+- [x] T044 Write at least 10 claims with connectives from sentences of the development filings, under `tests/fixtures/claims/good/`.
 - [ ] T045 [delegate: sonnet] Rewrite `tools/corrupt_claims.py`: at least five corrupted claims per rejection code of `claim add` in the contract, from the good claims of T043–T044, deterministic, each with its expected code, atom and place.
-- [ ] T046 Tests for the seven acceptance scenarios of Story 2 and for every rejection code of `claim add`.
+- [x] T046 Tests for the seven acceptance scenarios of Story 2 and for every rejection code of `claim add`.
 - [ ] T047 [delegate: sonnet] Rewrite `claims/submit.py` and `claims/status.py` and `axiomate claim add` until the tests of T046 pass (data model: argument rules, identity, order of checks).
-- [ ] T048 Tests for Story 3 on the new structure: search by predicate and argument paths, company keys without leading zeros, stable order, latest version versus all versions.
+- [x] T048 Tests for Story 3 on the new structure: search by predicate and argument paths, company keys without leading zeros, stable order, latest version versus all versions.
 - [ ] T049 [delegate: sonnet] Rewrite `claims/query.py`, `axiomate claim list` and `axiomate claim source` until the tests of T048 pass (plan decision 15).
 - [ ] T050 [delegate: haiku] Write a test that no module other than `documents/ingest.py`, `claims/submit.py` and `store/db.py` executes an `INSERT` statement.
 - [ ] T051 [delegate: haiku] Determinism: two fresh runs over all fixtures give identical exports, also with the claims submitted in reverse order (SC-005).
