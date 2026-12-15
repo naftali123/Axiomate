@@ -9,12 +9,6 @@ from pathlib import Path
 
 from axiomate.claims.query import claim_source, list_claims
 from axiomate.claims.submit import submit
-from axiomate.gate.check import check as gate_check
-from axiomate.interpret import run as interpret_run
-from axiomate.interpret.client import make_client
-from axiomate.interpret.replies import ReplyStore
-from axiomate.evaluate import report as evaluation
-from axiomate.evaluate.sample import prose_sample
 from axiomate.documents.ingest import get_document, get_segment, ingest
 from axiomate.errors import AxiomateError
 from axiomate.store import db
@@ -110,6 +104,10 @@ def _run(args: argparse.Namespace) -> object:
             conn.close()
         return {"document_id": result.document_id, "segments": result.segments, "created": result.created}
     if args.command == "interpret":
+        # Imported here: these stages are rewritten by later tasks of spec 002.
+        from axiomate.interpret import run as interpret_run
+        from axiomate.interpret.client import make_client
+        from axiomate.interpret.replies import ReplyStore
         conn = db.connect(args.db)
         try:
             client = make_client(interpret_run.MODEL) if args.allow_calls else None
@@ -119,6 +117,8 @@ def _run(args: argparse.Namespace) -> object:
         finally:
             conn.close()
     if args.command == "evaluate":
+        from axiomate.evaluate import report as evaluation
+        from axiomate.evaluate.sample import prose_sample
         conn = db.connect(args.db)
         try:
             if args.prose_sample is not None:
@@ -151,6 +151,7 @@ def _run(args: argparse.Namespace) -> object:
         conn = db.connect(args.db)
         try:
             if args.action == "check":
+                from axiomate.gate.check import check as gate_check
                 return gate_check(conn, claim).to_dict()
             result = submit(conn, claim, supersedes=args.supersedes)
         finally:

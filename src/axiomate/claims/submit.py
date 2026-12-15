@@ -1,32 +1,33 @@
 """Claim submission: the only way a claim enters the store.
 
-A claim is stored only if it passes, in this order:
-1. the schema (`claims/schema.py`);
-2. the status check: a submitted status must equal the derived one;
-3. grounding: the document exists, the claim's `said_on` is the document's
-   publication date, the span lies inside one segment, and the stored text
-   between the offsets equals the quote exactly.
+A claim is stored only if it passes, in this order (data model, order of checks):
+1. the shape (`formula.parse_claim`) and a given catalog version equal to the catalog's;
+2. the catalog (predicates, places, values) and the argument states;
+3. the status check: a submitted status must equal the derived one;
+4. grounding: the document exists, `said_on` is the document's publication date, the claim span lies
+   inside one segment, the stored text between the offsets equals the quote, and every other span
+   (cues, triggers, argument spans, span values) lies inside that segment.
 
-Identity and versions. A claim's id is the SHA-256 of its document id, span
-offsets and metric at first submission. Submitting the same content again
-returns the stored claim. Different content for an existing id is refused
-unless it is sent as a correction (`supersedes`), which adds the next version
-under the same id and leaves earlier versions in place.
+Identity and versions. A claim's id is the SHA-256 of `document_id:span_start:span_end:predicates`, the
+predicates being the sorted, comma-joined ids in the tree, at first submission. Submitting the same
+content again returns the stored claim. Different content for an existing id is refused unless it is
+sent as a correction (`supersedes`), which adds the next version under the same id.
 """
 from __future__ import annotations
 
 import hashlib
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Optional
 
-from axiomate.claims.schema import CONTENT_FIELDS, SCHEMA_VERSION, Claim, parse_claim
+from axiomate.claims import formula
+from axiomate.claims.formula import Claim, Node
+from axiomate.claims.query import load_canonical
 from axiomate.claims.status import derive_status
+from axiomate.claims.values import canonical_json
 from axiomate.errors import AxiomateError
+from axiomate.registry.registry import Catalog, load_catalog
 from axiomate.store import db
-
-_SOURCE_FIELDS = ("document_id", "segment_index", "span_start", "span_end", "quote", "said_on")
-_CLAIM_COLUMNS = ("id", "version", "schema_version", *CONTENT_FIELDS, *_SOURCE_FIELDS, "status")
 
 
 @dataclass(frozen=True)
@@ -37,8 +38,9 @@ class SubmitResult:
     created: bool
 
 
-def claim_id_for(document_id: str, span_start: int, span_end: int, metric: Optional[str]) -> str:
-    return hashlib.sha256(f"{document_id}:{span_start}:{span_end}:{metric or ''}".encode("utf-8")).hexdigest()
+def claim_id_for(claim: Claim) -> str:
+    key = f"{claim.document_id}:{claim.span_start}:{claim.span_end}:{','.join(formula.predicates(claim))}"
+    return hashlib.sha256(key.encode("utf-8")).hexdigest()
 
 
 def _ground(conn: sqlite3.Connection, claim: Claim) -> int:
@@ -74,30 +76,78 @@ def _ground(conn: sqlite3.Connection, claim: Claim) -> int:
     return index
 
 
-def _content(claim: Claim, segment_index: int, status: str) -> dict[str, Any]:
-    record = {name: getattr(claim, name) for name in (*CONTENT_FIELDS, *_SOURCE_FIELDS)}
-    record["segment_index"] = segment_index
-    record["status"] = status
-    record["flags"] = [(f.reason, f.field, int(f.resolved), f.note) for f in claim.flags]
-    record["assumptions"] = [(a.statement, a.field, a.origin) for a in claim.assumptions]
-    return record
+def _outside(span: tuple[int, int], segment: Any) -> bool:
+    return span[0] < segment["start"] or span[1] > segment["end"]
 
 
-def _stored_content(conn: sqlite3.Connection, claim_id: str, version: int) -> dict[str, Any]:
-    row = conn.execute("SELECT * FROM claim WHERE id = ? AND version = ?", (claim_id, version)).fetchone()
-    record = {name: row[name] for name in (*CONTENT_FIELDS, *_SOURCE_FIELDS, "status")}
-    record["flags"] = [tuple(r) for r in conn.execute(
-        "SELECT reason, field, resolved, note FROM flag WHERE claim_id = ? AND claim_version = ? ORDER BY seq",
-        (claim_id, version))]
-    record["assumptions"] = [tuple(r) for r in conn.execute(
-        "SELECT statement, field, origin FROM assumption WHERE claim_id = ? AND claim_version = ? ORDER BY seq",
-        (claim_id, version))]
-    return record
+def _other_spans(claim: Claim):
+    """Every span besides the claim's own, with the field naming it, in the order they are checked."""
+    def cues(node, where):
+        if isinstance(node, Node):
+            if node.cue is not None:
+                yield f"{where}.cue", node.cue
+            for i, arg in enumerate(node.args):
+                yield from cues(arg, f"{where}.args[{i}]")
+    yield from cues(claim.tree, "tree")
+    for i, atom in enumerate(claim.atoms):
+        if atom.trigger is not None:
+            yield f"atoms[{i}].trigger", atom.trigger
+        for number in sorted(atom.arguments):
+            argument = atom.arguments[number]
+            where = f"atoms[{i}].arguments.{number}"
+            if argument.span is not None:
+                yield f"{where}.span", argument.span
+            if isinstance(argument.value, dict) and "span" in argument.value:
+                yield f"{where}.value", tuple(argument.value["span"])
 
 
-def submit(conn: sqlite3.Connection, data: Any, *, supersedes: Optional[str] = None) -> SubmitResult:
+def check_spans(conn: sqlite3.Connection, claim: Claim, segment_index: int) -> None:
+    """Every span of the claim other than its own lies inside the claim's segment."""
+    segment = conn.execute(
+        "SELECT start, end FROM segment WHERE document_id = ? AND idx = ?", (claim.document_id, segment_index)).fetchone()
+    for field, span in _other_spans(claim):
+        if _outside(span, segment):
+            raise AxiomateError("span_outside_segment", f"the span does not lie inside segment {segment_index}", field)
+
+
+def _insert(conn: sqlite3.Connection, claim: Claim, claim_id: str, version: int) -> None:
+    conn.execute(
+        "INSERT INTO claim (id, version, catalog_version, document_id, segment_index, span_start, span_end, quote,"
+        " said_on, tree, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        (claim_id, version, claim.catalog_version, claim.document_id, claim.segment_index, claim.span_start,
+         claim.span_end, claim.quote, claim.said_on, canonical_json(formula._tree_data(claim.tree)), claim.status))
+    for i, atom in enumerate(claim.atoms):
+        trigger = atom.trigger or (None, None)
+        conn.execute(
+            "INSERT INTO atom (claim_id, claim_version, idx, predicate, trigger_start, trigger_end, tense)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?)", (claim_id, version, i, atom.predicate, *trigger, atom.tense))
+        for number, argument in sorted(atom.arguments.items()):
+            span = argument.span or (None, None)
+            conn.execute(
+                "INSERT INTO argument (claim_id, claim_version, atom_index, place, state, value, span_start, span_end)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (claim_id, version, i, number, argument.state,
+                 None if argument.value is None else canonical_json(argument.value), *span))
+    conn.executemany(
+        "INSERT INTO flag (claim_id, claim_version, seq, reason, atom_index, place, resolved, note)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [(claim_id, version, seq, f.reason, f.atom, f.place, int(f.resolved), f.note)
+         for seq, f in enumerate(claim.flags)])
+    conn.executemany(
+        "INSERT INTO assumption (claim_id, claim_version, seq, statement, atom_index, place, origin)"
+        " VALUES (?, ?, ?, ?, ?, ?, ?)",
+        [(claim_id, version, seq, a.statement, a.atom, a.place, a.origin) for seq, a in enumerate(claim.assumptions)])
+
+
+def submit(conn: sqlite3.Connection, data: Any, *, supersedes: Optional[str] = None,
+           catalog: Optional[Catalog] = None) -> SubmitResult:
     """Validate, ground and store one claim, or raise AxiomateError and store nothing."""
-    claim = parse_claim(data)
+    catalog = catalog or load_catalog()
+    claim = formula.parse_claim(data)
+    if claim.catalog_version is not None and claim.catalog_version != catalog.version:
+        raise AxiomateError(
+            "schema_invalid", f"catalog_version must be the current catalog's, {catalog.version}", "catalog_version")
+    claim = formula.check_states(formula.check_catalog(claim, catalog), catalog)
     status = derive_status(claim.flags, claim.assumptions)
     if claim.status is not None and claim.status != status:
         raise AxiomateError(
@@ -105,28 +155,20 @@ def submit(conn: sqlite3.Connection, data: Any, *, supersedes: Optional[str] = N
 
     with db.transaction(conn):
         segment_index = _ground(conn, claim)
-        content = _content(claim, segment_index, status)
-        claim_id = supersedes or claim_id_for(claim.document_id, claim.span_start, claim.span_end, claim.metric)
+        check_spans(conn, claim, segment_index)
+        claim = replace(claim, status=status, segment_index=segment_index, catalog_version=catalog.version)
+        claim_id = supersedes or claim_id_for(claim)
         latest = conn.execute("SELECT max(version) FROM claim WHERE id = ?", (claim_id,)).fetchone()[0]
         if supersedes is not None and latest is None:
             raise AxiomateError("not_found", f"no claim with id {supersedes} to correct", "supersedes")
         if latest is not None:
-            if _stored_content(conn, claim_id, latest) == content:
+            if load_canonical(conn, claim_id, latest) == formula.canonical(claim):
                 return SubmitResult(claim_id, latest, status, created=False)
             if supersedes is None:
                 raise AxiomateError(
                     "claim_exists",
-                    f"a different claim is already stored for this span and metric; to correct it, supersede {claim_id}",
+                    f"a different claim is already stored for this span and predicates; to correct it, supersede {claim_id}",
                     None)
         version = (latest or 0) + 1
-        values = {**content, "id": claim_id, "version": version, "schema_version": SCHEMA_VERSION}
-        conn.execute(
-            f"INSERT INTO claim ({', '.join(_CLAIM_COLUMNS)}) VALUES ({', '.join('?' * len(_CLAIM_COLUMNS))})",
-            [values[name] for name in _CLAIM_COLUMNS])
-        conn.executemany(
-            "INSERT INTO flag (claim_id, claim_version, seq, reason, field, resolved, note) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            [(claim_id, version, seq, *flag) for seq, flag in enumerate(content["flags"])])
-        conn.executemany(
-            "INSERT INTO assumption (claim_id, claim_version, seq, statement, field, origin) VALUES (?, ?, ?, ?, ?, ?)",
-            [(claim_id, version, seq, *item) for seq, item in enumerate(content["assumptions"])])
+        _insert(conn, claim, claim_id, version)
     return SubmitResult(claim_id, version, status, created=True)
