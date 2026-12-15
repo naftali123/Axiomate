@@ -192,8 +192,10 @@ tools/
     recorded in `eval/formal/sources/manifest.json`. Held-out sentences come
     from articles that contribute nothing to the development set.
     Made exact (2026-12-15), before any sentence is drawn:
-    - *Articles*: the main-namespace links of the page's wikitext at its
-      recorded revision, in order of first appearance, without duplicates.
+    - *Articles*: the main-namespace links of the page (redirects followed;
+      it now redirects to a portal assembled from subpages) as rendered at its
+      recorded revision, outside navigation boxes, in order of first
+      appearance, without duplicates or red links.
     - *Paragraphs*: the paragraphs of the article's lead (before the first
       section heading), from the parsed HTML of the article's latest revision
       at collection time, whose id is recorded; references, footnote marks and
