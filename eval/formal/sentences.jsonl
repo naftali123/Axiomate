@@ -1,0 +1,117 @@
+{"id": "c001", "origin": "constructed", "covers": "plain", "context": [], "text": "דנה קראה את הספר."}
+{"id": "c002", "origin": "constructed", "covers": "plain", "context": [], "text": "הרכבת יצאה מחיפה בשעה שמונה."}
+{"id": "c003", "origin": "constructed", "covers": "plain", "context": [], "text": "הכביש חלק."}
+{"id": "c004", "origin": "constructed", "covers": "plain", "context": [], "text": "יוסי נסע לירושלים באוטובוס."}
+{"id": "c005", "origin": "constructed", "covers": "plain", "context": [], "text": "המוזיאון נמצא במרכז העיר."}
+{"id": "c006", "origin": "constructed", "covers": "plain", "context": [], "text": "הילדה ציירה ציור של חתול."}
+{"id": "c007", "origin": "constructed", "covers": "negation", "context": [], "text": "הוא לא בא לפגישה."}
+{"id": "c008", "origin": "constructed", "covers": "negation", "context": [], "text": "אין חלב במקרר."}
+{"id": "c009", "origin": "constructed", "covers": "negation", "context": [], "text": "המורה אינה נמצאת בכיתה."}
+{"id": "c010", "origin": "constructed", "covers": "negation", "context": [], "text": "הם יצאו בלי מטריות."}
+{"id": "c011", "origin": "constructed", "covers": "negation", "context": [], "text": "החנות לא נפתחה הבוקר."}
+{"id": "c012", "origin": "constructed", "covers": "negation", "context": [], "text": "הספר אינו כתוב בעברית."}
+{"id": "c013", "origin": "constructed", "covers": "and", "context": [], "text": "דנה קראה את הספר ויוסי כתב מכתב."}
+{"id": "c014", "origin": "constructed", "covers": "and", "context": [], "text": "השמש זרחה והציפורים שרו."}
+{"id": "c015", "origin": "constructed", "covers": "and", "context": [], "text": "הוא סגר את החלון וגם כיבה את האור."}
+{"id": "c016", "origin": "constructed", "covers": "and", "context": [], "text": "הרכבת איחרה והנוסעים חיכו בתחנה."}
+{"id": "c017", "origin": "constructed", "covers": "and", "context": [], "text": "המים רתחו והתה היה מוכן."}
+{"id": "c018", "origin": "constructed", "covers": "and", "context": [], "text": "הגשם פסק והילדים יצאו לחצר."}
+{"id": "c019", "origin": "constructed", "covers": "contrast", "context": [], "text": "הוא עייף אבל הוא ממשיך לעבוד."}
+{"id": "c020", "origin": "constructed", "covers": "contrast", "context": [], "text": "החנות פתוחה אך הקופה סגורה."}
+{"id": "c021", "origin": "constructed", "covers": "contrast", "context": [], "text": "המבחן היה קשה, אולם כל התלמידים עברו אותו."}
+{"id": "c022", "origin": "constructed", "covers": "contrast", "context": [], "text": "דנה אוהבת קפה ואילו יוסי שותה תה."}
+{"id": "c023", "origin": "constructed", "covers": "contrast", "context": [], "text": "הוא יצא לריצה למרות שירד גשם."}
+{"id": "c024", "origin": "constructed", "covers": "contrast", "context": [], "text": "המכונית ישנה אבל היא נוסעת היטב."}
+{"id": "c025", "origin": "constructed", "covers": "or", "context": [], "text": "נלך לים או נישאר בבית."}
+{"id": "c026", "origin": "constructed", "covers": "or", "context": [], "text": "הוא נסע ברכבת או באוטובוס."}
+{"id": "c027", "origin": "constructed", "covers": "or", "context": [], "text": "התלמידים יכתבו עבודה או יגישו מבחן."}
+{"id": "c028", "origin": "constructed", "covers": "or", "context": [], "text": "המכתב נשלח בדואר או נמסר ביד."}
+{"id": "c029", "origin": "constructed", "covers": "exclusive_or", "context": [], "text": "או שנצא עכשיו או שנישאר כאן, אבל לא שניהם."}
+{"id": "c030", "origin": "constructed", "covers": "exclusive_or", "context": [], "text": "רק אחד מהשניים יקבל את הפרס: דנה או יוסי."}
+{"id": "c031", "origin": "constructed", "covers": "exclusive_or", "context": [], "text": "הדלת פתוחה או סגורה."}
+{"id": "c032", "origin": "constructed", "covers": "condition_az", "context": [], "text": "אם יורד גשם והכביש חלק, אז ניסע לאט."}
+{"id": "c033", "origin": "constructed", "covers": "condition_az", "context": [], "text": "אם הדלת נעולה, אז המפתח אצל השומר."}
+{"id": "c034", "origin": "constructed", "covers": "condition_az", "context": [], "text": "אם המים רותחים, אז אפשר להכין תה."}
+{"id": "c035", "origin": "constructed", "covers": "condition_az", "context": [], "text": "אם הוא יגיע בזמן, אז נתחיל את הישיבה."}
+{"id": "c036", "origin": "constructed", "covers": "condition_no_az", "context": [], "text": "אם יירד גשם נישאר בבית."}
+{"id": "c037", "origin": "constructed", "covers": "condition_no_az", "context": [], "text": "אם השעון מצלצל, הילדים קמים."}
+{"id": "c038", "origin": "constructed", "covers": "condition_no_az", "context": [], "text": "אם המחשב כבוי לא ניתן לשלוח את הקובץ."}
+{"id": "c039", "origin": "constructed", "covers": "condition_no_az", "context": [], "text": "אם תלחץ על הכפתור הדלת תיפתח."}
+{"id": "c040", "origin": "constructed", "covers": "condition_after", "context": [], "text": "ניסע לאט אם יירד גשם."}
+{"id": "c041", "origin": "constructed", "covers": "condition_after", "context": [], "text": "הפרחים ינבלו אם לא נשקה אותם."}
+{"id": "c042", "origin": "constructed", "covers": "condition_after", "context": [], "text": "האוטובוס יגיע באיחור אם יהיו פקקים."}
+{"id": "c043", "origin": "constructed", "covers": "condition_after", "context": [], "text": "נאכל בחוץ אם יהיה חם."}
+{"id": "c044", "origin": "constructed", "covers": "only_if", "context": [], "text": "נצא לטיול רק אם יהיה מזג אוויר טוב."}
+{"id": "c045", "origin": "constructed", "covers": "only_if", "context": [], "text": "הוא יקבל את המשרה רק אם יעבור את הראיון."}
+{"id": "c046", "origin": "constructed", "covers": "only_if", "context": [], "text": "המכונה פועלת רק אם המכסה סגור."}
+{"id": "c047", "origin": "constructed", "covers": "only_if", "context": [], "text": "התלמידים יוצאים להפסקה רק אם הפעמון מצלצל."}
+{"id": "c048", "origin": "constructed", "covers": "unless", "context": [], "text": "נצא לטיול אלא אם יירד גשם."}
+{"id": "c049", "origin": "constructed", "covers": "unless", "context": [], "text": "הספרייה פתוחה מחר אלא אם תוכרז שביתה."}
+{"id": "c050", "origin": "constructed", "covers": "unless", "context": [], "text": "הוא תמיד מגיע ברגל אלא אם הוא ממהר."}
+{"id": "c051", "origin": "constructed", "covers": "unless", "context": [], "text": "החבילה תגיע ביום שני אלא אם הדואר יתעכב."}
+{"id": "c052", "origin": "constructed", "covers": "on_condition", "context": [], "text": "הוא יקבל את הפרס בתנאי שיסיים את העבודה."}
+{"id": "c053", "origin": "constructed", "covers": "on_condition", "context": [], "text": "מותר לשחות בבריכה בתנאי שהמציל נמצא."}
+{"id": "c054", "origin": "constructed", "covers": "on_condition", "context": [], "text": "בתנאי שהרכבת תגיע בזמן, נספיק להצגה."}
+{"id": "c055", "origin": "constructed", "covers": "on_condition", "context": [], "text": "הכרטיס תקף בתנאי שהוא חתום."}
+{"id": "c056", "origin": "constructed", "covers": "iff", "context": [], "text": "הדלת נפתחת אם ורק אם מקישים את הקוד."}
+{"id": "c057", "origin": "constructed", "covers": "iff", "context": [], "text": "המנורה דולקת אם ורק אם המתג למעלה."}
+{"id": "c058", "origin": "constructed", "covers": "iff", "context": [], "text": "המשחק נגמר אם ורק אם אחד השחקנים מנצח."}
+{"id": "c059", "origin": "constructed", "covers": "double_negation", "context": [], "text": "לא נכון שהוא לא בא."}
+{"id": "c060", "origin": "constructed", "covers": "double_negation", "context": [], "text": "לא נכון שהחנות אינה פתוחה."}
+{"id": "c061", "origin": "constructed", "covers": "double_negation", "context": [], "text": "אין זה נכון שהיא לא ידעה."}
+{"id": "c062", "origin": "constructed", "covers": "ambiguous_negation", "context": [], "text": "הוא לא בא ודיבר."}
+{"id": "c063", "origin": "constructed", "covers": "ambiguous_negation", "context": [], "text": "היא לא קראה את המכתב ושלחה תשובה."}
+{"id": "c064", "origin": "constructed", "covers": "ambiguous_negation", "context": [], "text": "הם לא שילמו או חתמו על החוזה."}
+{"id": "c065", "origin": "constructed", "covers": "ambiguous_negation", "context": [], "text": "הילד לא אכל ושתה."}
+{"id": "c066", "origin": "constructed", "covers": "implicit_subject", "context": [], "text": "ניסע מחר לחיפה."}
+{"id": "c067", "origin": "constructed", "covers": "implicit_subject", "context": [], "text": "הלכתי לשוק וקניתי ירקות."}
+{"id": "c068", "origin": "constructed", "covers": "implicit_subject", "context": [], "text": "סיימנו את העבודה בזמן."}
+{"id": "c069", "origin": "constructed", "covers": "implicit_subject", "context": [], "text": "אם תגיעו מוקדם, נאכל יחד."}
+{"id": "c070", "origin": "constructed", "covers": "pronoun_context", "context": ["דוד גדל בעיר קטנה בצפון."], "text": "הוא הגיע לירושלים בשנת 1950."}
+{"id": "c071", "origin": "constructed", "covers": "pronoun_context", "context": ["רחל השתתפה בתחרות הריצה."], "text": "היא זכתה בפרס הראשון."}
+{"id": "c072", "origin": "constructed", "covers": "pronoun_context", "context": ["משפחת כהן עברה לכפר לפני שנה."], "text": "הם בנו בית חדש ליד הנהר."}
+{"id": "c073", "origin": "constructed", "covers": "pronoun_context", "context": ["המוזיאון הוותיק בעיר משך מבקרים רבים."], "text": "הוא נסגר לשיפוצים."}
+{"id": "c074", "origin": "constructed", "covers": "pronoun_unresolved", "context": [], "text": "היא הגיעה מאוחר."}
+{"id": "c075", "origin": "constructed", "covers": "pronoun_unresolved", "context": [], "text": "הוא אמר את זה אתמול."}
+{"id": "c076", "origin": "constructed", "covers": "reported_speech", "context": [], "text": "השר אמר שהמחירים יירדו."}
+{"id": "c077", "origin": "constructed", "covers": "reported_speech", "context": [], "text": "לדבריו, הפרויקט יסתיים בקיץ."}
+{"id": "c078", "origin": "constructed", "covers": "reported_speech", "context": [], "text": "המורה טענה שהתלמידים לא הכינו שיעורים."}
+{"id": "c079", "origin": "constructed", "covers": "reported_speech", "context": [], "text": "לפי העיתון, הכביש ייסגר בשבוע הבא."}
+{"id": "c080", "origin": "constructed", "covers": "quantified", "context": [], "text": "כל הילדים הלכו לים."}
+{"id": "c081", "origin": "constructed", "covers": "quantified", "context": [], "text": "אף אחד לא ענה לטלפון."}
+{"id": "c082", "origin": "constructed", "covers": "quantified", "context": [], "text": "חלק מהתלמידים נעדרו מהשיעור."}
+{"id": "c083", "origin": "constructed", "covers": "quantified", "context": [], "text": "רוב החנויות סגורות בשבת."}
+{"id": "c084", "origin": "constructed", "covers": "quantified", "context": [], "text": "כמה אנשים חיכו בתור."}
+{"id": "c085", "origin": "constructed", "covers": "habitual", "context": [], "text": "כשיורד גשם הכביש חלק."}
+{"id": "c086", "origin": "constructed", "covers": "habitual", "context": [], "text": "כאשר השמש שוקעת, האור הופך לכתום."}
+{"id": "c087", "origin": "constructed", "covers": "habitual", "context": [], "text": "כשהוא עייף הוא הולך לישון מוקדם."}
+{"id": "c088", "origin": "constructed", "covers": "habitual", "context": [], "text": "כשהמים קופאים הם הופכים לקרח."}
+{"id": "c089", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "האם הוא בא לפגישה?"}
+{"id": "c090", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "סגור את הדלת!"}
+{"id": "c091", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "הלוואי שיירד גשם."}
+{"id": "c092", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "מתי יוצאת הרכבת?"}
+{"id": "c093", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "אל תשכח לקנות לחם."}
+{"id": "c094", "origin": "constructed", "covers": "presupposition", "context": [], "text": "הוא הפסיק לעשן."}
+{"id": "c095", "origin": "constructed", "covers": "presupposition", "context": [], "text": "היא חזרה לגור בתל אביב."}
+{"id": "c096", "origin": "constructed", "covers": "presupposition", "context": [], "text": "גם יוסי הגיע למסיבה."}
+{"id": "c097", "origin": "constructed", "covers": "coordinated_argument", "context": [], "text": "דנה ויוסי הלכו לים."}
+{"id": "c098", "origin": "constructed", "covers": "coordinated_argument", "context": [], "text": "הוא קנה תפוחים ואגסים."}
+{"id": "c099", "origin": "constructed", "covers": "coordinated_argument", "context": [], "text": "התלמידים כתבו בעט או בעיפרון."}
+{"id": "c100", "origin": "constructed", "covers": "coordinated_argument", "context": [], "text": "הרכבת עוצרת בחיפה ובעכו."}
+{"id": "c101", "origin": "constructed", "covers": "rare_predicate", "context": [], "text": "הצב הטיל ביצים בחול."}
+{"id": "c102", "origin": "constructed", "covers": "rare_predicate", "context": [], "text": "הנגר הקציע את הקרש."}
+{"id": "c103", "origin": "constructed", "covers": "rare_predicate", "context": [], "text": "הוא ניגן בצ'לו בתזמורת."}
+{"id": "c104", "origin": "constructed", "covers": "hedge_modal", "context": [], "text": "כנראה שהוא יגיע מחר."}
+{"id": "c105", "origin": "constructed", "covers": "hedge_modal", "context": [], "text": "אולי הרכבת תאחר."}
+{"id": "c106", "origin": "constructed", "covers": "hedge_modal", "context": [], "text": "צריך לסגור את החלון."}
+{"id": "c107", "origin": "constructed", "covers": "hedge_modal", "context": [], "text": "ייתכן שהחנות סגורה היום."}
+{"id": "c108", "origin": "constructed", "covers": "prefixed_negation", "context": [], "text": "הוא אמר לה שלא תבוא."}
+{"id": "c109", "origin": "constructed", "covers": "prefixed_negation", "context": [], "text": "טוב שלא יצאנו בגשם."}
+{"id": "c110", "origin": "constructed", "covers": "prefixed_negation", "context": [], "text": "הם ביקשו שלא יעשנו בחדר."}
+{"id": "c111", "origin": "constructed", "covers": "unparsed_comma", "context": [], "text": "הגענו מאוחר, הסרט כבר התחיל."}
+{"id": "c112", "origin": "constructed", "covers": "unparsed_comma", "context": [], "text": "השמש זרחה, הציפורים שרו, הילדים שיחקו."}
+{"id": "c113", "origin": "constructed", "covers": "unparsed_comma", "context": [], "text": "החלון פתוח, קר בחדר."}
+{"id": "c114", "origin": "constructed", "covers": "nested", "context": [], "text": "אם הוא לא יגיע, נתחיל בלעדיו."}
+{"id": "c115", "origin": "constructed", "covers": "nested", "context": [], "text": "אם יירד גשם או שלג, הטיול יבוטל."}
+{"id": "c116", "origin": "constructed", "covers": "nested", "context": [], "text": "הדלת לא תיפתח אלא אם תקיש את הקוד ותלחץ על הכפתור."}
+{"id": "c117", "origin": "constructed", "covers": "nested", "context": [], "text": "אם הקפה חם והעוגה טרייה, האורחים יהיו מרוצים."}

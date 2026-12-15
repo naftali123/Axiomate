@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "kinds": [
     {
       "kind": "filing",
@@ -11,6 +11,25 @@
          "values": ["earnings_release", "annual_report", "quarterly_report", "investor_statement", "other"]},
         {"name": "fiscal_year", "type": "integer", "required": false, "min": 1900, "max": 2100},
         {"name": "fiscal_period", "type": "enum", "required": false, "values": ["Q1", "Q2", "Q3", "Q4", "H1", "9M", "FY"]}
+      ]
+    },
+    {
+      "kind": "wikipedia",
+      "languages": ["he"],
+      "formats": ["text"],
+      "attributes": [
+        {"name": "article_title", "type": "string", "required": true},
+        {"name": "revision_id", "type": "integer", "required": true, "min": 1},
+        {"name": "retrieved_on", "type": "date", "required": true}
+      ]
+    },
+    {
+      "kind": "constructed",
+      "languages": ["he"],
+      "formats": ["text"],
+      "attributes": [
+        {"name": "author", "type": "string", "required": true},
+        {"name": "purpose", "type": "string", "required": true}
       ]
     }
   ]

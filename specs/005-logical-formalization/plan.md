@@ -51,7 +51,8 @@ No violations.
 ```
 src/axiomate/
   documents/
-    segment_he.py      # Hebrew sentence splitting rules (selected by spec 001)
+    segment_he.py      # Hebrew sentence splitting rules
+    segmenters.py      # the segmenter for each language, which ingestion selects
   registry/
     kinds.json         # + `wikipedia`, `constructed` (spec 001's file)
     catalog.json       # + the general predicates (spec 001's file)
@@ -92,8 +93,13 @@ tools/
 2. **Hebrew sentence splitting.** A sentence ends at `.`, `!` or `?` followed
    by whitespace. It does not end inside a number (`3.5`), after an
    abbreviation from a fixed list (`וכו'`, `מס'`, `עמ'`, `ד"ר`, …), or inside
-   quotation marks. Gershayim and geresh are accepted in both their Hebrew
-   and ASCII forms. When in doubt, do not split, as in spec 001. The rules
+   quotation marks or brackets. Gershayim and geresh are accepted in both their Hebrew
+   and ASCII forms; a gershayim between letters (`צה"ל`) and a geresh after a
+   letter (`ג'ירפה`, `מס'`) are never quotation marks. Hebrew has no capital
+   letters, so a mark just before a closing quotation mark cannot tell whether
+   the outer sentence ended too; such a mark never ends a sentence, and
+   neither does a mark inside a quotation that never closes. When in doubt,
+   do not split, as in spec 001. Blocks and the heading rule are spec 001's. The rules
    are checked like stage 1 of `verification.md`: boundaries in the
    Wikipedia paragraphs against labels confirmed by the owner, threshold
    98%.

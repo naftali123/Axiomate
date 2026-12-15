@@ -12,7 +12,8 @@ from axiomate.registry.registry import RegistryError, load_catalog, load_kinds, 
 
 def test_kinds_file_loads_with_its_version():
     kinds = load_kinds()
-    assert kinds.version == "1"
+    assert kinds.version == "2"
+    assert list(kinds.kinds) == ["filing", "wikipedia", "constructed"]
     filing = kinds.kinds["filing"]
     assert filing.languages == ("en",)
     assert filing.formats == ("text", "html")

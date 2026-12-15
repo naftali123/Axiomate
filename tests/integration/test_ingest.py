@@ -52,7 +52,7 @@ def test_ingested_document_has_content_hash_and_addressable_segments(store, html
     assert document["published_on"] == provenance(html_entry)["published_on"]
     assert document["attributes"] == {"publisher_cik": html_entry["cik"], "document_type": "quarterly_report",
                                       "fiscal_year": 2024, "fiscal_period": "Q1"}
-    assert document["registry_version"] == "1"
+    assert document["registry_version"] == "2"
     assert document["segments"] == result.segments > 100
     assert document["extractor_version"] and document["segmenter_version"]
     for index in (0, 7, result.segments - 1):
@@ -294,3 +294,47 @@ def test_command_line_reads_attributes_from_a_file(tmp_path, capsys, text_entry)
                     "--kind", "filing", "--language", "en", "--format", "text", "--published-on",
                     provenance(text_entry)["published_on"], "--attributes", str(attributes))
     assert code == 0 and out["created"] is True and out["document_id"] == text_entry["sha256"]
+
+
+# --- Hebrew texts (spec 005, T001) -------------------------------------------
+
+HEBREW = {
+    "wikipedia": ({"article_title": "ירושלים", "revision_id": 39123456, "retrieved_on": "2026-12-01"},
+                  "ירושלים היא עיר עתיקה. היא נמצאת בהרי יהודה.\n\nהעיר נוסדה לפני אלפי שנים.\n",
+                  ["ירושלים היא עיר עתיקה.", "היא נמצאת בהרי יהודה.", "העיר נוסדה לפני אלפי שנים."]),
+    "constructed": ({"author": "owner", "purpose": "conditional with two conditions"},
+                    "אם יורד גשם והכביש חלק, אז ניסע לאט.\n", ["אם יורד גשם והכביש חלק, אז ניסע לאט."]),
+}
+
+
+@pytest.mark.parametrize("kind", HEBREW)
+def test_a_hebrew_text_of_each_kind_is_ingested(store, kind):
+    attributes, text, sentences = HEBREW[kind]
+    result = ingest(store, text.encode("utf-8"), kind=kind, language="he", format="text", published_on="2026-11-30",
+                    attributes=attributes)
+    document = get_document(store, result.document_id)
+    assert (document["kind"], document["language"], document["attributes"]) == (kind, "he", attributes)
+    canonical = document["canonical_text"]
+    segments = [get_segment(store, result.document_id, i) for i in range(result.segments)]
+    assert all(s["text"] == canonical[s["start"]:s["end"]] for s in segments)
+    assert [(s["kind"], s["text"]) for s in segments] == [("sentence", t) for t in sentences]
+
+
+@pytest.mark.parametrize("kind, missing", [("wikipedia", "article_title"), ("wikipedia", "revision_id"),
+                                           ("wikipedia", "retrieved_on"), ("constructed", "author"),
+                                           ("constructed", "purpose")])
+def test_a_hebrew_text_without_a_required_attribute_is_refused(store, kind, missing):
+    attributes, text, _ = HEBREW[kind]
+    with pytest.raises(AxiomateError) as raised:
+        ingest(store, text.encode("utf-8"), kind=kind, language="he", format="text", published_on="2026-11-30",
+               attributes={k: v for k, v in attributes.items() if k != missing})
+    assert (raised.value.code, raised.value.field) == ("missing_attribute", f"attributes.{missing}")
+
+
+def test_a_hebrew_kind_refuses_html_and_english(store):
+    attributes, text, _ = HEBREW["constructed"]
+    for change, field in (({"format": "html"}, "format"), ({"language": "en"}, "language")):
+        with pytest.raises(AxiomateError) as raised:
+            ingest(store, text.encode("utf-8"), **({"kind": "constructed", "language": "he", "format": "text",
+                                                    "published_on": "2026-11-30", "attributes": attributes} | change))
+        assert raised.value.field == field

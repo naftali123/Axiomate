@@ -69,6 +69,12 @@ class Segment:
 
 def segment(text: str, fmt: str) -> list[Segment]:
     """Split canonical text into ordered, non-overlapping segments."""
+    return segment_with(text, fmt, _english_cuts)
+
+
+def segment_with(text: str, fmt: str, cuts_of: Callable[[str], list[int]]) -> list[Segment]:
+    """Split by spec 001's blocks and kinds; `cuts_of(block)` gives the end offsets of the sentences in a prose block
+    (empty when the block is not split)."""
     if fmt == "html":
         blocks = _html_blocks(text)
     elif fmt == "text":
@@ -83,12 +89,8 @@ def segment(text: str, fmt: str) -> list[Segment]:
         if is_row:
             segments.append(Segment(start, end, "table_row"))
         else:
-            segments.extend(_prose(text, start, end))
+            segments.extend(_prose(text, start, end, cuts_of))
     return segments
-
-
-# Segmenters by language: (version, function(text, format)). A language without an entry cannot be ingested.
-SEGMENTERS: dict[str, tuple[str, Callable[[str, str], list[Segment]]]] = {"en": (SEGMENTER_VERSION, segment)}
 
 
 def _trim(text: str, start: int, end: int) -> tuple[int, int]:
@@ -147,9 +149,13 @@ def _has_columns(line: str) -> bool:
     return len(gaps) >= 2 or any(c.isdigit() for c in tail) or head_words <= _ROW_TAIL_MAX_WORDS
 
 
-def _prose(text: str, start: int, end: int) -> list[Segment]:
+def _english_cuts(block: str) -> list[int]:
+    return [m.end() for m in _CANDIDATE.finditer(block) if _ends_sentence(block, m.start())]
+
+
+def _prose(text: str, start: int, end: int, cuts_of: Callable[[str], list[int]]) -> list[Segment]:
     block = text[start:end]
-    cuts = [m.end() for m in _CANDIDATE.finditer(block) if _ends_sentence(block, m.start())]
+    cuts = cuts_of(block)
     if not cuts and not any(c.isalpha() for c in block):
         return [Segment(start, end, "table_row")]
     if not cuts:
@@ -184,3 +190,4 @@ def _ends_sentence(block: str, mark: int) -> bool:
         if previous is None or previous in _NUMBERED:
             return False
     return True
+

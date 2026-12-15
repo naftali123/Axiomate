@@ -31,16 +31,16 @@ session reviews every delegated result before ticking the task.
 
 ## Phase 1 – Hebrew texts (FR-001, FR-002; needs spec 001's phase 7)
 
-- [ ] T001 Add the kinds `wikipedia` and `constructed` to `registry/kinds.json` (plan decision 1), with tests that a Hebrew text of each kind is ingested and that a missing attribute is refused.
-- [ ] T002 [P] Tests for Hebrew sentence splitting (decision 2): numbers, abbreviations with geresh and gershayim in both forms, quotations, «when in doubt do not split».
-- [ ] T003 [delegate: sonnet] Implement `documents/segment_he.py` and register it for language `he` in spec 001's segmenter selection, until the tests of T001–T002 pass.
+- [x] T001 Add the kinds `wikipedia` and `constructed` to `registry/kinds.json` (plan decision 1), with tests that a Hebrew text of each kind is ingested and that a missing attribute is refused.
+- [x] T002 [P] Tests for Hebrew sentence splitting (decision 2): numbers, abbreviations with geresh and gershayim in both forms, quotations, «when in doubt do not split».
+- [x] T003 [delegate: sonnet] Implement `documents/segment_he.py` and register it for language `he` in spec 001's segmenter selection, until the tests of T001–T002 pass.
 
 **Checkpoint**: Hebrew texts are stored and split; boundaries are measured in phase 2.
 
 ## Phase 2 – Evaluation sentences (sealed before any rule)
 
-- [ ] T004 Write `eval/formal/guide.md`: how to write a skeleton, an atom, an assumption, an absent or unspecified place, and each flag, with one worked example per connective and per flag.
-- [ ] T005 Write about 100 constructed sentences from the spec's edge-case list; split them by the fixed rule (decision 14).
+- [x] T004 Write `eval/formal/guide.md`: how to write a skeleton, an atom, an assumption, an absent or unspecified place, and each flag, with one worked example per connective and per flag.
+- [x] T005 Write about 100 constructed sentences from the spec's edge-case list; split them by the fixed rule (decision 14).
 - [ ] T006 [delegate: sonnet] Write `tools/collect_wikipedia.py` implementing the rule of decision 13 exactly, with a test on a stored sample response; run it to draw about 200 sentences; store extracts unchanged with manifest, revisions and hashes.
 - [ ] T007 [delegate: haiku] Write `eval/formal/splits.json` from the outputs of T005 and T006, and a test that no sentence or article is on both sides and that no test file outside `tests/eval/` opens a held-out file.
 - [ ] T008 **owner** Label sentence boundaries in the Wikipedia paragraphs (drafted by script, confirmed by the owner); measure the splitting rules: ≥ 98%.

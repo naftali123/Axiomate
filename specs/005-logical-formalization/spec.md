@@ -238,8 +238,9 @@ correctness, on development sentences and separately on held-out sentences.
 - **FR-008**: Explicit quantifiers («כל», «אף», «רוב», …) are out of the first
   version: a sentence that uses one is flagged `quantified`.
 - **FR-028**: This feature adds the flag reasons `unparsed_structure`,
-  `ambiguous_scope`, `quantified`, `unknown_predicate` and
-  `coordinated_argument` to spec 001's list.
+  `ambiguous_scope`, `quantified`, `unknown_predicate`,
+  `coordinated_argument` and `not_a_statement` (a question, command or wish)
+  to spec 001's list.
 
 ### Functional requirements – logical skeleton (deterministic)
 

@@ -10,7 +10,7 @@ from datetime import date
 
 from axiomate.claims.values import canonical_json
 from axiomate.documents.html_text import EXTRACTOR_VERSION, canonical_from_html, canonical_from_text
-from axiomate.documents.segment import SEGMENTERS
+from axiomate.documents.segmenters import SEGMENTERS
 from axiomate.errors import AxiomateError
 from axiomate.registry.registry import Attribute, Kinds, load_kinds
 from axiomate.store import db
