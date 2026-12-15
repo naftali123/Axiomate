@@ -19,8 +19,8 @@
       "formats": ["text"],
       "attributes": [
         {"name": "article_title", "type": "string", "required": true},
-        {"name": "revision_id", "type": "integer", "required": true, "min": 1},
-        {"name": "retrieved_on", "type": "date", "required": true}
+        {"name": "page_id", "type": "integer", "required": true, "min": 1},
+        {"name": "snapshot", "type": "string", "required": true}
       ]
     },
     {

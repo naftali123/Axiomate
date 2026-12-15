@@ -83,8 +83,8 @@ tools/
 ## Design decisions
 
 1. **Hebrew texts are documents of spec 001.** Wikipedia extracts are of
-   kind `wikipedia` (attributes: article title, revision id, retrieval date;
-   publication date is the revision's date); evaluation sentences written by
+   kind `wikipedia` (attributes: article title, page id, snapshot;
+   publication date is the snapshot's dump date); evaluation sentences written by
    hand are of kind `constructed` (attributes: author, purpose). Both kinds
    accept language `he` and format `text`. Ingestion, deduplication,
    immutability and segment storage are spec 001's; this feature adds only the
@@ -93,7 +93,8 @@ tools/
 2. **Hebrew sentence splitting.** A sentence ends at `.`, `!` or `?` followed
    by whitespace. It does not end inside a number (`3.5`), after an
    abbreviation from a fixed list (`וכו'`, `מס'`, `עמ'`, `ד"ר`, …), or inside
-   quotation marks or brackets. Gershayim and geresh are accepted in both their Hebrew
+   quotation marks or brackets, or after letters separated by full stops
+   (`מ.ק.`, `ת.ז.`) or a single letter standing alone. Gershayim and geresh are accepted in both their Hebrew
    and ASCII forms; a gershayim between letters (`צה"ל`) and a geresh after a
    letter (`ג'ירפה`, `מס'`) are never quotation marks. Hebrew has no capital
    letters, so a mark just before a closing quotation mark cannot tell whether
@@ -184,24 +185,25 @@ tools/
     compared the same way with atom spans as variables (SC-008).
 
 13. **Wikipedia sentences are drawn by a fixed rule** before any rule is
-    written: the articles listed on the Hebrew Wikipedia featured-articles
-    page at a recorded revision, in listed order; from each, the first
-    paragraphs of the article body at a recorded revision; every sentence
-    with at least one cue word, plus an equal number without, alternately,
-    until the quota is met. The rule, the revisions and the hashes are
-    recorded in `eval/formal/sources/manifest.json`. Held-out sentences come
-    from articles that contribute nothing to the development set.
-    Made exact (2026-12-15), before any sentence is drawn:
-    - *Articles*: the main-namespace links of the page (redirects followed;
-      it now redirects to a portal assembled from subpages) as rendered at its
-      recorded revision, outside navigation boxes, in order of first
-      appearance, without duplicates or red links.
-    - *Paragraphs*: the paragraphs of the article's lead (before the first
-      section heading), from the parsed HTML of the article's latest revision
-      at collection time, whose id is recorded; references, footnote marks and
-      tables are dropped. The response is stored unchanged with its hash.
+    written, from a fixed snapshot of Hebrew Wikipedia (changed 2026-12-15 by
+    the owner's decision: the live site refused this environment's requests,
+    and a pinned snapshot is reproducible by anyone without the site):
+    - *Source*: the Hugging Face dataset `wikimedia/wikipedia`, dataset commit
+      `b04c8d1c…`, configuration `20231101.he` (the dump of 2023-11-01), its
+      first file `train-00000-of-00004.parquet` (83,469 articles), checked by
+      SHA-256. The snapshot has no revision ids; an article is identified by
+      its page id and the snapshot.
+    - *Articles*: in order of the SHA-256 of the title, skipping titles that
+      start with «רשימת» (lists) or contain «פירושונים» (disambiguation).
+    - *Paragraphs*: the lead, that is the paragraphs (separated by a blank
+      line) before the first paragraph that holds a single line break (a
+      section title, a list or a table). The article's text is stored
+      unchanged with its hash.
     - *Sentences*: cut by the Hebrew segmenter of decision 2; only segments of
-      kind `sentence` of 4 to 40 words count.
+      kind `sentence` of 4 to 40 words count, and only those with no trace of
+      text the snapshot dropped (formulas, some templates): no two spaces in a
+      row, no space before `, . ; : )` or after `(`, and no end in `:` or `..`.
+      (Found in a first draw, in 7 of 200 sentences; added before any label.)
     - *Cue word* (for drawing only, fixed now; the cue lexicon of task T013 is
       written later and separately): a word, stripped of punctuation and of a
       leading `ו`, `ש`, `וש` or `כש`, equal to one of לא, אין, אינו, אינה,
@@ -212,7 +214,11 @@ tools/
       sentences than the other class (with a cue first on a tie), at most six
       per article, until 200 are taken.
     - *Split* (task T007): the contributing articles, in order; every third
-      one (the 3rd, 6th, …) goes to held-out with all its sentences.
+      one (the 3rd, 6th, …) goes to held-out with all its sentences, so
+      held-out sentences come from articles that contribute nothing to the
+      development set.
+    The rule, the source and the hashes are recorded in
+    `eval/formal/sources/manifest.json`.
 
 14. **Constructed sentences** are written from the edge-case list of the
     spec, about 100, before the grammar exists, and split between development
@@ -234,7 +240,7 @@ tools/
 
 ## Command line (summary)
 
-- `axiomate ingest FILE --kind wikipedia --language he --format text --published-on … --attr article=… --attr revision_id=… --attr retrieved_on=…` (spec 001)
+- `axiomate ingest FILE --kind wikipedia --language he --format text --published-on … --attr article_title=… --attr page_id=… --attr snapshot=…` (spec 001)
 - `axiomate formal skeleton TEXT_ID` – skeletons only; no model.
 - `axiomate formal run TEXT_ID [--allow-calls] [--max-calls N]`
 - `axiomate formal show CLAIM_ID [--smtlib]`

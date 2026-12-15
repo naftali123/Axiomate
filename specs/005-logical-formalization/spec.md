@@ -211,7 +211,7 @@ correctness, on development sentences and separately on held-out sentences.
 
 - **FR-001**: Hebrew texts MUST be stored as documents of spec 001. This
   feature adds two document kinds to the kind registry: `wikipedia` (article
-  title, revision id, retrieval date; publication date is the revision's date)
+  title, page id, snapshot; publication date is the snapshot's dump date)
   and `constructed` (author and purpose; for sentences written for the
   evaluation set), both in language `he`.
 - **FR-002**: This feature MUST provide the Hebrew segmenter that spec 001
@@ -455,7 +455,9 @@ Resolved on 2026-12-10:
 
 - **Q1 – Source of real sentences.** Hebrew Wikipedia (CC BY-SA), with
   provenance recorded for every sentence (article, revision, retrieval date,
-  hash). About a third of the set stays constructed sentences that cover every
+  hash). Changed on 2026-12-15: the sentences come from a fixed, published
+  snapshot of Hebrew Wikipedia (the dump of 2023-11-01), and provenance is the
+  snapshot, the article's page id and the hash of its text (plan decision 13). About a third of the set stays constructed sentences that cover every
   connective, cue word and edge case.
 - **Q3 – First catalog.** About 60–100 predicates, chosen from the
   development sentences only, with place structures adapted from the Lojban

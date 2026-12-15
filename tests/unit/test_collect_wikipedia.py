@@ -2,7 +2,6 @@
 import hashlib
 import json
 import sys
-import urllib.error
 from pathlib import Path
 
 import pytest
@@ -15,32 +14,18 @@ import collect_wikipedia as cw  # noqa: E402
 FIXTURES = ROOT / "tests" / "fixtures" / "wikipedia"
 
 
-def test_extract_links():
-    html = ('<p><a href="/wiki/%D7%A7%D7%95%D7%91%D7%A5:a.png">x</a> <a href="/wiki/%D7%90%D7%9C%D7%A4%D7%90">א</a> '
-            '<a href="/wiki/%D7%91%D7%98%D7%90" class="mw-redirect">תווית</a> '
-            '<a href="/wiki/%D7%90%D7%9C%D7%A4%D7%90#%D7%97">שוב</a> <a href="https://en.wikipedia.org/wiki/G">G</a> '
-            '<a href="#cite">[1]</a> <a href="/w/index.php?title=x&amp;redlink=1" class="new">אדום</a> '
-            '<a href="/wiki/%D7%96" class="new">אדום</a> <a href="/wiki/%D7%92%D7%9E%D7%90_%D7%91#%D7%A1">ג</a> '
-            '<a href="/wiki/%D7%91%D7%98%D7%90">שוב</a></p>'
-            '<table class="navbox"><tr><td><a href="/wiki/%D7%94%D7%90">ניווט</a></td></tr></table>')
-    assert cw.extract_links(html) == ["אלפא", "בטא", "גמא ב"]
+def test_article_order_is_by_title_hash_and_skips_lists_and_disambiguation():
+    titles = ["אלפא", "רשימת ערים", "בטא", "בוש (פירושונים)", "גמא"]
+    order = cw.article_order(titles)
+    assert sorted(order) == [0, 2, 4]
+    assert order == sorted(order, key=lambda i: hashlib.sha256(titles[i].encode("utf-8")).hexdigest())
 
 
-LEAD_HTML = (
-    '<div class="mw-parser-output"><style>.x{}</style><div class="noprint"><p>הערת שוליים שלא נכללת.</p></div>'
-    '<p class="mw-empty-elt"></p><p>הראשון <b>מודגש</b> כאן.<sup class="reference"><a>[1]</a></sup>\n  עוד   טקסט.'
-    '<span class="mw-ref reference">[2]</span></p>'
-    '<table><tr><td><p>בתוך טבלה.</p></td></tr></table><p>השני<br/>נמשך כאן.</p>'
-    '<div class="mw-heading mw-heading2"><h2>כותרת</h2></div><p>אחרי הכותרת.</p></div>'
-)
-
-
-def test_extract_lead():
-    assert cw.extract_lead(LEAD_HTML) == "הראשון מודגש כאן. עוד טקסט.\n\nהשני נמשך כאן."
-
-
-def test_extract_lead_stops_at_bare_h2():
-    assert cw.extract_lead("<p>לפני.</p><h2>כותרת</h2><p>אחרי.</p>") == "לפני."
+def test_extract_lead_stops_at_the_first_paragraph_with_a_line_break():
+    text = "פסקה ראשונה. עוד משפט.\n\nפסקה שנייה.\n\nכותרת \nטקסט הפרק.\n\nפסקה אחרי."
+    assert cw.extract_lead(text) == "פסקה ראשונה. עוד משפט.\n\nפסקה שנייה."
+    assert cw.extract_lead("רק פסקה אחת.") == "רק פסקה אחת."
+    assert cw.extract_lead("נהוג לחלק לשני תחומים:\nתחום א\nתחום ב") == ""
 
 
 @pytest.mark.parametrize("text", [
@@ -79,6 +64,15 @@ def test_draw_skips_when_class_ahead_and_is_deterministic():
     assert cw.draw(big, 12) == cw.draw(big, 12)
 
 
+@pytest.mark.parametrize("text", [
+    "חברות פרטיות ומגן דוד אדום  מעביר סדנאות בבתי הספר.", "אם , המשולש שווה שוקיים והתוצאה מתקבלת.",
+    "הוא נולד (בצרפתית: Jean, ; נולד ב-1926) בפריז.", "המכשיר נחשב לאמין מאוד ועמיד בתנאים..",
+    "במשולש הנקודה D היא אמצע BC, מתקיים:", "הוא נולד ( 1926) בעיר גדולה מאוד.",
+])
+def test_a_sentence_with_a_trace_of_dropped_text_is_not_drawn(text):
+    assert cw.lead_sentences(text) == []
+
+
 def test_lead_sentences_filter_and_context():
     lead = "קצר מדי.\n\nזה משפט ראשון ארוך מספיק. זה משפט שני ארוך מספיק. זה משפט שלישי ארוך מספיק."
     items = cw.lead_sentences(lead)
@@ -88,35 +82,18 @@ def test_lead_sentences_filter_and_context():
     assert items[2]["context"] == ["זה משפט ראשון ארוך מספיק.", "זה משפט שני ארוך מספיק."]
 
 
-def test_polite_request_backoff_and_giveup():
-    sleeps, calls = [], []
+LONG = "זה משפט {} ארוך מספיק {}."
 
-    def flaky(params):
-        calls.append(params)
-        if len(calls) < 3:
-            raise urllib.error.HTTPError("u", 429, "Too Many", {}, None)
-        return b'{"ok": 1}'
 
-    assert cw.polite_request(flaky, {}, sleeps.append, {"used": True}) == b'{"ok": 1}'
-    assert sleeps == [1.0, 2.0, 4.0]
-
-    def lagged(params):
-        return b'{"error": {"code": "maxlag"}}'
-
-    with pytest.raises(cw.CollectionError):
-        cw.polite_request(lagged, {}, lambda s: None, {})
+def article(i, title, cue_words):
+    lead = " ".join(LONG.format(n, "לא" if cue else "כן") for n, cue in enumerate(cue_words))
+    return {"id": str(100 + i), "url": f"https://he.wikipedia.org/wiki/{title}", "title": title,
+            "text": lead + "\n\nכותרת \nטקסט שלא נקרא."}
 
 
 def test_end_to_end(tmp_path):
-    requests = []
-
-    def fake_fetch(params):
-        requests.append(params)
-        if params["page"] == cw.DEFAULT_PAGE:
-            return (FIXTURES / "page.json").read_bytes()
-        index = ["אלפא", "בטא", "גמא", "דלתא"].index(params["page"]) + 1
-        return (FIXTURES / f"{index:03d}.json").read_bytes()
-
+    rows = [article(0, "אלפא", [True, False]), article(1, "רשימת ספרים", [True, False]),
+            article(2, "בטא", [False, False]), article(3, "גמא", [True, True, False]), article(4, "דלתא", [True])]
     sentences = tmp_path / "sentences.jsonl"
     constructed = json.dumps({"id": "c001", "origin": "constructed", "covers": "plain", "context": [],
                               "text": "דנה קראה את הספר."}, ensure_ascii=False)
@@ -124,26 +101,36 @@ def test_end_to_end(tmp_path):
     sentences.write_text(constructed + "\n" + old + "\n", encoding="utf-8")
     sources = tmp_path / "sources"
 
-    manifest = cw.collect(fake_fetch, cw.DEFAULT_PAGE, 4, sources, sentences, "2026-12-15", sleep=lambda s: None)
+    manifest = cw.collect(rows, 4, sources, sentences)
 
-    assert [r["page"] for r in requests] == [cw.DEFAULT_PAGE, "אלפא", "בטא", "גמא"]  # stopped at the quota
-    assert manifest["page_revision_id"] == 4001 and manifest["page_resolved_title"] == "פורטל:ערכים מומלצים"
-    assert [a["title"] for a in manifest["articles"]] == ["אלפא", "בטא", "גמא"]
+    order = [rows[i]["title"] for i in cw.article_order([r["title"] for r in rows])]
+    assert "רשימת ספרים" not in order
+    contributing = [a["title"] for a in manifest["articles"]]
+    assert contributing == [t for t in order if t in contributing]
     for entry in manifest["articles"]:
         stored = (sources / entry["file"]).read_bytes()
-        assert entry["sha256"] == hashlib.sha256(stored).hexdigest()
-    assert (sources / "page.json").read_bytes() == (FIXTURES / "page.json").read_bytes()
-    assert (sources / "001.json").read_bytes() == (FIXTURES / "001.json").read_bytes()
+        row = next(r for r in rows if r["title"] == entry["title"])
+        assert stored == row["text"].encode("utf-8") and entry["sha256"] == hashlib.sha256(stored).hexdigest()
     assert json.loads((sources / "manifest.json").read_text(encoding="utf-8")) == manifest
+    assert manifest["source"] == cw.SOURCE
 
     lines = sentences.read_text(encoding="utf-8").splitlines()
     assert lines[0] == constructed
-    rows = [json.loads(line) for line in lines[1:]]
-    assert all(r["origin"] == "wikipedia" and r["text"] != "ישן" for r in rows)
-    assert [r["id"] for r in rows] == ["w001", "w002", "w003", "w004"]
+    drawn = [json.loads(line) for line in lines[1:]]
+    assert [r["id"] for r in drawn] == ["w001", "w002", "w003", "w004"]
+    assert sum(r["has_cue"] for r in drawn) == 2 and all("שלא נקרא" not in r["text"] for r in drawn)
+    assert all(isinstance(r["page_id"], int) for r in drawn)
     assert sum(a["sentences_taken"] for a in manifest["articles"]) == 4
-    assert rows[0]["article"] == "אלפא" and rows[0]["revision_id"] == 101
-    texts = " ".join(r["text"] for r in rows)
-    assert "שאסור" not in texts and "טבלה" not in texts and "[1]" not in texts
-    assert sum(r["has_cue"] for r in rows) == 2
-    assert len(rows[0]["context"]) == 1 and rows[1]["context"][0] == rows[0]["text"] and len(rows[1]["context"]) == 2
+    assert cw.collect(rows, 4, tmp_path / "again", tmp_path / "again.jsonl") == manifest | {}
+
+
+def test_a_quota_that_cannot_be_met_is_an_error(tmp_path):
+    with pytest.raises(cw.CollectionError):
+        cw.collect([article(0, "אלפא", [True, False])], 10, tmp_path / "s", tmp_path / "s.jsonl")
+
+
+def test_a_source_file_with_another_hash_is_refused(tmp_path):
+    other = tmp_path / "x.parquet"
+    other.write_bytes(b"not the file")
+    with pytest.raises(cw.CollectionError):
+        cw.read_rows(other, cw.SOURCE["sha256"])

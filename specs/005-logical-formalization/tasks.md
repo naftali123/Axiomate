@@ -41,7 +41,7 @@ session reviews every delegated result before ticking the task.
 
 - [x] T004 Write `eval/formal/guide.md`: how to write a skeleton, an atom, an assumption, an absent or unspecified place, and each flag, with one worked example per connective and per flag.
 - [x] T005 Write about 100 constructed sentences from the spec's edge-case list; split them by the fixed rule (decision 14).
-- [ ] T006 [delegate: sonnet] Write `tools/collect_wikipedia.py` implementing the rule of decision 13 exactly, with a test on a stored sample response; run it to draw about 200 sentences; store extracts unchanged with manifest, revisions and hashes.
+- [x] T006 [delegate: sonnet] Write `tools/collect_wikipedia.py` implementing the rule of decision 13 exactly, with a test on hand-made rows; run it to draw about 200 sentences; store the article texts unchanged with a manifest of the source and hashes.
 - [ ] T007 [delegate: haiku] Write `eval/formal/splits.json` from the outputs of T005 and T006, and a test that no sentence or article is on both sides and that no test file outside `tests/eval/` opens a held-out file.
 - [ ] T008 **owner** Label sentence boundaries in the Wikipedia paragraphs (drafted by script, confirmed by the owner); measure the splitting rules: ≥ 98%.
 

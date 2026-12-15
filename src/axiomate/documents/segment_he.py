@@ -11,6 +11,7 @@ A sentence ends at `.`, `!` or `?` (a run of them, such as `?!`) followed by whi
 letters, so none is required. The mark does not end a sentence:
 - inside a number (no whitespace follows it);
 - after a listed abbreviation that ends in geresh or gershayim, in the Hebrew (׳ ״) or ASCII (' ") form;
+- after letters separated by full stops (`מ.ק.`, `ת.ז.`) or a single letter standing alone;
 - inside quotation marks or brackets, or after a quotation mark that never closes (the rest of the block then stays
   one sentence).
 Quotation marks are “ ” „ « » and ASCII `"`. An ASCII `"` between two letters is gershayim, not a quotation mark; an
@@ -32,6 +33,7 @@ ABBREVIATIONS = frozenset({
 })
 
 _MARK_RUN = re.compile(r"[.!?]+")
+_DOTTED = re.compile(r"(?:[^\W\d_]\.)*[^\W\d_]")
 _OPEN = "“„«"
 _CLOSE = "”»"
 _BRACKETS = {"(": 1, "[": 1, ")": -1, "]": -1}
@@ -86,4 +88,6 @@ def _ends_sentence(block: str, start: int, end: int) -> bool:
     if not words or block[start - 1].isspace():
         return True
     word = words[-1].lstrip("([“„«\"").replace("׳", "'").replace("״", '"')
+    if block[start] == "." and _DOTTED.fullmatch(word):
+        return False
     return word not in ABBREVIATIONS

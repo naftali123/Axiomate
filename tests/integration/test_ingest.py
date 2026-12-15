@@ -299,7 +299,7 @@ def test_command_line_reads_attributes_from_a_file(tmp_path, capsys, text_entry)
 # --- Hebrew texts (spec 005, T001) -------------------------------------------
 
 HEBREW = {
-    "wikipedia": ({"article_title": "ירושלים", "revision_id": 39123456, "retrieved_on": "2026-12-01"},
+    "wikipedia": ({"article_title": "ירושלים", "page_id": 1405, "snapshot": "wikimedia/wikipedia 20231101.he"},
                   "ירושלים היא עיר עתיקה. היא נמצאת בהרי יהודה.\n\nהעיר נוסדה לפני אלפי שנים.\n",
                   ["ירושלים היא עיר עתיקה.", "היא נמצאת בהרי יהודה.", "העיר נוסדה לפני אלפי שנים."]),
     "constructed": ({"author": "owner", "purpose": "conditional with two conditions"},
@@ -320,8 +320,8 @@ def test_a_hebrew_text_of_each_kind_is_ingested(store, kind):
     assert [(s["kind"], s["text"]) for s in segments] == [("sentence", t) for t in sentences]
 
 
-@pytest.mark.parametrize("kind, missing", [("wikipedia", "article_title"), ("wikipedia", "revision_id"),
-                                           ("wikipedia", "retrieved_on"), ("constructed", "author"),
+@pytest.mark.parametrize("kind, missing", [("wikipedia", "article_title"), ("wikipedia", "page_id"),
+                                           ("wikipedia", "snapshot"), ("constructed", "author"),
                                            ("constructed", "purpose")])
 def test_a_hebrew_text_without_a_required_attribute_is_refused(store, kind, missing):
     attributes, text, _ = HEBREW[kind]
