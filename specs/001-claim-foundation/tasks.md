@@ -102,7 +102,7 @@ on that model; the primary session reviews each result before ticking it.
 - [ ] T050 [delegate: haiku] Write a test that no module other than `documents/ingest.py`, `claims/submit.py` and `store/db.py` executes an `INSERT` statement.
 - [x] T051 [delegate: haiku] Determinism: two fresh runs over all fixtures give identical exports, also with the claims submitted in reverse order (SC-005).
 - [x] T052 Measure against the Verification section – good claims accepted 100% with the expected status, bad claims rejected 100% with the expected code, formulas round-trip 100%, Story 1 numbers unchanged – and update `status.html`.
-- [ ] T053 [delegate: sonnet] Run `quickstart.md` end to end with the installed tool and correct any drift between it and the tool.
+- [x] T053 [delegate: sonnet] Run `quickstart.md` end to end with the installed tool and correct any drift between it and the tool.
 
 **Checkpoint**: the revision is done when every measurement of the first
 version is reproduced on the new structure and the new rows of the
