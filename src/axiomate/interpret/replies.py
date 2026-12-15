@@ -1,8 +1,9 @@
 """The reply store: model replies kept as files, one per key, written once.
 
-The key is the SHA-256 of the instruction version, the model id and the exact
-request text. The same text under the same instructions and model is therefore
-never requested twice, and a run can be repeated without the model.
+The key is the SHA-256 of the instruction version, the model id, the catalog
+version and the exact request text (plan decision 12). The same text under the
+same instructions, model and catalog is therefore never requested twice, and a
+run can be repeated without the model.
 """
 from __future__ import annotations
 
@@ -14,8 +15,8 @@ from typing import Any, Optional
 from axiomate.errors import AxiomateError
 
 
-def reply_key(instruction_version: str, model: str, text: str) -> str:
-    payload = json.dumps([instruction_version, model, text], ensure_ascii=False)
+def reply_key(instruction_version: str, model: str, catalog_version: str, text: str) -> str:
+    payload = json.dumps([instruction_version, model, catalog_version, text], ensure_ascii=False)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
@@ -33,7 +34,7 @@ class ReplyStore:
         return json.loads(path.read_text(encoding="utf-8"))
 
     def write(self, record: dict[str, Any]) -> None:
-        key = reply_key(record["instruction_version"], record["model"], record["request_text"])
+        key = reply_key(record["instruction_version"], record["model"], record["catalog_version"], record["request_text"])
         if record.get("key") != key:
             raise AxiomateError("reply_key_mismatch", "the record's key does not match its content", "key")
         existing = self.read(key)

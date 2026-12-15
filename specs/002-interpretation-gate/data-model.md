@@ -26,7 +26,7 @@ A file never changes once written.
 | quote, quote_occurrence | As before: copied from the segment; which occurrence |
 | predicate | `revenue`, `net_income`, `earnings_per_share`, `operating_cash_flow` or `financial_figure` |
 | negated | true when the text denies the figure; the claim's tree is then `not(atom)` |
-| places | Keyed by place number. Each: `{"state": "given", "value": …}`, `{"state": "unspecified"}` or `{"state": "absent"}`; values in the shapes of spec 001's value types |
+| places | A list, each `{"place": n, "state": "given" \| "unspecified" \| "absent", "value": …}`; a value is one of spec 001's value shapes (entity, period, amount, an enum string), or `{"quote": …}` for a text place, which code turns into a span; null unless given. A list of closed shapes, so that the reply schema can be sent as a structured output (every object closed, no open maps) |
 | flags | Each with reason, and the place it concerns or none |
 | assumptions | Each with statement, and the place it supports or none (the predicate) |
 

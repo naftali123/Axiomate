@@ -20,8 +20,8 @@ TABLES: dict[str, tuple[str, ...]] = {
     "argument": ("claim_id", "claim_version", "atom_index", "place"),
     "flag": ("claim_id", "claim_version", "seq"),
     "assumption": ("claim_id", "claim_version", "seq"),
-    "interpretation_run": ("id",),
-    "candidate_outcome": ("run_id", "segment_index", "seq"),
+    "run": ("id",),
+    "outcome": ("run_id", "segment_index", "seq"),
 }
 
 

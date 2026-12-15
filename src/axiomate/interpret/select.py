@@ -1,8 +1,8 @@
 """Which segments are sent to the model, and with what context.
 
 Selection (never looks at embedded tags):
-- a sentence or heading is selected when it contains a digit and names one of
-  the four metrics, or a component of one;
+- a sentence or heading is selected when it contains a digit and names a
+  financial predicate of the catalog (its trigger terms), or a component of one;
 - a table row is selected when it contains a digit and either its own label
   names a metric, or the nearest row above it in the same table that has no
   digits (a sub-heading such as "Earnings per share:") does.
@@ -19,9 +19,9 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from axiomate.claims.schema import METRICS
 from axiomate.documents.segment import Segment
-from axiomate.gate.lexicon import metric_evidence
+from axiomate.gate.lexicon import predicate_evidence
+from axiomate.registry.registry import load_catalog
 
 _BEFORE_TABLE = 3
 _TABLE_HEAD_ROWS = 4
@@ -36,7 +36,10 @@ class Selection:
 
 
 def _names_metric(text: str) -> bool:
-    return any(metric_evidence(text, metric) for metric in METRICS)
+    """Whether the text names a financial predicate of the catalog, or a component of one."""
+    catalog = load_catalog()
+    return any(predicate_evidence(text, name, catalog) for name, entry in catalog.predicates.items()
+               if entry.domain == "financial" and entry.triggers)
 
 
 def _has_digit(text: str) -> bool:

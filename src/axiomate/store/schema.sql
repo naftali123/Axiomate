@@ -99,29 +99,34 @@ CREATE TABLE assumption (
     FOREIGN KEY (claim_id, claim_version) REFERENCES claim (id, version)
 ) STRICT;
 
--- Spec 002's records; another task replaces them.
-CREATE TABLE interpretation_run (
+-- Runs of a producer over a document and the outcome of each candidate it proposed (specs 002 and 005).
+CREATE TABLE run (
     id                  TEXT PRIMARY KEY CHECK (length(id) = 64),
+    producer            TEXT NOT NULL CHECK (producer IN ('financial', 'formal')),
     document_id         TEXT NOT NULL REFERENCES document (id),
     instruction_version TEXT NOT NULL,
     model               TEXT NOT NULL,
+    catalog_version     TEXT NOT NULL,
+    rules_version       TEXT NOT NULL CHECK (json_valid(rules_version)),
     segments_selected   INTEGER NOT NULL CHECK (segments_selected >= 0),
     calls_made          INTEGER NOT NULL CHECK (calls_made >= 0),
     replies_reused      INTEGER NOT NULL CHECK (replies_reused >= 0),
     replies_failed      INTEGER NOT NULL CHECK (replies_failed >= 0)
 ) STRICT;
 
-CREATE TABLE candidate_outcome (
-    run_id        TEXT NOT NULL REFERENCES interpretation_run (id),
+CREATE TABLE outcome (
+    run_id        TEXT NOT NULL REFERENCES run (id),
     segment_index INTEGER NOT NULL,
-    seq           INTEGER NOT NULL CHECK (seq >= 0),
     reply_key     TEXT NOT NULL CHECK (length(reply_key) = 64),
+    seq           INTEGER NOT NULL CHECK (seq >= 0),
     outcome       TEXT NOT NULL CHECK (outcome IN ('passed', 'flagged', 'rejected')),
-    "check"       TEXT CHECK ("check" IS NULL OR "check" IN ('quote', 'schema', 'value', 'sign', 'scale', 'period', 'metric', 'hedge', 'duplicate')),
-    field         TEXT,
+    "check"       TEXT,
+    atom_index    INTEGER,
+    place         INTEGER,
     claim_id      TEXT,
     PRIMARY KEY (run_id, segment_index, seq),
-    CHECK ((outcome = 'rejected') = (claim_id IS NULL))
+    CHECK ((outcome = 'rejected') = (claim_id IS NULL)),
+    CHECK (outcome != 'passed' OR "check" IS NULL)
 ) STRICT;
 
 CREATE TRIGGER document_no_update BEFORE UPDATE ON document
@@ -159,12 +164,12 @@ BEGIN SELECT RAISE(ABORT, 'immutable: assumption rows cannot be updated'); END;
 CREATE TRIGGER assumption_no_delete BEFORE DELETE ON assumption
 BEGIN SELECT RAISE(ABORT, 'immutable: assumption rows cannot be deleted'); END;
 
-CREATE TRIGGER interpretation_run_no_update BEFORE UPDATE ON interpretation_run
-BEGIN SELECT RAISE(ABORT, 'immutable: interpretation_run rows cannot be updated'); END;
-CREATE TRIGGER interpretation_run_no_delete BEFORE DELETE ON interpretation_run
-BEGIN SELECT RAISE(ABORT, 'immutable: interpretation_run rows cannot be deleted'); END;
+CREATE TRIGGER run_no_update BEFORE UPDATE ON run
+BEGIN SELECT RAISE(ABORT, 'immutable: run rows cannot be updated'); END;
+CREATE TRIGGER run_no_delete BEFORE DELETE ON run
+BEGIN SELECT RAISE(ABORT, 'immutable: run rows cannot be deleted'); END;
 
-CREATE TRIGGER candidate_outcome_no_update BEFORE UPDATE ON candidate_outcome
-BEGIN SELECT RAISE(ABORT, 'immutable: candidate_outcome rows cannot be updated'); END;
-CREATE TRIGGER candidate_outcome_no_delete BEFORE DELETE ON candidate_outcome
-BEGIN SELECT RAISE(ABORT, 'immutable: candidate_outcome rows cannot be deleted'); END;
+CREATE TRIGGER outcome_no_update BEFORE UPDATE ON outcome
+BEGIN SELECT RAISE(ABORT, 'immutable: outcome rows cannot be updated'); END;
+CREATE TRIGGER outcome_no_delete BEFORE DELETE ON outcome
+BEGIN SELECT RAISE(ABORT, 'immutable: outcome rows cannot be deleted'); END;

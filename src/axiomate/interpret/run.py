@@ -1,13 +1,18 @@
-"""One interpretation pass over a stored document.
+"""One interpretation pass over a stored filing.
 
 For every selected segment the stored reply is read, or requested from the
-model when a client is given. Each candidate in a reply then goes, in order,
-through: locating its quote in the segment, the claim schema, the validation
-gate, and the claim store. Every candidate ends with exactly one recorded
-outcome. Nothing a model returns is stored as a claim without passing the gate.
+model when a client is given. Each candidate in a reply is one atom of a
+financial predicate; code builds the claim of spec 001 from it (locating its
+quote and any quoted label in the segment, filling the publisher as the
+company, turning assumptions into assumed places) and the claim then goes
+through the claim rules, the validation gate and the claim store, in that
+order. Every candidate ends with exactly one recorded outcome. Nothing a model
+returns is stored as a claim without passing the gate.
 
-A run is identified by document, instruction version and model. Running it
-again returns the recorded result and changes nothing.
+A run is identified by producer, document, instruction version, model, catalog
+version and the gate's rules version. Running it again returns the recorded
+result and changes nothing. Runs and outcomes are written through
+`store.runs` only.
 
 A reply that fails on its own (`reply_failed`) is counted and the run goes on.
 Any other error from the client stops the run before anything is recorded;
@@ -15,100 +20,149 @@ replies already paid for stay in the reply store.
 """
 from __future__ import annotations
 
-import hashlib
+import re
 import sqlite3
 from typing import Any, Callable, Optional
 
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
-from axiomate.claims.schema import CONTENT_FIELDS, parse_claim
+from axiomate import gate
 from axiomate.claims.submit import submit
+from axiomate.claims.values import canonical_json
 from axiomate.documents.segment import Segment
 from axiomate.errors import AxiomateError
-from axiomate.gate.check import check_claim
+from axiomate.gate.check import check as gate_check
 from axiomate.interpret.prompt import INSTRUCTION_VERSION, MODEL
 from axiomate.interpret.replies import ReplyStore, reply_key
 from axiomate.interpret.reply import Candidate, Reply
 from axiomate.interpret.select import request_text, select
-from axiomate.store import db
+from axiomate.registry.registry import Catalog, load_catalog
+from axiomate.store import db, runs
 
 Client = Callable[[str], dict[str, Any]]
-_COUNTS = ("segments_selected", "calls_made", "replies_reused", "replies_failed")
+Decision = tuple[str, Optional[str], Optional[int], Optional[int], Optional[str]]
+_FIELD = re.compile(r"atoms\[(\d+)\](?:\.arguments\.(\d+))?")
 
 
-def _summary(conn: sqlite3.Connection, run_id: str) -> dict[str, Any]:
-    row = conn.execute(f"SELECT {', '.join(_COUNTS)} FROM interpretation_run WHERE id = ?", (run_id,)).fetchone()
-    counts = {r["outcome"]: r["n"] for r in conn.execute(
-        "SELECT outcome, count(*) AS n FROM candidate_outcome WHERE run_id = ? GROUP BY outcome", (run_id,))}
-    result = {"run_id": run_id, **{name: row[name] for name in _COUNTS}}
-    result["candidates"] = sum(counts.values())
-    for outcome in ("passed", "flagged", "rejected"):
-        result[outcome] = counts.get(outcome, 0)
-    return result
+def _rejected(check: str, atom: Optional[int] = None, place: Optional[int] = None) -> Decision:
+    return "rejected", check, atom, place, None
 
 
-def _to_claim(candidate: Candidate, *, document_id: str, publisher: str, published_on: str, index: int,
-              segment: Segment, body: str) -> Optional[dict[str, Any]]:
-    """The submission for a candidate, or None when its quote is not in the segment."""
+def _error_decision(error: AxiomateError) -> Decision:
+    """A claim-rule error as a rejection: schema for a malformed claim, catalog for any other rule."""
+    found = _FIELD.match(error.field or "")
+    atom = int(found.group(1)) if found else None
+    place = int(found.group(2)) if found and found.group(2) else None
+    return _rejected("schema" if error.code == "schema_invalid" else "catalog", atom, place)
+
+
+def _locate(body: str, quote: str, occurrence: int) -> Optional[int]:
     position = -1
-    for _ in range(max(candidate.quote_occurrence, 1)):
-        position = body.find(candidate.quote, position + 1)
+    for _ in range(max(occurrence, 1)):
+        position = body.find(quote, position + 1)
         if position < 0:
             return None
-    claim: dict[str, Any] = {name: getattr(candidate, name) for name in CONTENT_FIELDS}
-    flags = [{"reason": f.reason, "field": f.field, "resolved": False, "note": f.note} for f in candidate.flags]
-    if candidate.company_cik is None:
-        claim["company_cik"] = publisher
-    elif candidate.company_cik != publisher and not any(f["reason"] == "implicit_scope" for f in flags):
-        flags.append({"reason": "implicit_scope", "field": "company_cik", "resolved": False,
-                      "note": "the claim is about a company other than the publisher of the document"})
-    claim.update(
-        document_id=document_id, segment_index=index, span_start=segment.start + position,
-        span_end=segment.start + position + len(candidate.quote), quote=candidate.quote, said_on=published_on,
-        flags=flags,
-        assumptions=[{"statement": a.statement, "field": a.field, "origin": "model"} for a in candidate.assumptions])
-    return claim
+    return position
 
 
-def _decide(conn: sqlite3.Connection, claim: Optional[dict[str, Any]], segment: Segment, body: str,
-            stored: set[str]) -> tuple[str, Optional[str], Optional[str], Optional[str]]:
-    """Outcome, deciding check, field and claim id for one candidate."""
+def _build(candidate: Candidate, catalog: Catalog, *, document_id: str, publisher: str, published_on: str,
+           segment: Segment, index: int, body: str) -> tuple[Optional[dict[str, Any]], Optional[Decision]]:
+    """The claim for a candidate, or the rejection that stops it before the gate."""
+    position = _locate(body, candidate.quote, candidate.quote_occurrence)
+    if position is None:
+        return None, _rejected("quote")
+    predicate = catalog.predicates.get(candidate.predicate)
+    arguments: dict[str, dict[str, Any]] = {}
+    for place in sorted(candidate.places, key=lambda p: p.place):
+        number = place.place
+        value = place.value.model_dump() if isinstance(place.value, BaseModel) else place.value
+        argument: dict[str, Any] = {"state": place.state}
+        if place.state == "given" or value is not None:
+            argument["value"] = value
+        kind = predicate.places[number].type if predicate and number in predicate.places else None
+        if kind in ("text", "entity") and isinstance(value, dict) and "quote" in value:
+            found = _locate(body, value["quote"], value.get("occurrence", 1))
+            if found is None:
+                return None, _rejected("quote", 0, number)
+            start = segment.start + found
+            argument["value"] = {"span": [start, start + len(value["quote"])]}
+        arguments[str(number)] = argument
+
+    flags = [{"reason": f.reason, "resolved": False, "atom": 0,
+              **({"place": f.place} if f.place is not None else {}), **({"note": f.note} if f.note is not None else {})}
+             for f in candidate.flags]
+    company = arguments.get("1")
+    if company is not None and company["state"] == "unspecified":
+        arguments["1"] = {"state": "given", "value": {"scheme": "cik", "id": publisher}}
+    elif company is not None and company["state"] == "given" and isinstance(company.get("value"), dict):
+        identifier = company["value"].get("id")
+        if (isinstance(identifier, str) and identifier.zfill(10) != publisher.zfill(10)
+                and not any(f["reason"] == "implicit_scope" for f in flags)):
+            flags.append({"reason": "implicit_scope", "resolved": False, "atom": 0, "place": 1,
+                          "note": "the claim is about a company other than the publisher of the document"})
+    assumptions = []
+    for a in candidate.assumptions:
+        if a.place is not None and str(a.place) in arguments and arguments[str(a.place)]["state"] == "given":
+            arguments[str(a.place)]["state"] = "assumed"
+        assumptions.append({"statement": a.statement, "origin": "model", "atom": 0,
+                            **({"place": a.place} if a.place is not None else {})})
+    tree: dict[str, Any] = {"atom": 0}
+    if candidate.negated:
+        tree = {"op": "not", "args": [tree]}
+    return {
+        "document_id": document_id, "segment_index": index, "span_start": segment.start + position,
+        "span_end": segment.start + position + len(candidate.quote), "quote": candidate.quote,
+        "said_on": published_on, "tree": tree,
+        "atoms": [{"predicate": candidate.predicate, "tense": "none", "arguments": arguments}],
+        "flags": flags, "assumptions": assumptions}, None
+
+
+def _decide(conn: sqlite3.Connection, claim: Optional[dict[str, Any]], early: Optional[Decision],
+            catalog: Catalog, stored: set[str]) -> Decision:
+    """Outcome, deciding check, atom, place and claim id for one candidate."""
     if claim is None:
-        return "rejected", "quote", "quote", None
+        assert early is not None
+        return early
     try:
-        parsed = parse_claim(claim)
+        result = gate_check(conn, claim, catalog=catalog)
     except AxiomateError as error:
-        return "rejected", "schema", error.field, None
-    result = check_claim(parsed, segment_text=body, segment_start=segment.start, segment_kind=segment.kind)
+        return _error_decision(error)
     if result.outcome == "rejected":
-        return "rejected", result.check, result.field, None
+        return _rejected(result.check or "schema", result.atom_index, result.place)
     claim["flags"] = claim["flags"] + result.flags
     try:
-        saved = submit(conn, claim)
+        saved = submit(conn, claim, catalog=catalog)
     except AxiomateError as error:
         if error.code == "claim_exists":
-            return "rejected", "duplicate", None, None
-        return "rejected", "schema", error.field, None
+            return _rejected("duplicate")
+        return _error_decision(error)
     if saved.claim_id in stored:
-        return "rejected", "duplicate", None, None
+        return _rejected("duplicate")
     stored.add(saved.claim_id)
-    flagged = saved.status == "not-formalizable"
-    return ("flagged" if flagged else "passed"), (result.check if flagged else None), (result.field if flagged else None), saved.claim_id
+    if saved.status == "not-formalizable":
+        return "flagged", result.check, result.atom_index, result.place, saved.claim_id
+    return "passed", None, None, None, saved.claim_id
 
 
 def interpret(conn: sqlite3.Connection, document_id: str, replies: ReplyStore, *,
               instruction_version: Optional[str] = None, model: Optional[str] = None,
-              client: Optional[Client] = None, max_calls: Optional[int] = None) -> dict[str, Any]:
+              client: Optional[Client] = None, max_calls: Optional[int] = None,
+              catalog: Optional[Catalog] = None) -> dict[str, Any]:
     """Propose, check and store claims for one document. See the module text."""
     instruction_version = instruction_version or INSTRUCTION_VERSION
     model = model or MODEL
+    catalog = catalog or load_catalog()
     document = conn.execute(
-        "SELECT publisher_cik, published_on, canonical_text FROM document WHERE id = ?", (document_id,)).fetchone()
+        "SELECT kind, json_extract(attributes, '$.publisher_cik') AS publisher_cik, published_on, canonical_text"
+        " FROM document WHERE id = ?", (document_id,)).fetchone()
     if document is None:
         raise AxiomateError("not_found", f"no document with id {document_id}", "document_id")
-    run_id = hashlib.sha256(f"{document_id}:{instruction_version}:{model}".encode("utf-8")).hexdigest()
-    if conn.execute("SELECT 1 FROM interpretation_run WHERE id = ?", (run_id,)).fetchone():
-        recorded = _summary(conn, run_id)
+    if document["kind"] != "filing":
+        raise AxiomateError("wrong_kind", f"document {document_id} is a {document['kind']}, not a filing", "document_id")
+    rules_version = canonical_json({"gate": gate.RULES_VERSION})
+    run_id = runs.run_id("financial", document_id, instruction_version, model, catalog.version, rules_version)
+    recorded = runs.summary(conn, run_id)
+    if recorded is not None:
         return recorded | {"calls_made": 0, "replies_reused": recorded["segments_selected"]}
 
     text = document["canonical_text"]
@@ -116,7 +170,7 @@ def interpret(conn: sqlite3.Connection, document_id: str, replies: ReplyStore, *
         "SELECT start, end, kind FROM segment WHERE document_id = ? ORDER BY idx", (document_id,))]
     selections = select(text, segments)
     requests = [(s, request_text(text, segments, s)) for s in selections]
-    keys = [reply_key(instruction_version, model, request) for _, request in requests]
+    keys = [reply_key(instruction_version, model, catalog.version, request) for _, request in requests]
     missing = sum(replies.read(key) is None for key in keys)
     if missing and client is None:
         raise AxiomateError("reply_missing", f"{missing} of {len(keys)} selected segments have no stored reply", None)
@@ -139,17 +193,19 @@ def interpret(conn: sqlite3.Connection, document_id: str, replies: ReplyStore, *
                 failed += 1
                 records.append(None)
                 continue
-            record = {"key": key, "instruction_version": instruction_version, "model": model,
-                      "served_model": answer["served_model"], "request_text": request, "reply": answer["reply"],
-                      "input_tokens": answer["input_tokens"], "output_tokens": answer["output_tokens"]}
+            record = {"key": key, "instruction_version": instruction_version, "catalog_version": catalog.version,
+                      "model": model, "served_model": answer["served_model"], "request_text": request,
+                      "reply": answer["reply"], "input_tokens": answer["input_tokens"],
+                      "output_tokens": answer["output_tokens"]}
             for extra in ("cache_read_input_tokens", "cache_creation_input_tokens"):
                 if extra in answer:
                     record[extra] = answer[extra]
             replies.write(record)
         records.append(record)
 
-    outcomes = []
+    outcomes: list[dict[str, Any]] = []
     stored: set[str] = set()
+    publisher = document["publisher_cik"] or ""
     for (selection, _), key, record in zip(requests, keys, records):
         if record is None:
             continue
@@ -161,17 +217,17 @@ def interpret(conn: sqlite3.Connection, document_id: str, replies: ReplyStore, *
         segment = segments[selection.index]
         body = text[segment.start:segment.end]
         for seq, candidate in enumerate(reply.candidates):
-            claim = _to_claim(candidate, document_id=document_id, publisher=document["publisher_cik"],
-                              published_on=document["published_on"], index=selection.index, segment=segment, body=body)
-            outcome, check, field, claim_id = _decide(conn, claim, segment, body, stored)
-            outcomes.append((run_id, selection.index, seq, key, outcome, check, field, claim_id))
+            claim, early = _build(candidate, catalog, document_id=document_id, publisher=publisher,
+                                  published_on=document["published_on"], segment=segment, index=selection.index,
+                                  body=body)
+            outcome, check, atom, place, claim_id = _decide(conn, claim, early, catalog, stored)
+            outcomes.append({"run_id": run_id, "segment_index": selection.index, "reply_key": key, "seq": seq,
+                             "outcome": outcome, "check": check, "atom_index": atom, "place": place,
+                             "claim_id": claim_id})
 
-    with db.transaction(conn):
-        conn.execute(
-            "INSERT INTO interpretation_run (id, document_id, instruction_version, model, segments_selected,"
-            " calls_made, replies_reused, replies_failed) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (run_id, document_id, instruction_version, model, len(selections), calls, reused, failed))
-        conn.executemany(
-            'INSERT INTO candidate_outcome (run_id, segment_index, seq, reply_key, outcome, "check", field, claim_id)'
-            " VALUES (?, ?, ?, ?, ?, ?, ?, ?)", outcomes)
-    return _summary(conn, run_id)
+    runs.record(conn, {
+        "id": run_id, "producer": "financial", "document_id": document_id, "instruction_version": instruction_version,
+        "model": model, "catalog_version": catalog.version, "rules_version": rules_version,
+        "segments_selected": len(selections), "calls_made": calls, "replies_reused": reused,
+        "replies_failed": failed}, outcomes)
+    return runs.summary(conn, run_id)  # type: ignore[return-value]

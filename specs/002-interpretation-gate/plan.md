@@ -231,6 +231,12 @@ tools/
 - **Client as a function.** The run takes any function from request text to
   reply; the module that calls the real service is the only one that imports
   the SDK.
+- **Places as a list (2026-12-15).** The reply is sent to the model as a
+  structured output, which accepts only closed objects and no open maps. A
+  candidate therefore lists its places, each naming its number, and a value
+  is one of a few closed shapes (spec 001's entity, period and amount, an enum
+  word, or a quote for a text place). Numeric limits such as `place ≥ 1` are
+  checked by pydantic after the reply arrives.
 - **Held-out choice.** The dataset files scanned first held too few suitable
   filings, so more were scanned. The rule and the files are recorded in
   `eval/filings/selection.json`.
