@@ -1,6 +1,6 @@
 {"id": "c001", "origin": "constructed", "covers": "plain", "context": [], "text": "דנה קראה את הספר."}
 {"id": "c002", "origin": "constructed", "covers": "plain", "context": [], "text": "הרכבת יצאה מחיפה בשעה שמונה."}
-{"id": "c003", "origin": "constructed", "covers": "plain", "context": [], "text": "הכביש חלק."}
+{"id": "c003", "origin": "constructed", "covers": "plain", "context": [], "text": "החתול ישן על הספה."}
 {"id": "c004", "origin": "constructed", "covers": "plain", "context": [], "text": "יוסי נסע לירושלים באוטובוס."}
 {"id": "c005", "origin": "constructed", "covers": "plain", "context": [], "text": "המוזיאון נמצא במרכז העיר."}
 {"id": "c006", "origin": "constructed", "covers": "plain", "context": [], "text": "הילדה ציירה ציור של חתול."}
@@ -45,7 +45,7 @@
 {"id": "c045", "origin": "constructed", "covers": "only_if", "context": [], "text": "הוא יקבל את המשרה רק אם יעבור את הראיון."}
 {"id": "c046", "origin": "constructed", "covers": "only_if", "context": [], "text": "המכונה פועלת רק אם המכסה סגור."}
 {"id": "c047", "origin": "constructed", "covers": "only_if", "context": [], "text": "התלמידים יוצאים להפסקה רק אם הפעמון מצלצל."}
-{"id": "c048", "origin": "constructed", "covers": "unless", "context": [], "text": "נצא לטיול אלא אם יירד גשם."}
+{"id": "c048", "origin": "constructed", "covers": "unless", "context": [], "text": "המשחק יתקיים בשבת אלא אם המגרש יהיה רטוב."}
 {"id": "c049", "origin": "constructed", "covers": "unless", "context": [], "text": "הספרייה פתוחה מחר אלא אם תוכרז שביתה."}
 {"id": "c050", "origin": "constructed", "covers": "unless", "context": [], "text": "הוא תמיד מגיע ברגל אלא אם הוא ממהר."}
 {"id": "c051", "origin": "constructed", "covers": "unless", "context": [], "text": "החבילה תגיע ביום שני אלא אם הדואר יתעכב."}
@@ -87,7 +87,7 @@
 {"id": "c087", "origin": "constructed", "covers": "habitual", "context": [], "text": "כשהוא עייף הוא הולך לישון מוקדם."}
 {"id": "c088", "origin": "constructed", "covers": "habitual", "context": [], "text": "כשהמים קופאים הם הופכים לקרח."}
 {"id": "c089", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "האם הוא בא לפגישה?"}
-{"id": "c090", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "סגור את הדלת!"}
+{"id": "c090", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "תסגרי את החלון, בבקשה!"}
 {"id": "c091", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "הלוואי שיירד גשם."}
 {"id": "c092", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "מתי יוצאת הרכבת?"}
 {"id": "c093", "origin": "constructed", "covers": "not_a_statement", "context": [], "text": "אל תשכח לקנות לחם."}
