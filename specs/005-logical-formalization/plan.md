@@ -191,6 +191,26 @@ tools/
     until the quota is met. The rule, the revisions and the hashes are
     recorded in `eval/formal/sources/manifest.json`. Held-out sentences come
     from articles that contribute nothing to the development set.
+    Made exact (2026-12-15), before any sentence is drawn:
+    - *Articles*: the main-namespace links of the page's wikitext at its
+      recorded revision, in order of first appearance, without duplicates.
+    - *Paragraphs*: the paragraphs of the article's lead (before the first
+      section heading), from the parsed HTML of the article's latest revision
+      at collection time, whose id is recorded; references, footnote marks and
+      tables are dropped. The response is stored unchanged with its hash.
+    - *Sentences*: cut by the Hebrew segmenter of decision 2; only segments of
+      kind `sentence` of 4 to 40 words count.
+    - *Cue word* (for drawing only, fixed now; the cue lexicon of task T013 is
+      written later and separately): a word, stripped of punctuation and of a
+      leading `ו`, `ש`, `וש` or `כש`, equal to one of לא, אין, אינו, אינה,
+      אינם, אינן, בלי, אם, אז, או, אבל, אך, אולם, ואילו, בתנאי, אלא, למרות,
+      וגם.
+    - *Draw*: walk articles in order and their sentences in order; take a
+      sentence when its class (with or without a cue word) has no more taken
+      sentences than the other class (with a cue first on a tie), at most six
+      per article, until 200 are taken.
+    - *Split* (task T007): the contributing articles, in order; every third
+      one (the 3rd, 6th, …) goes to held-out with all its sentences.
 
 14. **Constructed sentences** are written from the edge-case list of the
     spec, about 100, before the grammar exists, and split between development
