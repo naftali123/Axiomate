@@ -1,0 +1,12 @@
+{
+  "name": "assumed_without_assumption__orrstown_1997q3_ni_change__assumption_0_removed",
+  "base": "orrstown_1997q3_ni_change",
+  "expected_error": "assumed_without_assumption",
+  "expected_field": "atoms[1].arguments.2",
+  "operations": [
+    {
+      "op": "delete",
+      "path": "claim.assumptions[0]"
+    }
+  ]
+}

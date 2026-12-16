@@ -1,0 +1,15 @@
+{
+  "name": "unspecified_without_flag__southalabama_2000_9m_ni_eps_both_years__place_1",
+  "base": "southalabama_2000_9m_ni_eps_both_years",
+  "expected_error": "unspecified_without_flag",
+  "expected_field": "atoms[0].arguments.1",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.1",
+      "value": {
+        "state": "unspecified"
+      }
+    }
+  ]
+}

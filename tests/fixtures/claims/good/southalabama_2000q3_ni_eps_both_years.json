@@ -1,0 +1,240 @@
+{
+  "name": "southalabama_2000q3_ni_eps_both_years",
+  "document": "southalabama_2000q3_10q.txt",
+  "quote": "The Company recorded net income of $1.8 million, or $0.21 per share,\nduring the third quarter of 2000, compared to net income in the third\nquarter of 1999 of $1.7 million, or $0.20 per share",
+  "quote_occurrence": 1,
+  "claim": {
+    "said_on": "2000-11-14",
+    "tree": {
+      "op": "and",
+      "args": [
+        {
+          "atom": 0
+        },
+        {
+          "atom": 1
+        },
+        {
+          "atom": 2
+        },
+        {
+          "atom": 3
+        }
+      ]
+    },
+    "atoms": [
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000783739"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2000,
+              "fiscal_period": "Q3",
+              "start": "2000-07-01",
+              "end": "2000-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "1800000",
+              "high": "1800000",
+              "stated": "1.8",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            },
+            "span": [
+              35,
+              47
+            ]
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        },
+        "trigger": [
+          21,
+          31
+        ]
+      },
+      {
+        "predicate": "earnings_per_share",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000783739"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2000,
+              "fiscal_period": "Q3",
+              "start": "2000-07-01",
+              "end": "2000-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "0.21",
+              "high": "0.21",
+              "stated": "0.21",
+              "scale": "units",
+              "unit": "currency_per_share",
+              "currency": "USD"
+            },
+            "span": [
+              52,
+              57
+            ]
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      },
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000783739"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 1999,
+              "fiscal_period": "Q3",
+              "start": "1999-07-01",
+              "end": "1999-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "1700000",
+              "high": "1700000",
+              "stated": "1.7",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            },
+            "span": [
+              158,
+              170
+            ]
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        },
+        "trigger": [
+          115,
+          125
+        ]
+      },
+      {
+        "predicate": "earnings_per_share",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000783739"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 1999,
+              "fiscal_period": "Q3",
+              "start": "1999-07-01",
+              "end": "1999-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "0.2",
+              "high": "0.2",
+              "stated": "0.2",
+              "scale": "units",
+              "unit": "currency_per_share",
+              "currency": "USD"
+            },
+            "span": [
+              175,
+              180
+            ]
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      }
+    ]
+  },
+  "flags": [],
+  "assumptions": [],
+  "expected_status": "formal",
+  "checked_against": "hand; per-share figures and the net income they go with, for both years"
+}

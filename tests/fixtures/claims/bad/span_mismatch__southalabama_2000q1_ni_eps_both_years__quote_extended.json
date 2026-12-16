@@ -1,0 +1,12 @@
+{
+  "name": "span_mismatch__southalabama_2000q1_ni_eps_both_years__quote_extended",
+  "base": "southalabama_2000q1_ni_eps_both_years",
+  "expected_error": "span_mismatch",
+  "expected_field": "quote",
+  "operations": [
+    {
+      "op": "set_quote",
+      "value": "The Company recorded net income of $1.8 million, or $0.21 per share,\nduring the first quarter of 2000, compared to net income in the first\nquarter of 1999 of $1.6 million, or $0.18 per share and more"
+    }
+  ]
+}

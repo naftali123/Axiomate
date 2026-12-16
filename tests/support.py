@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 from pathlib import Path
 
 from axiomate.documents.ingest import ingest
@@ -17,10 +18,9 @@ BAD = sorted((FIXTURES / "claims" / "bad").glob("*.json"))
 def provenance(entry: dict) -> dict:
     filed = entry["filed_on"]
     return {
-        "publisher_cik": entry["cik"],
-        "document_type": "quarterly_report",
+        "kind": "filing", "language": "en", "format": entry["format"],
         "published_on": f"{filed[:4]}-{filed[4:6]}-{filed[6:]}",
-        "format": entry["format"],
+        "attributes": {"publisher_cik": entry["cik"], "document_type": "quarterly_report"},
     }
 
 
@@ -54,27 +54,85 @@ def locate(conn, document_id: str, quote: str, occurrence: int = 1) -> tuple[int
     return start, end, row[0]
 
 
+def shift_spans(claim: dict, by: int) -> dict:
+    """Move every span inside a claim's tree and atoms by `by` characters: cues, triggers, argument spans
+    and span values. Fixtures write them as offsets inside the quote."""
+    def tree(node):
+        if "cue" in node:
+            node["cue"] = [node["cue"][0] + by, node["cue"][1] + by]
+        for arg in node.get("args", []):
+            tree(arg)
+
+    tree(claim["tree"])
+    for atom in claim["atoms"]:
+        if "trigger" in atom:
+            atom["trigger"] = [atom["trigger"][0] + by, atom["trigger"][1] + by]
+        for argument in atom["arguments"].values():
+            if "span" in argument:
+                argument["span"] = [argument["span"][0] + by, argument["span"][1] + by]
+            value = argument.get("value")
+            if isinstance(value, dict) and set(value) == {"span"}:
+                value["span"] = [value["span"][0] + by, value["span"][1] + by]
+    return claim
+
+
 def submission(conn, fixture: dict) -> dict:
-    """The flat claim a caller would submit for a good-claim fixture."""
+    """The claim a caller would submit for a good-claim fixture, with every span in stored-text offsets."""
     document_id = document_ids()[fixture["document"]]
     start, end, index = locate(conn, document_id, fixture["quote"], fixture["quote_occurrence"])
-    return {
-        **copy.deepcopy(fixture["claim"]),
+    claim = {
         "document_id": document_id, "segment_index": index, "span_start": start, "span_end": end,
-        "quote": fixture["quote"], "status": fixture["expected_status"],
+        "quote": fixture["quote"], "said_on": fixture["claim"]["said_on"],
+        "tree": copy.deepcopy(fixture["claim"]["tree"]), "atoms": copy.deepcopy(fixture["claim"]["atoms"]),
         "flags": copy.deepcopy(fixture["flags"]), "assumptions": copy.deepcopy(fixture["assumptions"]),
+        "status": fixture["expected_status"],
     }
+    return shift_spans(claim, start)
+
+
+_STEP = re.compile(r"\.?([^.\[\]]+)|\[(\d+)\]")
+
+
+def _steps(path: str) -> list:
+    """`claim.atoms[0].arguments.3.value` → ["atoms", 0, "arguments", "3", "value"]."""
+    path = path.removeprefix("claim.")
+    return [name if index is None else int(index) for name, index in
+            ((m.group(1), m.group(2)) for m in _STEP.finditer(path))]
+
+
+def _parent(claim, path: str):
+    steps = _steps(path)
+    node = claim
+    for step in steps[:-1]:
+        node = node[step]
+    return node, steps[-1]
+
+
+def _segment(conn, claim) -> tuple[int, int]:
+    return conn.execute("SELECT start, end FROM segment WHERE document_id = ? AND idx = ?",
+                        (claim["document_id"], claim["segment_index"])).fetchone()
 
 
 def corrupt(conn, claim: dict, operations: list[dict]) -> dict:
-    """Apply the operations of a bad-claim fixture to a submission."""
+    """Apply the operations of a bad-claim fixture to a submission.
+
+    - set / delete: a value at a path such as `claim.atoms[0].arguments.3.value.low`;
+    - set_document_id, set_quote, set_status: as named;
+    - shift_span: move the claim's span by `by` characters, forward when it stays inside its segment,
+      otherwise backward;
+    - extend_past_segment: end the claim's span `by` characters past its segment;
+    - span_past_segment: set the span at `path` (a cue, trigger, argument span or span value) to start at
+      the end of the claim's segment.
+    """
     claim = copy.deepcopy(claim)
     for op in operations:
         kind = op["op"]
         if kind == "set":
-            claim[op["path"].removeprefix("claim.")] = op["value"]
+            node, key = _parent(claim, op["path"])
+            node[key] = copy.deepcopy(op["value"])
         elif kind == "delete":
-            del claim[op["path"].removeprefix("claim.")]
+            node, key = _parent(claim, op["path"])
+            del node[key]
         elif kind == "set_document_id":
             claim["document_id"] = op["value"]
         elif kind == "set_quote":
@@ -82,17 +140,18 @@ def corrupt(conn, claim: dict, operations: list[dict]) -> dict:
         elif kind == "set_status":
             claim["status"] = op["value"]
         elif kind in ("shift_span", "extend_past_segment"):
-            seg_start, seg_end = conn.execute(
-                "SELECT start, end FROM segment WHERE document_id = ? AND idx = ?",
-                (claim["document_id"], claim["segment_index"])).fetchone()
+            seg_start, seg_end = _segment(conn, claim)
             if kind == "extend_past_segment":
                 claim["span_end"] = seg_end + op["by"]
             else:
-                # Shift forward when the span stays inside its segment, otherwise backward.
                 by = op["by"] if claim["span_end"] + op["by"] <= seg_end else -op["by"]
                 assert claim["span_start"] + by >= seg_start
                 claim["span_start"] += by
                 claim["span_end"] += by
+        elif kind == "span_past_segment":
+            _, seg_end = _segment(conn, claim)
+            node, key = _parent(claim, op["path"])
+            node[key] = [seg_end, seg_end + 3]
         else:
             raise ValueError(kind)
     return claim

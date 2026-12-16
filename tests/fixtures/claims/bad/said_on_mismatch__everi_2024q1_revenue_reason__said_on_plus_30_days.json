@@ -1,0 +1,13 @@
+{
+  "name": "said_on_mismatch__everi_2024q1_revenue_reason__said_on_plus_30_days",
+  "base": "everi_2024q1_revenue_reason",
+  "expected_error": "said_on_mismatch",
+  "expected_field": "said_on",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.said_on",
+      "value": "2024-06-07"
+    }
+  ]
+}

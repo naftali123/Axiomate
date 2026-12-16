@@ -1,0 +1,13 @@
+{
+  "name": "invalid_value__southalabama_2000q3_ni_eps_both_years__currency_form",
+  "base": "southalabama_2000q3_ni_eps_both_years",
+  "expected_error": "invalid_value",
+  "expected_field": "atoms[1].arguments.3.value",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[1].arguments.3.value.currency",
+      "value": "dollars"
+    }
+  ]
+}

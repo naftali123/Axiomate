@@ -1,4 +1,8 @@
-"""Interpretation from stored replies: Story 2 of spec 002 (tasks T017, T019, T020). No model is called."""
+"""Interpretation from stored replies: Story 2 of spec 002 (tasks T017, T019, T020, T040, T042).
+
+No model is called. Candidates are atoms (data model: Candidate); code builds
+the claim of spec 001 (plan decisions 15-16, 20); runs and outcomes go to the
+shared `run` and `outcome` tables (plan decision 14)."""
 import json
 import sqlite3
 
@@ -12,34 +16,55 @@ from axiomate.errors import AxiomateError
 from axiomate.interpret.replies import ReplyStore, reply_key
 from axiomate.interpret.run import interpret
 from axiomate.interpret.select import request_text, select
+from axiomate.registry.registry import load_catalog
 from axiomate.store import db
 
 DOC = support.document_ids()["everi_2024q1_10q.html"]
 VERSION, MODEL = "test-1", "test-model"
+CATALOG = load_catalog().version
+PUBLISHER = {"scheme": "cik", "id": "0001318568"}
+Q1_2024 = {"kind": "duration", "fiscal_year": 2024, "fiscal_period": "Q1", "start": "2024-01-01", "end": "2024-03-31"}
+Q1_2023 = {"kind": "duration", "fiscal_year": 2023, "fiscal_period": "Q1", "start": "2023-01-01", "end": "2023-03-31"}
+
+
+def given(value):
+    return {"state": "given", "value": value}
+
+
+def money(stated, low, scale, precision="approximate"):
+    return {"precision": precision, "low": low, "high": low, "stated": stated, "scale": scale, "unit": "currency",
+            "currency": "USD"}
+
 
 PROSE = {
-    "quote": "to approximately $189.3 million for the three months ended March 31, 2024", "metric": "revenue",
-    "value_kind": "approximate", "value_low": "189300000", "value_high": "189300000", "stated_value": "189.3",
-    "stated_scale": "millions", "unit": "currency", "currency": "USD", "period_kind": "duration", "fiscal_year": 2024,
-    "fiscal_period": "Q1", "period_start": "2024-01-01", "period_end": "2024-03-31", "basis": "reported",
-    "nature": "actual", "comparison": "absolute", "polarity": "affirmed",
+    "quote": "to approximately $189.3 million for the three months ended March 31, 2024", "predicate": "revenue",
+    "places": {"1": {"state": "unspecified"}, "2": given(Q1_2024), "3": given(money("189.3", "189300000", "millions")),
+               "4": given("reported"), "5": given("actual"), "6": {"state": "absent"}},
 }
 CHANGE = PROSE | {
-    "quote": "Total revenues decreased by approximately $11.1 million", "value_low": "-11100000", "value_high": "-11100000",
-    "stated_value": "11.1", "comparison": "change_vs_period", "baseline_start": "2023-01-01", "baseline_end": "2023-03-31",
-    "assumptions": [{"statement": "The period is stated later in the sentence", "field": "period_start"},
-                    {"statement": "The prior-year period is the three months ended March 31, 2023", "field": "baseline_start"}],
+    "quote": "Total revenues decreased by approximately $11.1 million",
+    "places": PROSE["places"] | {"3": given(money("11.1", "-11100000", "millions")), "6": given(Q1_2023)},
+    "assumptions": [{"statement": "The period is stated later in the sentence", "place": 2},
+                    {"statement": "The prior-year period is the three months ended March 31, 2023", "place": 6}],
 }
 ROW = PROSE | {
-    "quote": "189,346", "value_kind": "exact", "value_low": "189346000", "value_high": "189346000", "stated_value": "189346",
-    "stated_scale": "thousands",
-    "assumptions": [{"statement": "First column is the three months ended March 31, 2024, per the table heading", "field": "period_start"},
-                    {"statement": "In thousands, per the table heading", "field": "stated_scale"}],
+    "quote": "189,346",
+    "places": PROSE["places"] | {"3": given(money("189346", "189346000", "thousands", "exact"))},
+    "assumptions": [{"statement": "First column is the three months ended March 31, 2024, per the table heading", "place": 2},
+                    {"statement": "In thousands, per the table heading", "place": 3}],
 }
 COMPONENT = ROW | {
-    "quote": "97,122", "metric": None, "value_low": "97122000", "value_high": "97122000", "stated_value": "97122",
-    "flags": [{"reason": "unmapped_metric", "field": "metric", "note": "Revenue of the Games segment, not total revenue"}],
+    "quote": "97,122", "predicate": "financial_figure",
+    "places": ROW["places"] | {"3": given(money("97122", "97122000", "thousands", "exact")),
+                               "7": given({"quote": "Games total revenues"})},
+    "flags": [{"reason": "unmapped_metric", "note": "Revenue of the Games segment, not total revenue"}],
 }
+
+
+def as_reply(candidate: dict) -> dict:
+    """The candidate as a reply holds it: places as a list (data model: Candidate)."""
+    return candidate | {"places": [{"place": int(n), "state": p["state"], "value": p.get("value")}
+                                   for n, p in candidate["places"].items()]}
 
 
 def layout(conn):
@@ -58,13 +83,14 @@ def write_replies(conn, directory, candidates_for: dict[str, list], broken: str 
         body = text[segments[selection.index].start:segments[selection.index].end]
         request = request_text(text, segments, selection)
         needle = next((n for n in candidates_for if n in body and n not in used), None)
-        reply = {"candidates": candidates_for[needle]} if needle else {"candidates": []}
+        reply = {"candidates": [as_reply(c) for c in candidates_for[needle]]} if needle else {"candidates": []}
         if needle:
             used.add(needle)
         if broken and broken in body:
             reply = {"oops": True}
-        store.write({"key": reply_key(VERSION, MODEL, request), "instruction_version": VERSION, "model": MODEL,
-                     "served_model": MODEL, "request_text": request, "reply": reply, "input_tokens": 0, "output_tokens": 0})
+        store.write({"key": reply_key(VERSION, MODEL, CATALOG, request), "instruction_version": VERSION,
+                     "catalog_version": CATALOG, "model": MODEL, "served_model": MODEL, "request_text": request,
+                     "reply": reply, "input_tokens": 0, "output_tokens": 0})
     assert used == set(candidates_for), "a test candidate found no selected segment"
     return store
 
@@ -74,83 +100,121 @@ def run(conn, store, **options):
 
 
 def outcomes(conn):
-    return [(r["outcome"], r["check"], r["field"]) for r in conn.execute(
-        "SELECT outcome, \"check\", field FROM candidate_outcome ORDER BY segment_index, seq")]
+    return [(r["outcome"], r["check"], r["atom_index"], r["place"]) for r in conn.execute(
+        'SELECT outcome, "check", atom_index, place FROM outcome ORDER BY segment_index, seq')]
+
+
+def stored(conn, seq=0):
+    claim_id = conn.execute("SELECT claim_id FROM outcome ORDER BY segment_index, seq LIMIT 1 OFFSET ?", (seq,)).fetchone()[0]
+    return get_claim(conn, claim_id)
+
+
+def count(conn, table):
+    return conn.execute(f"SELECT count(*) FROM {table}").fetchone()[0]
+
+
+SENTENCE = "Total revenues decreased by approximately $11.1 million"
 
 
 # Scenario 1: candidates are proposed, each with the exact span it rests on.
 def test_passed_candidates_become_stored_claims_traceable_to_their_text(filings, tmp_path):
-    store = write_replies(filings, tmp_path, {"Total revenues decreased by approximately $11.1 million": [PROSE, CHANGE]})
-    result = run(filings, store)
+    result = run(filings, write_replies(filings, tmp_path, {SENTENCE: [PROSE, CHANGE]}))
     assert (result["candidates"], result["passed"], result["flagged"], result["rejected"]) == (2, 2, 0, 0)
     assert result["calls_made"] == 0 and result["replies_reused"] == result["segments_selected"] > 20
-    claims = [get_claim(filings, r["claim_id"]) for r in filings.execute("SELECT claim_id FROM candidate_outcome ORDER BY seq")]
     text = layout(filings)[0]
-    for claim, candidate in zip(claims, (PROSE, CHANGE)):
+    for seq, candidate in enumerate((PROSE, CHANGE)):
+        claim = stored(filings, seq)
         assert text[claim["span_start"]:claim["span_end"]] == candidate["quote"] == claim["quote"]
-        assert claim["company_cik"] == "0001318568" and claim["said_on"] == "2024-05-08"
-    assert claims[0]["status"] == "formal" and claims[1]["status"] == "formal-with-assumptions"
+        assert claim["said_on"] == "2024-05-08" and claim["tree"] == {"atom": 0}
+        assert claim["atoms"][0]["predicate"] == "revenue"
+        # Place 1 left unspecified: the publisher, from the document's attributes.
+        assert claim["atoms"][0]["arguments"]["1"] == {"state": "given", "value": PUBLISHER}
+    assert stored(filings, 0)["status"] == "formal" and stored(filings, 1)["status"] == "formal-with-assumptions"
 
 
 # Scenario 2: what comes from the table heading is a named assumption with origin "model".
 def test_table_row_candidate_carries_its_assumptions_with_origin_model(filings, tmp_path):
-    store = write_replies(filings, tmp_path, {"Total revenues\t189,346": [ROW]})
-    assert run(filings, store)["passed"] == 1
-    claim = get_claim(filings, filings.execute("SELECT claim_id FROM candidate_outcome").fetchone()[0])
+    assert run(filings, write_replies(filings, tmp_path, {"Total revenues\t189,346": [ROW]}))["passed"] == 1
+    claim = stored(filings)
     assert claim["status"] == "formal-with-assumptions"
-    assert [(a["field"], a["origin"]) for a in claim["assumptions"]] == [("period_start", "model"), ("stated_scale", "model")]
+    assert [(a["atom"], a["place"], a["origin"]) for a in claim["assumptions"]] == [(0, 2, "model"), (0, 3, "model")]
+    assert [claim["atoms"][0]["arguments"][n]["state"] for n in ("2", "3")] == ["assumed", "assumed"]
 
 
 def test_table_row_candidate_without_its_assumptions_is_flagged_by_the_gate(filings, tmp_path):
-    store = write_replies(filings, tmp_path, {"Total revenues\t189,346": [ROW | {"assumptions": []}]})
-    result = run(filings, store)
+    result = run(filings, write_replies(filings, tmp_path, {"Total revenues\t189,346": [ROW | {"assumptions": []}]}))
     assert (result["passed"], result["flagged"]) == (0, 1)
-    claim = get_claim(filings, filings.execute("SELECT claim_id FROM candidate_outcome").fetchone()[0])
+    assert outcomes(filings) == [("flagged", "period", 0, 2)]
+    claim = stored(filings)
     assert claim["status"] == "not-formalizable"
-    assert {f["reason"] for f in claim["flags"]} == {"missing_background", "underspecified_time"}
+    assert [(f["reason"], f["atom"], f["place"]) for f in claim["flags"]] == [
+        ("underspecified_time", 0, 2), ("missing_background", 0, 3)]
 
 
 # Scenario 3: what cannot be expressed is proposed with a flag, not dropped and not guessed.
-def test_figure_for_a_component_of_a_metric_is_stored_with_its_flag(filings, tmp_path):
-    store = write_replies(filings, tmp_path, {"Games total revenues\t97,122": [COMPONENT]})
-    result = run(filings, store)
+def test_figure_outside_the_metrics_is_stored_as_a_financial_figure_with_its_label(filings, tmp_path):
+    result = run(filings, write_replies(filings, tmp_path, {"Games total revenues\t97,122": [COMPONENT]}))
     assert (result["candidates"], result["flagged"]) == (1, 1)
-    claim = get_claim(filings, filings.execute("SELECT claim_id FROM candidate_outcome").fetchone()[0])
-    assert claim["status"] == "not-formalizable" and claim["metric"] is None and claim["value_low"] == "97122000"
-    assert claim["flags"][0]["reason"] == "unmapped_metric" and claim["flags"][0]["resolved"] is False
+    claim = stored(filings)
+    atom = claim["atoms"][0]
+    assert claim["status"] == "not-formalizable" and atom["predicate"] == "financial_figure"
+    start, end = atom["arguments"]["7"]["value"]["span"]
+    assert layout(filings)[0][start:end] == "Games total revenues"
+    assert atom["arguments"]["3"]["value"]["low"] == "97122000"
+    assert [(f["reason"], f["resolved"]) for f in claim["flags"]] == [("unmapped_metric", False)]
 
 
-@pytest.mark.parametrize("candidate, check, field", [
-    (PROSE | {"quote": "to approximately $189.4 million for the three months ended March 31, 2024"}, "quote", "quote"),
-    (PROSE | {"quote_occurrence": 2}, "quote", "quote"),
-    (PROSE | {"stated_value": "198.3", "value_low": "198300000", "value_high": "198300000"}, "value", "stated_value"),
-    (PROSE | {"stated_scale": "thousands", "value_low": "189300", "value_high": "189300"}, "scale", "stated_scale"),
-    (PROSE | {"metric": "ebitda"}, "schema", "metric"),
-    (PROSE | {"period_end": "31 March 2024"}, "schema", "period_end"),
-    (PROSE | {"basis": None}, "schema", "basis"),
-    (PROSE | {"flags": [{"reason": "gut feeling"}]}, "schema", "flags[0].reason"),
+def test_a_place_the_text_leaves_open_is_stored_unspecified_with_its_flag(filings, tmp_path):
+    vague = PROSE | {"places": PROSE["places"] | {"3": {"state": "unspecified"}},
+                     "flags": [{"reason": "vague_quantity", "place": 3, "note": "no figure"}]}
+    assert run(filings, write_replies(filings, tmp_path, {SENTENCE: [vague]}))["flagged"] == 1
+    claim = stored(filings)
+    assert claim["status"] == "not-formalizable" and claim["atoms"][0]["arguments"]["3"] == {"state": "unspecified"}
+    assert [(f["reason"], f["atom"], f["place"]) for f in claim["flags"]] == [("vague_quantity", 0, 3)]
+
+
+def test_a_denied_figure_is_stored_under_a_negation(filings, tmp_path):
+    assert run(filings, write_replies(filings, tmp_path, {SENTENCE: [PROSE | {"negated": True}]}))["passed"] == 1
+    assert stored(filings)["tree"] == {"op": "not", "args": [{"atom": 0}]}
+
+
+@pytest.mark.parametrize("candidate, decided", [
+    (PROSE | {"quote": "to approximately $189.4 million for the three months ended March 31, 2024"}, ("quote", None, None)),
+    (PROSE | {"quote_occurrence": 2}, ("quote", None, None)),
+    (PROSE | {"predicate": "financial_figure", "places": PROSE["places"] | {
+        "7": given({"quote": "Games total revenues"})}}, ("quote", 0, 7)),  # label not in the segment
+    (PROSE | {"places": PROSE["places"] | {"3": given(money("198.3", "198300000", "millions"))}}, ("value", 0, 3)),
+    (PROSE | {"places": PROSE["places"] | {"3": given(money("189.3", "189300", "thousands"))}}, ("scale", 0, 3)),
+    (PROSE | {"predicate": "ebitda"}, ("catalog", 0, None)),
+    (PROSE | {"places": PROSE["places"] | {"2": given(Q1_2024 | {"end": "31 March 2024"})}}, ("catalog", 0, 2)),
+    (PROSE | {"places": PROSE["places"] | {"4": {"state": "absent"}}}, ("catalog", 0, 4)),
+    (PROSE | {"places": PROSE["places"] | {"3": {"state": "unspecified"}}}, ("catalog", 0, 3)),  # no flag covers it
+    (PROSE | {"places": PROSE["places"] | {"9": given("x")}}, ("catalog", 0, 9)),
+    (PROSE | {"flags": [{"reason": "gut feeling"}]}, ("schema", None, None)),
+    (PROSE | {"assumptions": [{"statement": "", "place": 2}]}, ("schema", None, None)),
 ])
-def test_bad_candidates_are_rejected_with_the_check_that_caught_them(filings, tmp_path, candidate, check, field):
-    store = write_replies(filings, tmp_path, {"Total revenues decreased by approximately $11.1 million": [candidate]})
-    result = run(filings, store)
+def test_bad_candidates_are_rejected_with_the_check_that_caught_them(filings, tmp_path, candidate, decided):
+    result = run(filings, write_replies(filings, tmp_path, {SENTENCE: [candidate]}))
     assert (result["candidates"], result["rejected"]) == (1, 1)
-    assert outcomes(filings) == [("rejected", check, field)]
-    assert filings.execute("SELECT count(*) FROM claim").fetchone()[0] == 0
+    assert outcomes(filings) == [("rejected", *decided)]
+    assert count(filings, "claim") == 0
 
 
-def test_same_candidate_twice_in_a_reply_is_stored_once(filings, tmp_path):
-    store = write_replies(filings, tmp_path, {"Total revenues decreased by approximately $11.1 million": [PROSE, PROSE, PROSE | {"basis": "adjusted"}]})
-    result = run(filings, store)
+def test_same_span_and_predicate_twice_in_a_reply_is_stored_once(filings, tmp_path):
+    adjusted = PROSE | {"places": PROSE["places"] | {"4": given("adjusted")}}
+    result = run(filings, write_replies(filings, tmp_path, {SENTENCE: [PROSE, PROSE, adjusted]}))
     assert (result["passed"], result["rejected"]) == (1, 2)
-    assert [o[:2] for o in outcomes(filings)] == [("passed", None), ("rejected", "duplicate"), ("rejected", "duplicate")]
-    assert filings.execute("SELECT count(*) FROM claim").fetchone()[0] == 1
+    assert outcomes(filings) == [("passed", None, None, None), ("rejected", "duplicate", None, None),
+                                 ("rejected", "duplicate", None, None)]
+    assert count(filings, "claim") == 1
 
 
 def test_candidate_about_another_company_is_flagged(filings, tmp_path):
-    store = write_replies(filings, tmp_path, {"Total revenues decreased by approximately $11.1 million": [PROSE | {"company_cik": "0000000001"}]})
-    assert run(filings, store)["flagged"] == 1
-    claim = get_claim(filings, filings.execute("SELECT claim_id FROM candidate_outcome").fetchone()[0])
-    assert claim["company_cik"] == "0000000001" and "implicit_scope" in {f["reason"] for f in claim["flags"]}
+    other = PROSE | {"places": PROSE["places"] | {"1": given({"scheme": "cik", "id": "1"})}}
+    assert run(filings, write_replies(filings, tmp_path, {SENTENCE: [other]}))["flagged"] == 1
+    claim = stored(filings)
+    assert claim["atoms"][0]["arguments"]["1"]["value"] == {"scheme": "cik", "id": "0000000001"}
+    assert ("implicit_scope", 0, 1) in [(f["reason"], f["atom"], f["place"]) for f in claim["flags"]]
 
 
 # Scenario 4: a second run reuses everything and changes nothing.
@@ -179,7 +243,7 @@ def test_missing_reply_without_permission_to_call_is_an_error_and_stores_nothing
     with pytest.raises(AxiomateError) as raised:
         run(filings, ReplyStore(tmp_path / "empty"))
     assert raised.value.code == "reply_missing"
-    assert filings.execute("SELECT count(*) FROM interpretation_run").fetchone()[0] == 0
+    assert count(filings, "run") == 0
 
 
 def test_missing_replies_are_requested_from_the_client_and_stored(filings, tmp_path):
@@ -192,7 +256,7 @@ def test_missing_replies_are_requested_from_the_client_and_stored(filings, tmp_p
     store = ReplyStore(tmp_path / "new")
     result = run(filings, store, client=client)
     assert result["calls_made"] == len(asked) == result["segments_selected"] and result["replies_reused"] == 0
-    record = store.read(reply_key(VERSION, MODEL, asked[0]))
+    record = store.read(reply_key(VERSION, MODEL, CATALOG, asked[0]))
     assert record["request_text"] == asked[0] and record["served_model"] == "test-model-2026" and record["input_tokens"] == 11
 
 
@@ -203,7 +267,7 @@ def test_call_limit_stops_before_exceeding_and_keeps_what_was_paid_for(filings, 
         run(filings, store, client=client, max_calls=3)
     assert raised.value.code == "call_limit_reached"
     assert len(list((tmp_path / "limited").glob("*.json"))) == 3
-    assert filings.execute("SELECT count(*) FROM interpretation_run").fetchone()[0] == 0
+    assert count(filings, "run") == 0
 
 
 def test_failing_client_counts_as_a_failed_reply(filings, tmp_path):
@@ -219,7 +283,7 @@ def test_an_unavailable_service_stops_the_run_and_records_nothing(filings, tmp_p
     with pytest.raises(AxiomateError) as raised:
         run(filings, ReplyStore(tmp_path / "down"), client=client)
     assert raised.value.code == "model_unavailable"
-    assert filings.execute("SELECT count(*) FROM interpretation_run").fetchone()[0] == 0
+    assert count(filings, "run") == 0
 
 
 def test_unknown_document_is_not_found(filings, tmp_path):
@@ -228,25 +292,25 @@ def test_unknown_document_is_not_found(filings, tmp_path):
     assert raised.value.code == "not_found"
 
 
-# Schema version 2 (task T017).
+# The shared run and outcome tables (plan decision 14).
+def test_run_records_its_producer_versions_and_counts(filings, tmp_path):
+    from axiomate.gate import RULES_VERSION
+    result = run(filings, write_replies(filings, tmp_path, {SENTENCE: [PROSE, PROSE]}))
+    row = filings.execute("SELECT * FROM run WHERE id = ?", (result["run_id"],)).fetchone()
+    assert (row["producer"], row["document_id"], row["instruction_version"], row["model"], row["catalog_version"]) == \
+        ("financial", DOC, VERSION, MODEL, CATALOG)
+    assert json.loads(row["rules_version"]) == {"gate": RULES_VERSION}
+    assert result["candidates"] == result["passed"] + result["flagged"] + result["rejected"] == count(filings, "outcome")
+    keys = {r[0] for r in filings.execute("SELECT reply_key FROM outcome")}
+    assert len(keys) == 1 and len(keys.pop()) == 64
+
+
 def test_run_and_outcome_records_cannot_be_altered(filings, tmp_path):
-    run(filings, write_replies(filings, tmp_path, {"Total revenues decreased by approximately $11.1 million": [PROSE]}))
-    for table in ("interpretation_run", "candidate_outcome"):
+    run(filings, write_replies(filings, tmp_path, {SENTENCE: [PROSE]}))
+    for table in ("run", "outcome"):
         for statement in (f"UPDATE {table} SET rowid = rowid", f"DELETE FROM {table}"):
             with pytest.raises(sqlite3.DatabaseError, match="immutable"):
                 filings.execute(statement)
-
-
-def test_store_of_schema_version_1_is_upgraded_in_place(tmp_path):
-    from importlib import resources
-    path = tmp_path / "old.db"
-    old = sqlite3.connect(path)
-    old.executescript(resources.files("axiomate.store").joinpath("schema.sql").read_text(encoding="utf-8") + "PRAGMA user_version = 1;")
-    old.close()
-    conn = db.connect(path)
-    assert conn.execute("PRAGMA user_version").fetchone()[0] == 2
-    assert conn.execute("SELECT count(*) FROM candidate_outcome").fetchone()[0] == 0
-    conn.close()
 
 
 # Command line (contract: contracts/cli.md).
@@ -266,7 +330,7 @@ def test_command_line_interpret_from_stored_replies(filings, tmp_path, capsys, m
 # Evaluation against tagged figures (task T027).
 def test_report_states_precision_coverage_and_pass_rate_with_their_thresholds(filings, tmp_path):
     from axiomate.evaluate.report import build
-    wrong_period = ROW | {"quote": "200,472", "value_low": "200472000", "value_high": "200472000", "stated_value": "200472"}
+    wrong_period = ROW | {"quote": "200,472", "places": ROW["places"] | {"3": given(money("200472", "200472000", "thousands", "exact"))}}
     run(filings, write_replies(filings, tmp_path / "replies", {"Total revenues\t189,346": [ROW, wrong_period, COMPONENT]}))
     splits = tmp_path / "eval" / "splits.json"
     splits.parent.mkdir()
@@ -285,7 +349,7 @@ def test_report_states_precision_coverage_and_pass_rate_with_their_thresholds(fi
 def test_prose_sample_takes_passed_sentence_claims_by_a_fixed_step(filings, tmp_path):
     from axiomate.evaluate.sample import prose_sample
     run(filings, write_replies(filings, tmp_path / "replies", {
-        "Total revenues decreased by approximately $11.1 million": [PROSE, CHANGE], "Total revenues\t189,346": [ROW]}))
+        SENTENCE: [PROSE, CHANGE], "Total revenues\t189,346": [ROW]}))
     splits = tmp_path / "eval" / "splits.json"
     splits.parent.mkdir()
     entry = {"file": "everi_2024q1_10q.html", "filings": str(support.DOCS), "facts": str(support.FIXTURES / "facts")}

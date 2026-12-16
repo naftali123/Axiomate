@@ -1,0 +1,12 @@
+{
+  "name": "status_mismatch__southalabama_2000q3_ni_eps_both_years__status_not_formalizable",
+  "base": "southalabama_2000q3_ni_eps_both_years",
+  "expected_error": "status_mismatch",
+  "expected_field": "status",
+  "operations": [
+    {
+      "op": "set_status",
+      "value": "not-formalizable"
+    }
+  ]
+}

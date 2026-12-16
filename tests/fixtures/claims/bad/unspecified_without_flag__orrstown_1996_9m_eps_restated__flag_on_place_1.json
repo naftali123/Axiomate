@@ -1,0 +1,27 @@
+{
+  "name": "unspecified_without_flag__orrstown_1996_9m_eps_restated__flag_on_place_1",
+  "base": "orrstown_1996_9m_eps_restated",
+  "expected_error": "unspecified_without_flag",
+  "expected_field": "atoms[0].arguments.3",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.3",
+      "value": {
+        "state": "unspecified"
+      }
+    },
+    {
+      "op": "set",
+      "path": "claim.flags",
+      "value": [
+        {
+          "reason": "implicit_scope",
+          "resolved": false,
+          "atom": 0,
+          "place": 1
+        }
+      ]
+    }
+  ]
+}

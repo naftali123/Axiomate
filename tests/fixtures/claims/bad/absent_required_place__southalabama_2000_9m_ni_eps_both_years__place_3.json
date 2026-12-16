@@ -1,0 +1,15 @@
+{
+  "name": "absent_required_place__southalabama_2000_9m_ni_eps_both_years__place_3",
+  "base": "southalabama_2000_9m_ni_eps_both_years",
+  "expected_error": "absent_required_place",
+  "expected_field": "atoms[2].arguments.3",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[2].arguments.3",
+      "value": {
+        "state": "absent"
+      }
+    }
+  ]
+}

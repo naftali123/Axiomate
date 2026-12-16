@@ -1,0 +1,656 @@
+{
+  "rule": "Source: one file of a fixed Hugging Face snapshot of Hebrew Wikipedia, pinned to a dataset commit and checked by SHA-256. Articles: in order of the SHA-256 of the title, skipping titles that start with 'רשימת' or contain 'פירושונים'. Lead: the paragraphs before the first paragraph that holds a single line break or is a heading (short, no final punctuation). Sentences: Hebrew segmenter, kind sentence, 4 to 40 words, no trace of dropped text (two spaces, a space before , . ; : ) or after (, an end in : or ..). Cue word: a word stripped of punctuation and of a leading ו, ש, וש or כש equal to one of the cue list. Draw: walk articles and sentences in order; take a sentence when its class (with or without cue) has no more taken than the other class (cue first on a tie), at most six per article, until the quota.",
+  "source": {
+    "dataset": "wikimedia/wikipedia",
+    "commit": "b04c8d1ceb2f5cd4588862100d08de323dccfbaa",
+    "config": "20231101.he",
+    "file": "20231101.he/train-00000-of-00004.parquet",
+    "sha256": "da59979fa61daebe79138f074a17efc3c5d50171bdd118fc7b7bdbe03e19cf26",
+    "dump_date": "2023-11-01",
+    "license": "CC BY-SA 3.0 and GFDL (Wikipedia contributors)"
+  },
+  "quota": 200,
+  "articles_examined": 195,
+  "articles": [
+    {
+      "title": "תנועה (מערכות מידע)",
+      "page_id": 167585,
+      "url": "https://he.wikipedia.org/wiki/%D7%AA%D7%A0%D7%95%D7%A2%D7%94%20%28%D7%9E%D7%A2%D7%A8%D7%9B%D7%95%D7%AA%20%D7%9E%D7%99%D7%93%D7%A2%29",
+      "file": "001.txt",
+      "sha256": "cc9851ac53e3d36f2bd542df534341c47611a9149b853bf44517de2bcb125146",
+      "sentences_taken": 2
+    },
+    {
+      "title": "מגיש עזרה ראשונה בישראל",
+      "page_id": 25779,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%92%D7%99%D7%A9%20%D7%A2%D7%96%D7%A8%D7%94%20%D7%A8%D7%90%D7%A9%D7%95%D7%A0%D7%94%20%D7%91%D7%99%D7%A9%D7%A8%D7%90%D7%9C",
+      "file": "002.txt",
+      "sha256": "4eb3c0a7ffa32a7e43d40e692b05b8b956622f7e146490a00920c39467d115dc",
+      "sentences_taken": 1
+    },
+    {
+      "title": "קארל מלון",
+      "page_id": 123730,
+      "url": "https://he.wikipedia.org/wiki/%D7%A7%D7%90%D7%A8%D7%9C%20%D7%9E%D7%9C%D7%95%D7%9F",
+      "file": "003.txt",
+      "sha256": "5122e63e22d1d1bcd99d59a82a82cd1158ff0a10e1de0b199ab0a5886b38edc3",
+      "sentences_taken": 1
+    },
+    {
+      "title": "ספקס (מחוז)",
+      "page_id": 293561,
+      "url": "https://he.wikipedia.org/wiki/%D7%A1%D7%A4%D7%A7%D7%A1%20%28%D7%9E%D7%97%D7%95%D7%96%29",
+      "file": "004.txt",
+      "sha256": "1730dc12d5c84e7bff20e6bcff196a59b1989e8dfcd238a9da1e1b1ab2803d7a",
+      "sentences_taken": 2
+    },
+    {
+      "title": "ביטולה",
+      "page_id": 350719,
+      "url": "https://he.wikipedia.org/wiki/%D7%91%D7%99%D7%98%D7%95%D7%9C%D7%94",
+      "file": "005.txt",
+      "sha256": "5ac731fb7b3c9f6514d2553115aed254336bf3e8a36a39e02c127815ab2a9133",
+      "sentences_taken": 1
+    },
+    {
+      "title": "תלמיד",
+      "page_id": 152809,
+      "url": "https://he.wikipedia.org/wiki/%D7%AA%D7%9C%D7%9E%D7%99%D7%93",
+      "file": "006.txt",
+      "sha256": "b440e388dc1dbb41c285d95d27fc88e235d6efa12e8c253ead0c3d8b7d95acef",
+      "sentences_taken": 1
+    },
+    {
+      "title": "IOS (סיסקו)",
+      "page_id": 100389,
+      "url": "https://he.wikipedia.org/wiki/IOS%20%28%D7%A1%D7%99%D7%A1%D7%A7%D7%95%29",
+      "file": "007.txt",
+      "sha256": "ead2b3acb38ec937bd535369502c23985bebce40be05cc70be655374482ecc9d",
+      "sentences_taken": 5
+    },
+    {
+      "title": "הנס בתה",
+      "page_id": 325471,
+      "url": "https://he.wikipedia.org/wiki/%D7%94%D7%A0%D7%A1%20%D7%91%D7%AA%D7%94",
+      "file": "008.txt",
+      "sha256": "8bbc7277f1edc1e1d9bb1b9359c02dbeacd10b8b9ff1121996858748c8e996e6",
+      "sentences_taken": 1
+    },
+    {
+      "title": "בוזון כיול",
+      "page_id": 155971,
+      "url": "https://he.wikipedia.org/wiki/%D7%91%D7%95%D7%96%D7%95%D7%9F%20%D7%9B%D7%99%D7%95%D7%9C",
+      "file": "009.txt",
+      "sha256": "28585e6dfffd03024666ddf61a95f831ae657d044bdb817e5360df01adc37ba2",
+      "sentences_taken": 4
+    },
+    {
+      "title": "פוליאנדריה",
+      "page_id": 185343,
+      "url": "https://he.wikipedia.org/wiki/%D7%A4%D7%95%D7%9C%D7%99%D7%90%D7%A0%D7%93%D7%A8%D7%99%D7%94",
+      "file": "010.txt",
+      "sha256": "862a60c7f19075f3ecabf5630bfdea63bf7e383dd2798f97f492476b201f027a",
+      "sentences_taken": 6
+    },
+    {
+      "title": "מספר כמעט משוכלל",
+      "page_id": 49695,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%A1%D7%A4%D7%A8%20%D7%9B%D7%9E%D7%A2%D7%98%20%D7%9E%D7%A9%D7%95%D7%9B%D7%9C%D7%9C",
+      "file": "011.txt",
+      "sha256": "6c0202e09234f2787e844f2e0664070e90e29b5e8e1852ca8d6abfb326061099",
+      "sentences_taken": 2
+    },
+    {
+      "title": "חברת החדשות",
+      "page_id": 35424,
+      "url": "https://he.wikipedia.org/wiki/%D7%97%D7%91%D7%A8%D7%AA%20%D7%94%D7%97%D7%93%D7%A9%D7%95%D7%AA",
+      "file": "012.txt",
+      "sha256": "e2fd325ab78e80ff0121dac37a75df4b8bab8922d279bc184cdcf6199abd57bd",
+      "sentences_taken": 2
+    },
+    {
+      "title": "התבוללות",
+      "page_id": 13167,
+      "url": "https://he.wikipedia.org/wiki/%D7%94%D7%AA%D7%91%D7%95%D7%9C%D7%9C%D7%95%D7%AA",
+      "file": "013.txt",
+      "sha256": "8d590ce3f07ead355ee121fb38c765a03b07dbec89a80fa5eda0a958f37d341b",
+      "sentences_taken": 2
+    },
+    {
+      "title": "פלואוריד",
+      "page_id": 11756,
+      "url": "https://he.wikipedia.org/wiki/%D7%A4%D7%9C%D7%95%D7%90%D7%95%D7%A8%D7%99%D7%93",
+      "file": "014.txt",
+      "sha256": "fb2b2f7a209dddb36af4df24e9dfa0efd322ff2485bc7d3f8dd85299de067fcd",
+      "sentences_taken": 2
+    },
+    {
+      "title": "משפט אזרחי",
+      "page_id": 173635,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%A4%D7%98%20%D7%90%D7%96%D7%A8%D7%97%D7%99",
+      "file": "015.txt",
+      "sha256": "3d354d3ede8ae888003076d04431aaf08dfb1f5f0b368d0ecf9a51ced2de6563",
+      "sentences_taken": 2
+    },
+    {
+      "title": "מלח בישול",
+      "page_id": 11932,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%9C%D7%97%20%D7%91%D7%99%D7%A9%D7%95%D7%9C",
+      "file": "016.txt",
+      "sha256": "35b66fcae23ad686efa453283123639268f15b46c792eac6f2bfaa9c330c833c",
+      "sentences_taken": 2
+    },
+    {
+      "title": "דוד \"הכי טוב\"",
+      "page_id": 483215,
+      "url": "https://he.wikipedia.org/wiki/%D7%93%D7%95%D7%93%20%22%D7%94%D7%9B%D7%99%20%D7%98%D7%95%D7%91%22",
+      "file": "017.txt",
+      "sha256": "aa41f77e2af971a6b2b60f6df40b66a2f63f23765a0254a3e0bac830d06bdde1",
+      "sentences_taken": 1
+    },
+    {
+      "title": "פול דייוויס",
+      "page_id": 613537,
+      "url": "https://he.wikipedia.org/wiki/%D7%A4%D7%95%D7%9C%20%D7%93%D7%99%D7%99%D7%95%D7%95%D7%99%D7%A1",
+      "file": "018.txt",
+      "sha256": "2d48f45129cb77b1f1d596bb2356ed2ff96d1971c6f1b6f8256246c66f9c7f4e",
+      "sentences_taken": 6
+    },
+    {
+      "title": "מיקרו אשראי",
+      "page_id": 420049,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%A7%D7%A8%D7%95%20%D7%90%D7%A9%D7%A8%D7%90%D7%99",
+      "file": "019.txt",
+      "sha256": "74f1355f3a2e816c7a8d1769a2eaba47ee1e8b3fc99095f7a05e7d0d9a5a411b",
+      "sentences_taken": 5
+    },
+    {
+      "title": "ארבעת המופלאים",
+      "page_id": 101761,
+      "url": "https://he.wikipedia.org/wiki/%D7%90%D7%A8%D7%91%D7%A2%D7%AA%20%D7%94%D7%9E%D7%95%D7%A4%D7%9C%D7%90%D7%99%D7%9D",
+      "file": "020.txt",
+      "sha256": "796ac32a68502a5743b078e3a49c2a19b1ef1f8ed911d7164d02cd01d53bf239",
+      "sentences_taken": 6
+    },
+    {
+      "title": "הוויכוח הגדול",
+      "page_id": 395185,
+      "url": "https://he.wikipedia.org/wiki/%D7%94%D7%95%D7%95%D7%99%D7%9B%D7%95%D7%97%20%D7%94%D7%92%D7%93%D7%95%D7%9C",
+      "file": "021.txt",
+      "sha256": "ab2214e1334c3435223755918519e9d323fb03a5aaaf42d2d1434b253c05573d",
+      "sentences_taken": 2
+    },
+    {
+      "title": "משיבון",
+      "page_id": 258373,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%99%D7%91%D7%95%D7%9F",
+      "file": "022.txt",
+      "sha256": "676600bc0518eae286ebf2cabd8e5a294d75b72dfaee84c784b796eb1c663225",
+      "sentences_taken": 1
+    },
+    {
+      "title": "Back to Black (שיר)",
+      "page_id": 506746,
+      "url": "https://he.wikipedia.org/wiki/Back%20to%20Black%20%28%D7%A9%D7%99%D7%A8%29",
+      "file": "023.txt",
+      "sha256": "b8ef6c4f74fb0f8f4da933e35f5265ebeb9b2afc98dee74b03da794315c66277",
+      "sentences_taken": 1
+    },
+    {
+      "title": "יום המתים",
+      "page_id": 116628,
+      "url": "https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%9D%20%D7%94%D7%9E%D7%AA%D7%99%D7%9D",
+      "file": "024.txt",
+      "sha256": "1310339b8d528c6bd677c76f397d9ed76cfba5799cfe37224fd9fa5c76a8495d",
+      "sentences_taken": 4
+    },
+    {
+      "title": "מרכז התחמושת",
+      "page_id": 375240,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%A8%D7%9B%D7%96%20%D7%94%D7%AA%D7%97%D7%9E%D7%95%D7%A9%D7%AA",
+      "file": "025.txt",
+      "sha256": "9d692ba8f54fa5bc27a196ff3ebe5acbe10bebffe5c079c3340531c7d280001a",
+      "sentences_taken": 2
+    },
+    {
+      "title": "יצחק יעקב וייס",
+      "page_id": 68332,
+      "url": "https://he.wikipedia.org/wiki/%D7%99%D7%A6%D7%97%D7%A7%20%D7%99%D7%A2%D7%A7%D7%91%20%D7%95%D7%99%D7%99%D7%A1",
+      "file": "026.txt",
+      "sha256": "99fd9c5c16b230c619142714a974313437d2901577b6b4ab047594f746ce4919",
+      "sentences_taken": 1
+    },
+    {
+      "title": "איסור גנבת אדם",
+      "page_id": 214877,
+      "url": "https://he.wikipedia.org/wiki/%D7%90%D7%99%D7%A1%D7%95%D7%A8%20%D7%92%D7%A0%D7%91%D7%AA%20%D7%90%D7%93%D7%9D",
+      "file": "027.txt",
+      "sha256": "b56e6925b832f4c0683149c8766f72dfd99be2dbd8e33696993a6707c11baaea",
+      "sentences_taken": 3
+    },
+    {
+      "title": "אנימניאקס",
+      "page_id": 331915,
+      "url": "https://he.wikipedia.org/wiki/%D7%90%D7%A0%D7%99%D7%9E%D7%A0%D7%99%D7%90%D7%A7%D7%A1",
+      "file": "028.txt",
+      "sha256": "1909f90d1de1aa7820a9e7970bab59c1420e320592f68ae954ee4b94f6e3e9c6",
+      "sentences_taken": 1
+    },
+    {
+      "title": "מנזר פאונטיינז",
+      "page_id": 511880,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%A0%D7%96%D7%A8%20%D7%A4%D7%90%D7%95%D7%A0%D7%98%D7%99%D7%99%D7%A0%D7%96",
+      "file": "029.txt",
+      "sha256": "a8051fda94bda9637251e76944fc63a4c6a26383c41c8d12ded491dd184c8fe2",
+      "sentences_taken": 1
+    },
+    {
+      "title": "עכבישאים",
+      "page_id": 23218,
+      "url": "https://he.wikipedia.org/wiki/%D7%A2%D7%9B%D7%91%D7%99%D7%A9%D7%90%D7%99%D7%9D",
+      "file": "030.txt",
+      "sha256": "f6a0ae6f406bc7258ef58b5959a85337817ce3f5bcf7402e680abc5b761ac7e8",
+      "sentences_taken": 1
+    },
+    {
+      "title": "הסירנות של טיטאן",
+      "page_id": 7866,
+      "url": "https://he.wikipedia.org/wiki/%D7%94%D7%A1%D7%99%D7%A8%D7%A0%D7%95%D7%AA%20%D7%A9%D7%9C%20%D7%98%D7%99%D7%98%D7%90%D7%9F",
+      "file": "031.txt",
+      "sha256": "e01750789522e4efec7726cf245506498a133dd090053360c94249baef92c4b7",
+      "sentences_taken": 2
+    },
+    {
+      "title": "כביש 293",
+      "page_id": 478160,
+      "url": "https://he.wikipedia.org/wiki/%D7%9B%D7%91%D7%99%D7%A9%20293",
+      "file": "032.txt",
+      "sha256": "51df309d4e28991ffbc18515e7ee12b3cdaaaed4ce0d9a5ca3c51d3c23fcf83d",
+      "sentences_taken": 1
+    },
+    {
+      "title": "משחק",
+      "page_id": 6247,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%97%D7%A7",
+      "file": "033.txt",
+      "sha256": "f93e4e3b12534f5d5ac9485b07d12aa723a68c98fc3099c89928ca99cb4c156a",
+      "sentences_taken": 2
+    },
+    {
+      "title": "ריצ'רקר",
+      "page_id": 474835,
+      "url": "https://he.wikipedia.org/wiki/%D7%A8%D7%99%D7%A6%27%D7%A8%D7%A7%D7%A8",
+      "file": "034.txt",
+      "sha256": "9945640058d1b567347ed0c7c2a1eb4d7f2ff6c1e9454372cea08685cf54220b",
+      "sentences_taken": 6
+    },
+    {
+      "title": "אבעבועות רוח",
+      "page_id": 7108,
+      "url": "https://he.wikipedia.org/wiki/%D7%90%D7%91%D7%A2%D7%91%D7%95%D7%A2%D7%95%D7%AA%20%D7%A8%D7%95%D7%97",
+      "file": "035.txt",
+      "sha256": "df8d85baa8c4d9ffd03263165026cb42484847ecf50357074abbbb2d427a6427",
+      "sentences_taken": 2
+    },
+    {
+      "title": "אמנת האופיום הבינלאומית",
+      "page_id": 544441,
+      "url": "https://he.wikipedia.org/wiki/%D7%90%D7%9E%D7%A0%D7%AA%20%D7%94%D7%90%D7%95%D7%A4%D7%99%D7%95%D7%9D%20%D7%94%D7%91%D7%99%D7%A0%D7%9C%D7%90%D7%95%D7%9E%D7%99%D7%AA",
+      "file": "036.txt",
+      "sha256": "61df0ebfed4dad5e7acf48449a609a686b9e9bd4176c4ac256a788b761434016",
+      "sentences_taken": 4
+    },
+    {
+      "title": "קרבין",
+      "page_id": 68956,
+      "url": "https://he.wikipedia.org/wiki/%D7%A7%D7%A8%D7%91%D7%99%D7%9F",
+      "file": "037.txt",
+      "sha256": "10dc4c900c8a828225c602278bab110d55dc0ff874d1df759a8f91729d19031f",
+      "sentences_taken": 6
+    },
+    {
+      "title": "כולכיתיים",
+      "page_id": 1399,
+      "url": "https://he.wikipedia.org/wiki/%D7%9B%D7%95%D7%9C%D7%9B%D7%99%D7%AA%D7%99%D7%99%D7%9D",
+      "file": "038.txt",
+      "sha256": "51cb741f7e4e1639b4493f8b6ae2d100ec2c8ecb645939b27384df22b6d9be6a",
+      "sentences_taken": 1
+    },
+    {
+      "title": "יצחק נבון",
+      "page_id": 2764,
+      "url": "https://he.wikipedia.org/wiki/%D7%99%D7%A6%D7%97%D7%A7%20%D7%A0%D7%91%D7%95%D7%9F",
+      "file": "039.txt",
+      "sha256": "73e5f31302fb2551bccc2dab4feaf54ec02ae888481b809d34fd408cdd3e8773",
+      "sentences_taken": 1
+    },
+    {
+      "title": "קלאופטרה תאה, מלכת הממלכה הסלאוקית",
+      "page_id": 264359,
+      "url": "https://he.wikipedia.org/wiki/%D7%A7%D7%9C%D7%90%D7%95%D7%A4%D7%98%D7%A8%D7%94%20%D7%AA%D7%90%D7%94%2C%20%D7%9E%D7%9C%D7%9B%D7%AA%20%D7%94%D7%9E%D7%9E%D7%9C%D7%9B%D7%94%20%D7%94%D7%A1%D7%9C%D7%90%D7%95%D7%A7%D7%99%D7%AA",
+      "file": "040.txt",
+      "sha256": "11b9a15b1c84d3707ca6e2cf0ca9f7e10d620e5491b09f611ebe759043e97062",
+      "sentences_taken": 4
+    },
+    {
+      "title": "רובוטריקים (סרט)",
+      "page_id": 375301,
+      "url": "https://he.wikipedia.org/wiki/%D7%A8%D7%95%D7%91%D7%95%D7%98%D7%A8%D7%99%D7%A7%D7%99%D7%9D%20%28%D7%A1%D7%A8%D7%98%29",
+      "file": "041.txt",
+      "sha256": "767b28688033a7f098c09c831c92384ff8fe59a4a3aa5f185792f44472614c9a",
+      "sentences_taken": 4
+    },
+    {
+      "title": "מוטי פליישר",
+      "page_id": 273796,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%95%D7%98%D7%99%20%D7%A4%D7%9C%D7%99%D7%99%D7%A9%D7%A8",
+      "file": "042.txt",
+      "sha256": "6e94e316296890c130888bac8c95153ebf52fa6dd55ca6e1c7e60bc450cd8fd8",
+      "sentences_taken": 1
+    },
+    {
+      "title": "תלום-קשקשים מצוי",
+      "page_id": 241330,
+      "url": "https://he.wikipedia.org/wiki/%D7%AA%D7%9C%D7%95%D7%9D-%D7%A7%D7%A9%D7%A7%D7%A9%D7%99%D7%9D%20%D7%9E%D7%A6%D7%95%D7%99",
+      "file": "043.txt",
+      "sha256": "086fc360c4e059149349ca26f2455e0ca26072b0ba360cd9a8a7c54806281376",
+      "sentences_taken": 1
+    },
+    {
+      "title": "ונוס ממילו",
+      "page_id": 89390,
+      "url": "https://he.wikipedia.org/wiki/%D7%95%D7%A0%D7%95%D7%A1%20%D7%9E%D7%9E%D7%99%D7%9C%D7%95",
+      "file": "044.txt",
+      "sha256": "1d0d2c0c11875e1bdc6ca18a5995d9ddfb25e56788953739d9c6986e9accf312",
+      "sentences_taken": 2
+    },
+    {
+      "title": "פרי העץ המורעל",
+      "page_id": 188125,
+      "url": "https://he.wikipedia.org/wiki/%D7%A4%D7%A8%D7%99%20%D7%94%D7%A2%D7%A5%20%D7%94%D7%9E%D7%95%D7%A8%D7%A2%D7%9C",
+      "file": "045.txt",
+      "sha256": "5090ba6566e06c517f369adae62142d42e48dcf44ef910eb6131c03d46bbab1b",
+      "sentences_taken": 1
+    },
+    {
+      "title": "עקמת",
+      "page_id": 154435,
+      "url": "https://he.wikipedia.org/wiki/%D7%A2%D7%A7%D7%9E%D7%AA",
+      "file": "046.txt",
+      "sha256": "ced2c5b296f83ab245e5abbeaf3c2d0b444069d62b97ea95d6416a67713afd4a",
+      "sentences_taken": 5
+    },
+    {
+      "title": "ברכת הבנים",
+      "page_id": 245949,
+      "url": "https://he.wikipedia.org/wiki/%D7%91%D7%A8%D7%9B%D7%AA%20%D7%94%D7%91%D7%A0%D7%99%D7%9D",
+      "file": "047.txt",
+      "sha256": "c61ebc802cd7b2122c901809441e2c6866dabfc8a9b05704ffe70e3017d81d1d",
+      "sentences_taken": 2
+    },
+    {
+      "title": "תחום אפור",
+      "page_id": 481053,
+      "url": "https://he.wikipedia.org/wiki/%D7%AA%D7%97%D7%95%D7%9D%20%D7%90%D7%A4%D7%95%D7%A8",
+      "file": "048.txt",
+      "sha256": "877ebe2d1e060b0b4ee3fa9724d4ef34635af61ce42b9074e42fab874f25824d",
+      "sentences_taken": 1
+    },
+    {
+      "title": "כיפה גאודזית",
+      "page_id": 242309,
+      "url": "https://he.wikipedia.org/wiki/%D7%9B%D7%99%D7%A4%D7%94%20%D7%92%D7%90%D7%95%D7%93%D7%96%D7%99%D7%AA",
+      "file": "049.txt",
+      "sha256": "f578913542e2028d37923d16046e7c315ce2e880c2289f22a9b6beb74fd2c477",
+      "sentences_taken": 1
+    },
+    {
+      "title": "הפארק הלאומי אבל טסמן",
+      "page_id": 338019,
+      "url": "https://he.wikipedia.org/wiki/%D7%94%D7%A4%D7%90%D7%A8%D7%A7%20%D7%94%D7%9C%D7%90%D7%95%D7%9E%D7%99%20%D7%90%D7%91%D7%9C%20%D7%98%D7%A1%D7%9E%D7%9F",
+      "file": "050.txt",
+      "sha256": "1bc7fc1c8c1ec4225ecbc24682841b5328afe302317747706e8633ef48dd7d7e",
+      "sentences_taken": 2
+    },
+    {
+      "title": "סרט טלפון לבן",
+      "page_id": 511667,
+      "url": "https://he.wikipedia.org/wiki/%D7%A1%D7%A8%D7%98%20%D7%98%D7%9C%D7%A4%D7%95%D7%9F%20%D7%9C%D7%91%D7%9F",
+      "file": "051.txt",
+      "sha256": "17d2dfaccd68f1f0f36b5a775a8ced7cfb41d34540fbc775f2255be629a7e36b",
+      "sentences_taken": 1
+    },
+    {
+      "title": "ז'אן-מארי לוסטיז'ה",
+      "page_id": 395916,
+      "url": "https://he.wikipedia.org/wiki/%D7%96%27%D7%90%D7%9F-%D7%9E%D7%90%D7%A8%D7%99%20%D7%9C%D7%95%D7%A1%D7%98%D7%99%D7%96%27%D7%94",
+      "file": "052.txt",
+      "sha256": "1436aeec24b18592fb50ba5d3adc16e6e26b2a98c0cbb3c79b68b4a84b410b05",
+      "sentences_taken": 2
+    },
+    {
+      "title": "כביש 805",
+      "page_id": 564770,
+      "url": "https://he.wikipedia.org/wiki/%D7%9B%D7%91%D7%99%D7%A9%20805",
+      "file": "053.txt",
+      "sha256": "a6ddfdca38140d306b565ae801cdca619f72a67606769ea1aee4d240160490b4",
+      "sentences_taken": 3
+    },
+    {
+      "title": "מייפל ליף גארדנס",
+      "page_id": 425180,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%99%D7%99%D7%A4%D7%9C%20%D7%9C%D7%99%D7%A3%20%D7%92%D7%90%D7%A8%D7%93%D7%A0%D7%A1",
+      "file": "054.txt",
+      "sha256": "f40b7c266b606e69868eff96c5d3bd54d418be9aee284e0372a5be6a4a42c83c",
+      "sentences_taken": 2
+    },
+    {
+      "title": "גואה העתיקה",
+      "page_id": 583336,
+      "url": "https://he.wikipedia.org/wiki/%D7%92%D7%95%D7%90%D7%94%20%D7%94%D7%A2%D7%AA%D7%99%D7%A7%D7%94",
+      "file": "055.txt",
+      "sha256": "343ac656e2638c2e9d4fc8ac53c2b527417d84269128f75bf5b7419908b671a9",
+      "sentences_taken": 2
+    },
+    {
+      "title": "כלוביס הראשון",
+      "page_id": 96537,
+      "url": "https://he.wikipedia.org/wiki/%D7%9B%D7%9C%D7%95%D7%91%D7%99%D7%A1%20%D7%94%D7%A8%D7%90%D7%A9%D7%95%D7%9F",
+      "file": "056.txt",
+      "sha256": "93f6feeaa3716a3744d607ebcfa5cb0a5408c8da318191dcc8bfbbe587c211c5",
+      "sentences_taken": 2
+    },
+    {
+      "title": "תקינות פוליטית",
+      "page_id": 10080,
+      "url": "https://he.wikipedia.org/wiki/%D7%AA%D7%A7%D7%99%D7%A0%D7%95%D7%AA%20%D7%A4%D7%95%D7%9C%D7%99%D7%98%D7%99%D7%AA",
+      "file": "057.txt",
+      "sha256": "67506a8dd6296708ff2287dbaad5de56ac944ffc298d53384d5a60f4a6a91c3f",
+      "sentences_taken": 2
+    },
+    {
+      "title": "רגטיים",
+      "page_id": 25216,
+      "url": "https://he.wikipedia.org/wiki/%D7%A8%D7%92%D7%98%D7%99%D7%99%D7%9D",
+      "file": "058.txt",
+      "sha256": "8705f5b3e7b6ea35264f438b1b9177794fab77933cf0e77ce350c1b6d26fb5b2",
+      "sentences_taken": 2
+    },
+    {
+      "title": "אנטי-ציקלון",
+      "page_id": 14326,
+      "url": "https://he.wikipedia.org/wiki/%D7%90%D7%A0%D7%98%D7%99-%D7%A6%D7%99%D7%A7%D7%9C%D7%95%D7%9F",
+      "file": "059.txt",
+      "sha256": "882ec8d0f4831cd7bf6b9785a1c4463098ea914400f07216cb9a13ee3141a20e",
+      "sentences_taken": 2
+    },
+    {
+      "title": "זואיסיט",
+      "page_id": 349587,
+      "url": "https://he.wikipedia.org/wiki/%D7%96%D7%95%D7%90%D7%99%D7%A1%D7%99%D7%98",
+      "file": "060.txt",
+      "sha256": "d9863fd92c602363011fc782243280f2b6e57e743d4cbc57a48906321567a85a",
+      "sentences_taken": 4
+    },
+    {
+      "title": "אלבסטר",
+      "page_id": 231471,
+      "url": "https://he.wikipedia.org/wiki/%D7%90%D7%9C%D7%91%D7%A1%D7%98%D7%A8",
+      "file": "061.txt",
+      "sha256": "504b24f7d8eff9756b2ba032d2cd0d8db64af54c0e17e4cecd9ae6663ac9a127",
+      "sentences_taken": 3
+    },
+    {
+      "title": "משפט התיכון",
+      "page_id": 181600,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%A4%D7%98%20%D7%94%D7%AA%D7%99%D7%9B%D7%95%D7%9F",
+      "file": "062.txt",
+      "sha256": "1d9b47cdb0d153db865a737c681c3a96ba3f0985c452e6a7b6ac030a49f1e893",
+      "sentences_taken": 1
+    },
+    {
+      "title": "ארקטורוס (להקה)",
+      "page_id": 109678,
+      "url": "https://he.wikipedia.org/wiki/%D7%90%D7%A8%D7%A7%D7%98%D7%95%D7%A8%D7%95%D7%A1%20%28%D7%9C%D7%94%D7%A7%D7%94%29",
+      "file": "063.txt",
+      "sha256": "67ab675032efdb95b630c8ad08863d0b899a0020d7bcfa8a16e062b035762e8c",
+      "sentences_taken": 2
+    },
+    {
+      "title": "משק לשעת חירום",
+      "page_id": 297430,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%A9%D7%A7%20%D7%9C%D7%A9%D7%A2%D7%AA%20%D7%97%D7%99%D7%A8%D7%95%D7%9D",
+      "file": "064.txt",
+      "sha256": "7d62c516695d71e48816c5f8874b43eae1ce50f68a02694e5d1991f6feba33f0",
+      "sentences_taken": 2
+    },
+    {
+      "title": "דגל האי מאן",
+      "page_id": 132395,
+      "url": "https://he.wikipedia.org/wiki/%D7%93%D7%92%D7%9C%20%D7%94%D7%90%D7%99%20%D7%9E%D7%90%D7%9F",
+      "file": "065.txt",
+      "sha256": "e0fa60dd69747c88dd2cf48a50f137f116127f19d00d8695ff3493ed87820fe5",
+      "sentences_taken": 2
+    },
+    {
+      "title": "סורק",
+      "page_id": 280,
+      "url": "https://he.wikipedia.org/wiki/%D7%A1%D7%95%D7%A8%D7%A7",
+      "file": "066.txt",
+      "sha256": "882735c6317fae12b9c2d23bf94d79259c1415dfb90f7c53eeece93c63831b83",
+      "sentences_taken": 4
+    },
+    {
+      "title": "חסידות צ'רנוביל",
+      "page_id": 449837,
+      "url": "https://he.wikipedia.org/wiki/%D7%97%D7%A1%D7%99%D7%93%D7%95%D7%AA%20%D7%A6%27%D7%A8%D7%A0%D7%95%D7%91%D7%99%D7%9C",
+      "file": "067.txt",
+      "sha256": "2fd6787862b4eadc1e31558f8b12acc0d359766d972a1bf3802ad48376741159",
+      "sentences_taken": 2
+    },
+    {
+      "title": "חד-תאיים",
+      "page_id": 34880,
+      "url": "https://he.wikipedia.org/wiki/%D7%97%D7%93-%D7%AA%D7%90%D7%99%D7%99%D7%9D",
+      "file": "068.txt",
+      "sha256": "12d54b241f1dfa09e640e2d80c49f6f08d4f48cf8ff8f6a6522ea68be0df01bb",
+      "sentences_taken": 2
+    },
+    {
+      "title": "קארל הרומאדקה",
+      "page_id": 514377,
+      "url": "https://he.wikipedia.org/wiki/%D7%A7%D7%90%D7%A8%D7%9C%20%D7%94%D7%A8%D7%95%D7%9E%D7%90%D7%93%D7%A7%D7%94",
+      "file": "069.txt",
+      "sha256": "1d5c6cc50bfb20e446aba91ef7d6009615d1434288ba7b7011605112ea277d70",
+      "sentences_taken": 1
+    },
+    {
+      "title": "יואש צידון",
+      "page_id": 342050,
+      "url": "https://he.wikipedia.org/wiki/%D7%99%D7%95%D7%90%D7%A9%20%D7%A6%D7%99%D7%93%D7%95%D7%9F",
+      "file": "070.txt",
+      "sha256": "e18cef1eaf258f3ec6acb81541d0a77aa764a6402f6dab73b51a2485f5cb54e3",
+      "sentences_taken": 1
+    },
+    {
+      "title": "סמכות",
+      "page_id": 8187,
+      "url": "https://he.wikipedia.org/wiki/%D7%A1%D7%9E%D7%9B%D7%95%D7%AA",
+      "file": "071.txt",
+      "sha256": "fc548f6f801bac01775236ef56e7caf7f741a7495645e4b4449141fb17e85213",
+      "sentences_taken": 6
+    },
+    {
+      "title": "שדה המספרים הניתנים לבנייה",
+      "page_id": 68743,
+      "url": "https://he.wikipedia.org/wiki/%D7%A9%D7%93%D7%94%20%D7%94%D7%9E%D7%A1%D7%A4%D7%A8%D7%99%D7%9D%20%D7%94%D7%A0%D7%99%D7%AA%D7%A0%D7%99%D7%9D%20%D7%9C%D7%91%D7%A0%D7%99%D7%99%D7%94",
+      "file": "072.txt",
+      "sha256": "4437f6869907aacd796bbc07e8782de261ed3b9e661c1a162228db77698bbc24",
+      "sentences_taken": 3
+    },
+    {
+      "title": "בעיטה",
+      "page_id": 51986,
+      "url": "https://he.wikipedia.org/wiki/%D7%91%D7%A2%D7%99%D7%98%D7%94",
+      "file": "073.txt",
+      "sha256": "8bcbc751b35c1160cf6c10433dd28615d5aa5738aca4310d9406fbb068f642a0",
+      "sentences_taken": 6
+    },
+    {
+      "title": "עושה שוק",
+      "page_id": 328294,
+      "url": "https://he.wikipedia.org/wiki/%D7%A2%D7%95%D7%A9%D7%94%20%D7%A9%D7%95%D7%A7",
+      "file": "074.txt",
+      "sha256": "e1a3d2500a7c4b0b8a6fa9c57165ccc06f905672f055a3f92577a6d3c8305560",
+      "sentences_taken": 6
+    },
+    {
+      "title": "יעל ישראל",
+      "page_id": 181804,
+      "url": "https://he.wikipedia.org/wiki/%D7%99%D7%A2%D7%9C%20%D7%99%D7%A9%D7%A8%D7%90%D7%9C",
+      "file": "075.txt",
+      "sha256": "5f264a2ab51511ee16577090c3f08afc41a2ed089ef54de251de4f1825ee083f",
+      "sentences_taken": 1
+    },
+    {
+      "title": "נבחרת ליבריה בכדורגל",
+      "page_id": 203481,
+      "url": "https://he.wikipedia.org/wiki/%D7%A0%D7%91%D7%97%D7%A8%D7%AA%20%D7%9C%D7%99%D7%91%D7%A8%D7%99%D7%94%20%D7%91%D7%9B%D7%93%D7%95%D7%A8%D7%92%D7%9C",
+      "file": "076.txt",
+      "sha256": "6d63b7f4e906974d8691ef75f106d5af3cab8e8fc5520b1e09cb760799600a6a",
+      "sentences_taken": 1
+    },
+    {
+      "title": "NO אקזיט",
+      "page_id": 444940,
+      "url": "https://he.wikipedia.org/wiki/NO%20%D7%90%D7%A7%D7%96%D7%99%D7%98",
+      "file": "077.txt",
+      "sha256": "712cddfbe8abbee2321795e4b504e9b677d7949a20298be64e7846380fbab4d0",
+      "sentences_taken": 1
+    },
+    {
+      "title": "נלסון רוקפלר",
+      "page_id": 596075,
+      "url": "https://he.wikipedia.org/wiki/%D7%A0%D7%9C%D7%A1%D7%95%D7%9F%20%D7%A8%D7%95%D7%A7%D7%A4%D7%9C%D7%A8",
+      "file": "078.txt",
+      "sha256": "2f90278b492b217eca07ec2481457d0e9c90a60d665debfd1b5b35dfc5e3a693",
+      "sentences_taken": 4
+    },
+    {
+      "title": "קיל",
+      "page_id": 58641,
+      "url": "https://he.wikipedia.org/wiki/%D7%A7%D7%99%D7%9C",
+      "file": "079.txt",
+      "sha256": "6c2fbc7f7b7132fde4169457937c4e82da064f05f0144c6058c1a79b84c41167",
+      "sentences_taken": 4
+    },
+    {
+      "title": "מכונת כתיבה",
+      "page_id": 203120,
+      "url": "https://he.wikipedia.org/wiki/%D7%9E%D7%9B%D7%95%D7%A0%D7%AA%20%D7%9B%D7%AA%D7%99%D7%91%D7%94",
+      "file": "080.txt",
+      "sha256": "a84b2fbe637196f63ab22562ae0308fb609461a702176aa6a5612627c8d70681",
+      "sentences_taken": 6
+    }
+  ]
+}

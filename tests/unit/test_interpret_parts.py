@@ -7,9 +7,11 @@ import support
 from axiomate.documents.html_text import canonical_from_html
 from axiomate.documents.segment import segment
 from axiomate.errors import AxiomateError
+from axiomate.interpret import prompt
 from axiomate.interpret.replies import ReplyStore, reply_key
 from axiomate.interpret.reply import Reply
 from axiomate.interpret.select import request_text, select
+from axiomate.registry.registry import load_catalog
 
 TEXT = "\n".join([
     "Results of Operations",                                   # 0 heading
@@ -74,42 +76,94 @@ def test_selection_never_depends_on_tags():
     assert chosen == select(text, segments)
 
 
-# -- reply model -------------------------------------------------------------
+# -- reply model (data model: Candidate; plan decision 15) ---------------------
 CANDIDATE = {
-    "quote": "4,554", "quote_occurrence": 1, "company_cik": None, "metric": "net_income", "value_kind": "exact",
-    "value_low": "4554000", "value_high": "4554000", "stated_value": "4554", "stated_scale": "thousands",
-    "unit": "currency", "currency": "USD", "period_kind": "duration", "fiscal_year": 2024, "fiscal_period": "Q1",
-    "period_start": "2024-01-01", "period_end": "2024-03-31", "basis": "reported", "nature": "actual",
-    "comparison": "absolute", "baseline_start": None, "baseline_end": None, "polarity": "affirmed",
-    "flags": [], "assumptions": [{"statement": "Column 1 is the three months ended March 31, 2024", "field": "period_start"}],
+    "quote": "4,554", "quote_occurrence": 1, "predicate": "net_income", "negated": False,
+    "places": [
+        {"place": 1, "state": "unspecified", "value": None},
+        {"place": 2, "state": "given", "value": {"kind": "duration", "fiscal_year": 2024, "fiscal_period": "Q1",
+                                                 "start": "2024-01-01", "end": "2024-03-31"}},
+        {"place": 3, "state": "given", "value": {"precision": "exact", "low": "4554000", "high": "4554000",
+                                                 "stated": "4554", "scale": "thousands", "unit": "currency",
+                                                 "currency": "USD"}},
+        {"place": 4, "state": "given", "value": "reported"}, {"place": 5, "state": "given", "value": "actual"},
+        {"place": 6, "state": "absent", "value": None},
+    ],
+    "flags": [],
+    "assumptions": [{"statement": "Column 1 is the three months ended March 31, 2024", "place": 2},
+                    {"statement": "In thousands, per the table heading", "place": 3}],
 }
 
 
-def test_reply_holds_candidates_and_tolerates_missing_optional_fields():
-    reply = Reply.model_validate({"candidates": [CANDIDATE, {"quote": "x", "flags": [{"reason": "opinion", "field": None, "note": None}]}]})
-    assert reply.candidates[0].metric == "net_income" and reply.candidates[1].metric is None
-    assert reply.candidates[1].quote_occurrence == 1
+def test_reply_holds_candidates_with_numbered_places():
+    label = {"place": 7, "state": "given", "value": {"quote": "Rental revenue"}}
+    company = {"place": 1, "state": "given", "value": {"scheme": "cik", "id": "1"}}
+    reply = Reply.model_validate({"candidates": [CANDIDATE, {"quote": "x", "predicate": "revenue",
+                                                             "places": [label, company],
+                                                             "flags": [{"reason": "opinion"}]}]})
+    first, second = reply.candidates
+    assert first.predicate == "net_income" and first.places[2].place == 3
+    assert first.places[2].value.stated == "4554" and first.places[3].value == "reported"
+    assert first.places[0].state == "unspecified" and first.assumptions[0].place == 2
+    assert second.places[0].value.quote == "Rental revenue" and second.places[1].value.id == "1"
+    assert (second.quote_occurrence, second.negated, second.assumptions) == (1, False, [])
+    assert second.flags[0].place is None
     assert Reply.model_validate({"candidates": []}).candidates == []
 
 
-@pytest.mark.parametrize("bad", [{}, {"candidates": [{"metric": "revenue"}]}, {"candidates": "none"}, {"candidates": [{"quote": ""}]}])
+@pytest.mark.parametrize("bad", [
+    {},
+    {"candidates": "none"},
+    {"candidates": [{"predicate": "revenue", "places": []}]},                        # no quote
+    {"candidates": [{"quote": "", "predicate": "revenue", "places": []}]},
+    {"candidates": [{"quote": "x", "places": []}]},                                   # no predicate
+    {"candidates": [CANDIDATE | {"company_cik": "1"}]},                               # a field of the flat form
+    {"candidates": [CANDIDATE | {"places": [{"place": 3, "state": "assumed", "value": None}]}]},  # assumed comes from an assumption
+    {"candidates": [CANDIDATE | {"places": [{"place": 3, "state": "given", "value": {"stated": "1"}}]}]},  # no value shape
+    {"candidates": [CANDIDATE | {"quote_occurrence": 0}]},
+])
 def test_malformed_reply_is_refused(bad):
     with pytest.raises(ValueError):
         Reply.model_validate(bad)
 
 
-# -- reply store -------------------------------------------------------------
-def test_key_depends_on_instructions_model_and_text():
-    key = reply_key("1", "model-a", "text")
-    assert len(key) == 64 and key == reply_key("1", "model-a", "text")
-    assert len({key, reply_key("2", "model-a", "text"), reply_key("1", "model-b", "text"), reply_key("1", "model-a", "text ")}) == 4
+def test_the_reply_schema_can_be_sent_as_a_structured_output():
+    """Structured outputs need every object closed (additionalProperties false) and no open maps."""
+    def objects(node):
+        if isinstance(node, dict):
+            if node.get("type") == "object":
+                yield node
+            for child in node.values():
+                yield from objects(child)
+        elif isinstance(node, list):
+            for child in node:
+                yield from objects(child)
+    schema = Reply.model_json_schema()
+    found = list(objects(schema))
+    assert found and all(o.get("additionalProperties") is False and "properties" in o for o in found)
+
+
+def test_the_instructions_name_the_catalog_they_were_written_for():
+    catalog = load_catalog()
+    assert prompt.CATALOG_VERSION == catalog.version
+    financial = [name for name, p in catalog.predicates.items() if p.domain == "financial"]
+    assert financial and all(f"- {name}:" in prompt.INSTRUCTIONS for name in financial)
+
+
+# -- reply store (plan decisions 12-13) --------------------------------------
+def test_key_depends_on_instructions_model_catalog_and_text():
+    key = reply_key("1", "model-a", "1", "text")
+    assert len(key) == 64 and key == reply_key("1", "model-a", "1", "text")
+    assert len({key, reply_key("2", "model-a", "1", "text"), reply_key("1", "model-b", "1", "text"),
+                reply_key("1", "model-a", "2", "text"), reply_key("1", "model-a", "1", "text ")}) == 5
 
 
 def test_reply_is_written_once_and_read_back_unchanged(tmp_path):
     store = ReplyStore(tmp_path / "replies")
-    key = reply_key("1", "m", "text")
+    key = reply_key("1", "m", "1", "text")
     assert store.read(key) is None
-    record = {"key": key, "instruction_version": "1", "model": "m", "served_model": "m", "request_text": "text",
+    record = {"key": key, "instruction_version": "1", "catalog_version": "1", "model": "m", "served_model": "m",
+              "request_text": "text",
               "reply": {"candidates": [CANDIDATE]}, "input_tokens": 10, "output_tokens": 5}
     store.write(record)
     assert store.read(key) == record
@@ -124,5 +178,5 @@ def test_reply_is_written_once_and_read_back_unchanged(tmp_path):
 def test_record_whose_key_does_not_match_its_content_is_refused(tmp_path):
     store = ReplyStore(tmp_path)
     with pytest.raises(AxiomateError):
-        store.write({"key": "0" * 64, "instruction_version": "1", "model": "m", "served_model": "m",
+        store.write({"key": "0" * 64, "instruction_version": "1", "catalog_version": "1", "model": "m", "served_model": "m",
                      "request_text": "text", "reply": {"candidates": []}, "input_tokens": 1, "output_tokens": 1})

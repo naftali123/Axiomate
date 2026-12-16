@@ -1,0 +1,202 @@
+{
+  "name": "everi_2024q1_total_revenue_change",
+  "document": "everi_2024q1_10q.html",
+  "quote": "Total revenues decreased by approximately $11.1 million, or 6%, to approximately $189.3 million for the three months ended March 31, 2024, as compared to the same period in the prior year",
+  "quote_occurrence": 1,
+  "claim": {
+    "said_on": "2024-05-08",
+    "tree": {
+      "op": "and",
+      "args": [
+        {
+          "atom": 0
+        },
+        {
+          "atom": 1
+        },
+        {
+          "atom": 2
+        }
+      ]
+    },
+    "atoms": [
+      {
+        "predicate": "revenue",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001318568"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2024,
+              "fiscal_period": "Q1",
+              "start": "2024-01-01",
+              "end": "2024-03-31"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "approximate",
+              "low": "-11100000",
+              "high": "-11100000",
+              "stated": "11.1",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": null,
+              "fiscal_period": null,
+              "start": "2023-01-01",
+              "end": "2023-03-31"
+            },
+            "span": [
+              154,
+              187
+            ]
+          }
+        }
+      },
+      {
+        "predicate": "revenue",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001318568"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2024,
+              "fiscal_period": "Q1",
+              "start": "2024-01-01",
+              "end": "2024-03-31"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "approximate",
+              "low": "-6",
+              "high": "-6",
+              "stated": "6",
+              "scale": "units",
+              "unit": "percent",
+              "currency": null
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": null,
+              "fiscal_period": null,
+              "start": "2023-01-01",
+              "end": "2023-03-31"
+            },
+            "span": [
+              154,
+              187
+            ]
+          }
+        }
+      },
+      {
+        "predicate": "revenue",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001318568"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2024,
+              "fiscal_period": "Q1",
+              "start": "2024-01-01",
+              "end": "2024-03-31"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "approximate",
+              "low": "189300000",
+              "high": "189300000",
+              "stated": "189.3",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      }
+    ]
+  },
+  "flags": [],
+  "assumptions": [
+    {
+      "statement": "\"the same period in the prior year\" is the three months ended March 31, 2023",
+      "atom": 0,
+      "place": 6,
+      "origin": "human"
+    },
+    {
+      "statement": "\"the same period in the prior year\" is the three months ended March 31, 2023",
+      "atom": 1,
+      "place": 6,
+      "origin": "human"
+    }
+  ],
+  "expected_status": "formal-with-assumptions",
+  "checked_against": "hand; a decrease is a negative change"
+}

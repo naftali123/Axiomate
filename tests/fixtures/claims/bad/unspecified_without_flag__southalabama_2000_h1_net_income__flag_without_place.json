@@ -1,0 +1,26 @@
+{
+  "name": "unspecified_without_flag__southalabama_2000_h1_net_income__flag_without_place",
+  "base": "southalabama_2000_h1_net_income",
+  "expected_error": "unspecified_without_flag",
+  "expected_field": "atoms[0].arguments.4",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].arguments.4",
+      "value": {
+        "state": "unspecified"
+      }
+    },
+    {
+      "op": "set",
+      "path": "claim.flags",
+      "value": [
+        {
+          "reason": "missing_background",
+          "resolved": false,
+          "atom": 0
+        }
+      ]
+    }
+  ]
+}

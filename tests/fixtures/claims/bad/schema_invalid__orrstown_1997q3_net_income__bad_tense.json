@@ -1,0 +1,13 @@
+{
+  "name": "schema_invalid__orrstown_1997q3_net_income__bad_tense",
+  "base": "orrstown_1997q3_net_income",
+  "expected_error": "schema_invalid",
+  "expected_field": "atoms[0].tense",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].tense",
+      "value": "yesterday"
+    }
+  ]
+}

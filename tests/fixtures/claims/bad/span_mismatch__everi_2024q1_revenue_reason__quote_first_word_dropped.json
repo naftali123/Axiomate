@@ -1,0 +1,12 @@
+{
+  "name": "span_mismatch__everi_2024q1_revenue_reason__quote_first_word_dropped",
+  "base": "everi_2024q1_revenue_reason",
+  "expected_error": "span_mismatch",
+  "expected_field": "quote",
+  "operations": [
+    {
+      "op": "set_quote",
+      "value": "was primarily due to the decline in Games revenues described below."
+    }
+  ]
+}

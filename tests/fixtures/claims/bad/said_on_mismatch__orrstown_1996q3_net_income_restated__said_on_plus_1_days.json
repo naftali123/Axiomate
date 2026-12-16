@@ -1,0 +1,13 @@
+{
+  "name": "said_on_mismatch__orrstown_1996q3_net_income_restated__said_on_plus_1_days",
+  "base": "orrstown_1996q3_net_income_restated",
+  "expected_error": "said_on_mismatch",
+  "expected_field": "said_on",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.said_on",
+      "value": "1997-11-15"
+    }
+  ]
+}

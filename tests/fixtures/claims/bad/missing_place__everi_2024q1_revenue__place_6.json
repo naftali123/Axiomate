@@ -1,0 +1,12 @@
+{
+  "name": "missing_place__everi_2024q1_revenue__place_6",
+  "base": "everi_2024q1_revenue",
+  "expected_error": "missing_place",
+  "expected_field": "atoms[0].arguments.6",
+  "operations": [
+    {
+      "op": "delete",
+      "path": "claim.atoms[0].arguments.6"
+    }
+  ]
+}

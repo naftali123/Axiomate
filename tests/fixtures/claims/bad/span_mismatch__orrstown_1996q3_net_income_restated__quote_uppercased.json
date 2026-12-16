@@ -1,0 +1,12 @@
+{
+  "name": "span_mismatch__orrstown_1996q3_net_income_restated__quote_uppercased",
+  "base": "orrstown_1996q3_net_income_restated",
+  "expected_error": "span_mismatch",
+  "expected_field": "quote",
+  "operations": [
+    {
+      "op": "set_quote",
+      "value": "COMPARED TO $ 608,000 FOR THE SAME PERIOD IN 1996"
+    }
+  ]
+}

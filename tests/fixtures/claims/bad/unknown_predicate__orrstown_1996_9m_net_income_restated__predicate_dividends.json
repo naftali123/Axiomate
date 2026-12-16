@@ -1,0 +1,13 @@
+{
+  "name": "unknown_predicate__orrstown_1996_9m_net_income_restated__predicate_dividends",
+  "base": "orrstown_1996_9m_net_income_restated",
+  "expected_error": "unknown_predicate",
+  "expected_field": "atoms[0].predicate",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].predicate",
+      "value": "dividends"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "unknown_predicate__everi_2024q1_revenue__predicate_gross_margin",
+  "base": "everi_2024q1_revenue",
+  "expected_error": "unknown_predicate",
+  "expected_field": "atoms[0].predicate",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[0].predicate",
+      "value": "gross_margin"
+    }
+  ]
+}

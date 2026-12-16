@@ -1,0 +1,13 @@
+{
+  "name": "said_on_mismatch__southalabama_2000q1_ni_eps_both_years__said_on_minus_1_days",
+  "base": "southalabama_2000q1_ni_eps_both_years",
+  "expected_error": "said_on_mismatch",
+  "expected_field": "said_on",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.said_on",
+      "value": "2000-05-14"
+    }
+  ]
+}

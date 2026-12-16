@@ -9,53 +9,62 @@ the default is `axiomate.db` in the current directory.
 
 ## `axiomate ingest <file>`
 
-Options: `--publisher-cik`, `--type`, `--published-on`, `--fiscal-year`,
-`--fiscal-period`, `--format text|html`, `--language` (default `en`).
+Options: `--kind`, `--language`, `--format text|html`, `--published-on`, and
+the kind's attributes, either as repeated `--attr name=value` or as
+`--attributes <file.json>`.
 
 - Success: `{"document_id", "segments": <count>, "created": true|false}`.
   `created` is false when the identical document already existed.
-- Errors: `missing_provenance` (publisher, publication date or type absent),
-  `invalid_provenance` (a provenance value is malformed; the field is named),
+- Errors: `unknown_kind`, `missing_attribute`, `unknown_attribute`,
+  `invalid_attribute` (wrong type or value; the attribute is named),
+  `missing_provenance` (kind, language, format or publication date absent),
+  `invalid_provenance` (the publication date is not a date),
+  `schema_invalid` (a malformed `--attr`, or an attributes file that is not a
+  JSON object),
   `unsupported_format` (also when the bytes are not UTF-8 text),
-  `unsupported_language`, `provenance_conflict`, `empty_document`,
-  `unreadable_file`.
-- A publisher key shorter than ten digits is stored zero-padded to ten.
+  `unsupported_language` (not accepted for the kind, or no segmenter),
+  `provenance_conflict`, `empty_document`, `unreadable_file`.
 
 ## `axiomate document show <document_id> [--segment N]`
 
-- Success: provenance, canonical text and segment count; or, with `--segment`,
-  `{"document_id", "index", "start", "end", "kind", "text"}`.
+- Success: kind, provenance and attributes, canonical text and segment count;
+  or, with `--segment`, `{"document_id", "index", "start", "end", "kind",
+  "text"}`.
 - Errors: `not_found`.
 
 ## `axiomate claim add <claim.json>`
 
-Input: one claim as a flat JSON object with the fields of the data model, plus
-optional `flags` and `assumptions` arrays. `status` and `segment_index` may be
-left out: the status is derived, and the segment is found from the span. If
-given, each must agree with what the store works out. Numbers may be written
-as JSON numbers or as text; they are read exactly. To correct a claim, pass
+Input: one claim as JSON: `document_id`, `span_start`, `span_end`, `quote`,
+`said_on`, `tree`, `atoms` (each with `predicate`, optional trigger span and
+`tense`, and `arguments` keyed by place number, each with `state` and `value`
+and an optional span), and optional `flags` and `assumptions` arrays.
+`status`, `segment_index` and `catalog_version` may be left out: they are
+worked out by the store, and if given must agree. Numbers may be written as
+JSON numbers or as text; they are read exactly. To correct a claim, pass
 `--supersedes <claim_id>`.
 
-- Success: `{"claim_id", "version", "status", "created"}`. `created` is false
-  when the identical claim was already stored.
-- Errors: `schema_invalid` (with the field; also when the file is not JSON),
-  `unknown_metric`, `document_not_found`, `span_mismatch`,
-  `span_outside_segment`, `said_on_mismatch`, `status_mismatch`,
-  `empty_field_without_flag`, `claim_exists` (a different claim is stored for
-  the same span and metric and `--supersedes` was not given), `not_found` (the
-  claim named by `--supersedes` does not exist), `unreadable_file`.
+- Success: `{"claim_id", "version", "status", "created"}`.
+- Errors: `schema_invalid` (with the field; also when the file is not JSON or
+  the tree is malformed), `unknown_predicate`, `unknown_place`,
+  `missing_place`, `invalid_value` (the atom and place are named),
+  `unspecified_without_flag`, `assumed_without_assumption`,
+  `absent_required_place`, `status_mismatch`, `document_not_found`,
+  `said_on_mismatch`, `span_outside_segment`, `span_mismatch`, `claim_exists`,
+  `not_found` (the claim named by `--supersedes`), `unreadable_file`.
 
-## `axiomate claim list --company-cik --metric --fiscal-year [--fiscal-period]`
+## `axiomate claim list --predicate <id> [--arg <place.path>=<value> ...]`
 
+Examples: `--arg 1.id=0001318568 --arg 2.fiscal_year=2024 --arg 2.fiscal_period=Q1`.
 Options: `--all-versions` (default returns only the latest version of each claim).
 
-- Success: an array of claims with flags and assumptions, in the stable order
-  defined in the plan. An empty array when nothing matches. The company key
-  may be given without leading zeros.
+- Success: an array of claims whose tree holds an atom of the predicate whose
+  arguments match every `--arg`, with atoms, flags and assumptions, in the
+  stable order defined in the plan. An empty array when nothing matches.
+  Company keys may be given without leading zeros.
 - A claim is found through its latest version: one corrected to another
   period no longer answers for the old period, unless `--all-versions` is set.
-- Errors: `schema_invalid` (company key, fiscal year or fiscal period absent
-  or malformed), `unknown_metric`.
+- Errors: `schema_invalid` (a malformed `--arg`), `unknown_predicate`,
+  `unknown_place`.
 
 ## `axiomate claim source <claim_id> [--version N]`
 

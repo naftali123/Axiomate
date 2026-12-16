@@ -1,0 +1,13 @@
+{
+  "name": "assumed_without_assumption__geospace_fy2021_9m_revenue_change__given_made_assumed_place_1",
+  "base": "geospace_fy2021_9m_revenue_change",
+  "expected_error": "assumed_without_assumption",
+  "expected_field": "atoms[1].arguments.1",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[1].arguments.1.state",
+      "value": "assumed"
+    }
+  ]
+}

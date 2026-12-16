@@ -1,0 +1,13 @@
+{
+  "name": "invalid_value__geospace_fy2021_9m_revenue_change__stated_not_a_number",
+  "base": "geospace_fy2021_9m_revenue_change",
+  "expected_error": "invalid_value",
+  "expected_field": "atoms[2].arguments.3.value",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[2].arguments.3.value.stated",
+      "value": "eleven"
+    }
+  ]
+}

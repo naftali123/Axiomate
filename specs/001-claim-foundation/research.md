@@ -66,6 +66,32 @@ Each entry records a decision, the reason, and what was rejected.
   non-commercial use only, or contain processed text rather than the original
   filing.
 
+## Generic store: document attributes and catalog predicates (revision, 2026-12-13)
+
+- **Decision**: provenance that only one kind of document has is a JSON
+  attribute checked against a kind registry; every fact is an atom of a
+  catalog predicate with typed places; claims are formulas over atoms.
+- **Reason**: a new domain, document kind or metric must add registry entries,
+  not tables or columns. Spec 005 needs formulas with connectives over general
+  predicates; the financial claims of specs 001–002 are the special case of
+  one atom.
+- **Rejected**: a table per document kind and per claim domain (grows with
+  every case); a single attribute-value table for everything (loses the typed
+  structure that the gate's checks rely on); an attribute-value table for
+  document provenance (attributes are written once and read whole, so a JSON
+  column gives the same flexibility without joins).
+- **Cost**: per-field database constraints become checks in code. One write
+  path and a test that nothing else writes keep this safe.
+
+## Value types: a closed set
+
+- **Decision**: `entity`, `amount`, `period`, `enum`, `text`, each a Pydantic
+  model.
+- **Reason**: the gate selects its checks by type (numeric checks for
+  `amount`, period checks for `period`), so the set of types must be known in
+  advance. Predicates are open; types are not.
+- **Rejected**: free-form JSON values (nothing to check them against).
+
 ## Open points deferred to later features
 
 - The registry of companies and its handling of mergers and renames.

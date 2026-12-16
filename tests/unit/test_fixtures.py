@@ -3,9 +3,10 @@ import hashlib
 import json
 from pathlib import Path
 
+from axiomate.registry.registry import load_catalog
+
 FIXTURES = Path(__file__).resolve().parent.parent / "fixtures"
 DOCS = FIXTURES / "documents"
-METRICS = {"revenue", "net_income", "earnings_per_share", "operating_cash_flow"}
 STATUSES = {"formal", "formal-with-assumptions", "not-formalizable"}
 
 
@@ -40,13 +41,13 @@ def test_every_html_filing_has_embedded_figures():
 
 def test_good_claims_are_well_formed_and_quote_plain_text_filings_verbatim():
     claims = good_claims()
-    assert len(claims) >= 20
+    assert len(claims) >= 31
     files = {entry["file"] for entry in manifest()}
+    predicates = set(load_catalog().predicates)
     for item in claims:
         assert item["document"] in files
         assert item["expected_status"] in STATUSES
-        metric = item["claim"]["metric"]
-        assert metric in METRICS or (metric is None and item["flags"])
+        assert {atom["predicate"] for atom in item["claim"]["atoms"]} <= predicates
         if item["document"].endswith(".txt"):
             text = (DOCS / item["document"]).read_text(encoding="utf-8")
             assert item["quote"] in text, item["name"]
@@ -59,7 +60,7 @@ def test_each_rejection_code_has_at_least_five_corrupted_claims():
         item = json.loads(path.read_text(encoding="utf-8"))
         assert item["base"] in names
         counts[item["expected_error"]] = counts.get(item["expected_error"], 0) + 1
-    assert len(counts) == 8
+    assert len(counts) == 13
     assert min(counts.values()) >= 5
 
 

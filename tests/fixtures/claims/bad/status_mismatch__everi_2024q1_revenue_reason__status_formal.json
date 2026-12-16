@@ -1,0 +1,12 @@
+{
+  "name": "status_mismatch__everi_2024q1_revenue_reason__status_formal",
+  "base": "everi_2024q1_revenue_reason",
+  "expected_error": "status_mismatch",
+  "expected_field": "status",
+  "operations": [
+    {
+      "op": "set_status",
+      "value": "formal"
+    }
+  ]
+}

@@ -4,27 +4,58 @@
   "quote": "Net after tax income for the first nine months of 1996 was \n$1,680,000",
   "quote_occurrence": 1,
   "claim": {
-    "company_cik": "0000826154",
-    "metric": "net_income",
-    "value_kind": "exact",
-    "value_low": "1680000",
-    "value_high": "1680000",
-    "stated_value": "1680000",
-    "stated_scale": "units",
-    "unit": "currency",
-    "currency": "USD",
-    "period_kind": "duration",
-    "fiscal_year": 1996,
-    "fiscal_period": "9M",
-    "period_start": "1996-01-01",
-    "period_end": "1996-09-30",
-    "basis": "reported",
-    "nature": "actual",
-    "comparison": "absolute",
-    "baseline_start": null,
-    "baseline_end": null,
-    "polarity": "affirmed",
-    "said_on": "1996-11-26"
+    "said_on": "1996-11-26",
+    "tree": {
+      "atom": 0
+    },
+    "atoms": [
+      {
+        "predicate": "net_income",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0000826154"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 1996,
+              "fiscal_period": "9M",
+              "start": "1996-01-01",
+              "end": "1996-09-30"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "1680000",
+              "high": "1680000",
+              "stated": "1680000",
+              "scale": "units",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "absent"
+          }
+        }
+      }
+    ]
   },
   "flags": [],
   "assumptions": [],

@@ -1,0 +1,27 @@
+{
+  "name": "unspecified_without_flag__everi_2023q1_pro_forma__resolved_flag_place_2",
+  "base": "everi_2023q1_pro_forma",
+  "expected_error": "unspecified_without_flag",
+  "expected_field": "atoms[1].arguments.2",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.atoms[1].arguments.2",
+      "value": {
+        "state": "unspecified"
+      }
+    },
+    {
+      "op": "set",
+      "path": "claim.flags",
+      "value": [
+        {
+          "reason": "vague_quantity",
+          "resolved": true,
+          "atom": 1,
+          "place": 2
+        }
+      ]
+    }
+  ]
+}

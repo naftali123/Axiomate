@@ -47,6 +47,19 @@
   names the rule. General-purpose parsers accept far more than filings use
   and change between versions.
 
+## Checks by value type (revision, 2026-12-13)
+
+- **Decision**: the gate's checks belong to the value types of spec 001: every
+  `amount` place gets the figure, sign, scale and precision checks; every
+  `period` place the period check; the predicate is checked through the
+  catalog's trigger terms.
+- **Why**: candidates are now atoms of catalog predicates. Tying checks to
+  types means a new financial predicate needs catalog entries and terms, not
+  new code; and the same checks serve any later domain that has amounts or
+  periods.
+- **Rejected**: keeping one check per claim field (would tie the gate to the
+  four metrics and to a claim shape that no longer exists).
+
 ## Evaluation against tags, not against a second model
 
 - **Decision**: tagged figures are the only automatic ground truth.

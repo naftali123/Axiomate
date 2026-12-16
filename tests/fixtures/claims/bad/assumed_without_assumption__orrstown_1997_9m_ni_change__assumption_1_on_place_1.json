@@ -1,0 +1,13 @@
+{
+  "name": "assumed_without_assumption__orrstown_1997_9m_ni_change__assumption_1_on_place_1",
+  "base": "orrstown_1997_9m_ni_change",
+  "expected_error": "assumed_without_assumption",
+  "expected_field": "atoms[2].arguments.6",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.assumptions[1].place",
+      "value": 1
+    }
+  ]
+}

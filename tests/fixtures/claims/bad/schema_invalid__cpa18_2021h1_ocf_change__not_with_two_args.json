@@ -1,0 +1,23 @@
+{
+  "name": "schema_invalid__cpa18_2021h1_ocf_change__not_with_two_args",
+  "base": "cpa18_2021h1_ocf_change",
+  "expected_error": "schema_invalid",
+  "expected_field": "tree.args",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.tree",
+      "value": {
+        "op": "not",
+        "args": [
+          {
+            "atom": 0
+          },
+          {
+            "atom": 0
+          }
+        ]
+      }
+    }
+  ]
+}

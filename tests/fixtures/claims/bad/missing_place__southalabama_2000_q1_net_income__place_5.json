@@ -1,0 +1,12 @@
+{
+  "name": "missing_place__southalabama_2000_q1_net_income__place_5",
+  "base": "southalabama_2000_q1_net_income",
+  "expected_error": "missing_place",
+  "expected_field": "atoms[0].arguments.5",
+  "operations": [
+    {
+      "op": "delete",
+      "path": "claim.atoms[0].arguments.5"
+    }
+  ]
+}

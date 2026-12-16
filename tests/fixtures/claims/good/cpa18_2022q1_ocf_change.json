@@ -4,30 +4,79 @@
   "quote": "Net cash provided by operating activities increased by $13.4 million during the three months ended March 31, 2022 as compared to the same period in 2021",
   "quote_occurrence": 1,
   "claim": {
-    "company_cik": "0001558235",
-    "metric": "operating_cash_flow",
-    "value_kind": "exact",
-    "value_low": "13400000",
-    "value_high": "13400000",
-    "stated_value": "13.4",
-    "stated_scale": "millions",
-    "unit": "currency",
-    "currency": "USD",
-    "period_kind": "duration",
-    "fiscal_year": 2022,
-    "fiscal_period": "Q1",
-    "period_start": "2022-01-01",
-    "period_end": "2022-03-31",
-    "basis": "reported",
-    "nature": "actual",
-    "comparison": "change_vs_period",
-    "baseline_start": "2021-01-01",
-    "baseline_end": "2021-03-31",
-    "polarity": "affirmed",
-    "said_on": "2022-05-09"
+    "said_on": "2022-05-09",
+    "tree": {
+      "atom": 0
+    },
+    "atoms": [
+      {
+        "predicate": "operating_cash_flow",
+        "tense": "none",
+        "arguments": {
+          "1": {
+            "state": "given",
+            "value": {
+              "scheme": "cik",
+              "id": "0001558235"
+            }
+          },
+          "2": {
+            "state": "given",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": 2022,
+              "fiscal_period": "Q1",
+              "start": "2022-01-01",
+              "end": "2022-03-31"
+            }
+          },
+          "3": {
+            "state": "given",
+            "value": {
+              "precision": "exact",
+              "low": "13400000",
+              "high": "13400000",
+              "stated": "13.4",
+              "scale": "millions",
+              "unit": "currency",
+              "currency": "USD"
+            }
+          },
+          "4": {
+            "state": "given",
+            "value": "reported"
+          },
+          "5": {
+            "state": "given",
+            "value": "actual"
+          },
+          "6": {
+            "state": "assumed",
+            "value": {
+              "kind": "duration",
+              "fiscal_year": null,
+              "fiscal_period": null,
+              "start": "2021-01-01",
+              "end": "2021-03-31"
+            },
+            "span": [
+              129,
+              152
+            ]
+          }
+        }
+      }
+    ]
   },
   "flags": [],
-  "assumptions": [],
-  "expected_status": "formal",
+  "assumptions": [
+    {
+      "statement": "\"the same period in 2021\" is 2021-01-01 to 2021-03-31",
+      "atom": 0,
+      "place": 6,
+      "origin": "human"
+    }
+  ],
+  "expected_status": "formal-with-assumptions",
   "checked_against": "facts: 30047000 - 16652000 = 13395000"
 }

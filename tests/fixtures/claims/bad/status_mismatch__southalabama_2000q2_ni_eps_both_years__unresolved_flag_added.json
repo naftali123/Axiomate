@@ -1,0 +1,20 @@
+{
+  "name": "status_mismatch__southalabama_2000q2_ni_eps_both_years__unresolved_flag_added",
+  "base": "southalabama_2000q2_ni_eps_both_years",
+  "expected_error": "status_mismatch",
+  "expected_field": "status",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.flags",
+      "value": [
+        {
+          "reason": "missing_background",
+          "resolved": false,
+          "atom": 2,
+          "place": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,11 +1,16 @@
 """Build correct claims mechanically from the figures tagged in the HTML filings.
 
 For every tagged figure of the four metrics that is visible in the stored
-text, one claim is written whose quote is the figure as displayed. What the
-tag says and the figure does not (period, scale) is recorded as an assumption,
-as principle III requires. The metric gets an assumption only when the label
-of the row does not name it, judged by the short keyword list below, which is
-independent of the gate's own term lists.
+text, one claim is written whose quote is the figure as displayed. A claim is
+in the atom form of spec 001: `tree` {"atom": 0}, one atom of the financial
+predicate named by the metric (place 1 company, 2 period, 3 amount, 4 basis,
+5 nature, 6 absent), the document, segment and absolute span, and the quote.
+What the tag says and the figure does not is recorded as an assumption, as
+principle III requires: the period (place 2, state "assumed"), the scale
+(place 3, state "assumed"; not for per-share figures). The predicate gets an
+assumption (no place) only when the label of the row does not name it, judged
+by the short keyword list below, which is independent of the gate's own term
+lists. The flat-to-atom mapping is that of tools/claims_to_atoms.py.
 
 No assumption is added for the sign: a negative figure must be recognizable
 from how the filing displays it.
@@ -22,9 +27,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "tools"))
 
 from axiomate.documents.segment import segment  # noqa: E402
 from axiomate.evaluate.tagged import locate  # noqa: E402
+import claims_to_atoms  # noqa: E402
 
 DOCS = ROOT / "tests" / "fixtures" / "documents"
 FACTS = ROOT / "tests" / "fixtures" / "facts"
@@ -36,6 +43,11 @@ KEYWORDS = {
     "earnings_per_share": ("per share",),
     "operating_cash_flow": ("operating activities",),
 }
+
+FLAT_FIELDS = ("company_cik", "metric", "value_kind", "value_low", "value_high", "stated_value", "stated_scale", "unit",
+               "currency", "period_kind", "fiscal_year", "fiscal_period", "period_start", "period_end", "basis",
+               "nature", "comparison", "baseline_start", "baseline_end", "polarity", "said_on")
+
 
 def fiscal_label(start: date, end: date, year_end: str) -> tuple[int, str] | None:
     """Fiscal year and period of [start, end] for a fiscal year ending on MMDD `year_end`."""
@@ -50,6 +62,25 @@ def fiscal_label(start: date, end: date, year_end: str) -> tuple[int, str] | Non
     if months == 3 and months_into_year in (6, 9, 12):
         return fiscal_year, f"Q{months_into_year // 3}"
     return None
+
+
+def atom_claim(name: str, flat: dict, assumptions: list[dict], quote: str) -> dict:
+    """The claim in the atom form for a flat claim (with document, segment and span fields) and its assumptions.
+
+    Uses the field-by-field mapping of claims_to_atoms and checks it with that module's `differences`.
+    """
+    fields = {k: v for k, v in flat.items() if k in FLAT_FIELDS}
+    old = {"name": name, "document": "", "quote": quote, "quote_occurrence": 1, "claim": fields, "flags": [],
+           "assumptions": assumptions, "expected_status": "formal", "checked_against": ""}
+    new = claims_to_atoms.to_atoms(old)
+    problems = claims_to_atoms.differences(old, new)
+    if problems:
+        raise SystemExit(f"{name}: {'; '.join(problems)}")
+    inner = new["claim"]
+    return {"document_id": flat["document_id"], "segment_index": flat["segment_index"],
+            "span_start": flat["span_start"], "span_end": flat["span_end"], "quote": quote,
+            "said_on": inner["said_on"], "tree": inner["tree"], "atoms": inner["atoms"],
+            "flags": new["flags"], "assumptions": new["assumptions"]}
 
 
 def main() -> int:
@@ -84,21 +115,21 @@ def main() -> int:
             if not any(word in row.split("\t")[0].lower() for word in KEYWORDS[fact["metric"]]):
                 assumptions.append({"statement": f"The metric is {fact['metric']}, per the filing's embedded tag",
                                     "field": "metric", "origin": "context_store"})
+            flat = {
+                "company_cik": entry["cik"], "metric": fact["metric"], "value_kind": "exact",
+                "value_low": fact["value"], "value_high": fact["value"],
+                "stated_value": text[start:end].replace(",", ""), "stated_scale": fact["stated_scale"],
+                "unit": "currency_per_share" if per_share else "currency", "currency": "USD",
+                "period_kind": "duration", "fiscal_year": label[0], "fiscal_period": label[1],
+                "period_start": fact["period_start"], "period_end": fact["period_end"],
+                "basis": "reported", "nature": "actual", "comparison": "absolute",
+                "baseline_start": None, "baseline_end": None, "polarity": "affirmed",
+                "document_id": entry["sha256"], "segment_index": holder, "span_start": start, "span_end": end,
+                "quote": text[start:end], "said_on": f"{filed[:4]}-{filed[4:6]}-{filed[6:]}",
+            }
             claims.append({
                 "name": name, "document": entry["file"], "fact_id": fact["id"], "segment_text": row,
-                "claim": {
-                    "company_cik": entry["cik"], "metric": fact["metric"], "value_kind": "exact",
-                    "value_low": fact["value"], "value_high": fact["value"],
-                    "stated_value": text[start:end].replace(",", ""), "stated_scale": fact["stated_scale"],
-                    "unit": "currency_per_share" if per_share else "currency", "currency": "USD",
-                    "period_kind": "duration", "fiscal_year": label[0], "fiscal_period": label[1],
-                    "period_start": fact["period_start"], "period_end": fact["period_end"],
-                    "basis": "reported", "nature": "actual", "comparison": "absolute",
-                    "baseline_start": None, "baseline_end": None, "polarity": "affirmed",
-                    "document_id": entry["sha256"], "segment_index": holder, "span_start": start, "span_end": end,
-                    "quote": text[start:end], "said_on": f"{filed[:4]}-{filed[4:6]}-{filed[6:]}",
-                    "flags": [], "assumptions": assumptions,
-                },
+                "claim": atom_claim(name, flat, assumptions, text[start:end]),
             })
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"claims": claims, "skipped": skipped}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

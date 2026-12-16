@@ -1,0 +1,13 @@
+{
+  "name": "schema_invalid__orrstown_1997q3_ni_change__unknown_key_in_claim",
+  "base": "orrstown_1997q3_ni_change",
+  "expected_error": "schema_invalid",
+  "expected_field": "confidence",
+  "operations": [
+    {
+      "op": "set",
+      "path": "claim.confidence",
+      "value": "high"
+    }
+  ]
+}

@@ -1,9 +1,11 @@
 """Rules that read figures, periods and terms from a quote (spec 002, tasks T001-T003)."""
 from decimal import Decimal
 
+import re
+
 import pytest
 
-from axiomate.gate.lexicon import approximation_before, hedges_in, metric_evidence
+from axiomate.gate.lexicon import approximation_before, hedges_in, predicate_evidence
 from axiomate.gate.numbers import find_figures
 from axiomate.gate.periods import find_periods
 
@@ -97,7 +99,7 @@ def test_relative_and_incomplete_phrases_are_not_periods(text):
     ("Diluted earnings per share", "earnings_per_share"),
 ])
 def test_metric_terms_are_recognized(text, metric):
-    assert metric_evidence(text, metric) == "term"
+    assert predicate_evidence(text, metric) == "term"
 
 
 @pytest.mark.parametrize("text, metric", [
@@ -105,17 +107,17 @@ def test_metric_terms_are_recognized(text, metric):
     ("Gaming operations revenue", "revenue"), ("Interest income", "net_income"),
 ])
 def test_component_of_a_metric_is_not_the_metric(text, metric):
-    assert metric_evidence(text, metric) in ("component", None)
+    assert predicate_evidence(text, metric) in ("component", None)
 
 
 def test_per_share_wording_is_not_evidence_for_net_income_itself():
-    assert metric_evidence("Net income per share was $ .71", "net_income") is None
-    assert metric_evidence("net income of $ 728,000, or $ .71 per share", "net_income") == "term"
+    assert predicate_evidence("Net income per share was $ .71", "net_income") is None
+    assert predicate_evidence("net income of $ 728,000, or $ .71 per share", "net_income") == "term"
 
 
 def test_absent_terms_give_no_evidence():
-    assert metric_evidence("compared to $1,504,000 for the same period in 1995", "net_income") is None
-    assert metric_evidence("Total revenues decreased", "operating_cash_flow") is None
+    assert predicate_evidence("compared to $1,504,000 for the same period in 1995", "net_income") is None
+    assert predicate_evidence("Total revenues decreased", "operating_cash_flow") is None
 
 
 def test_approximation_word_counts_only_just_before_the_figure():
@@ -133,3 +135,42 @@ def test_approximation_word_counts_only_just_before_the_figure():
 ])
 def test_hedging_words_are_found_by_kind(text, kinds):
     assert hedges_in(text) == kinds
+
+
+# -- predicate terms come from the catalog (spec 002, task T035) --------------
+# The first version's own patterns, kept here as the reference.
+_V1 = {
+    "net_income": re.compile(
+        r"\bnet\s+(?:after[- ]tax\s+)?(?:\(loss\)\s+income|income\s+\(loss\)|income|loss|earnings)\b", re.IGNORECASE),
+    "earnings_per_share": re.compile(
+        r"\bper\s+(?:common\s+|diluted\s+|basic\s+)?share\b|\bearnings\s+per\b|\bEPS\b", re.IGNORECASE),
+    "operating_cash_flow": re.compile(
+        r"\boperating\s+activities\b|\bcash\s+flows?\s+from\s+operations\b|\boperating\s+cash\s+flows?\b",
+        re.IGNORECASE),
+    "revenue": re.compile(r"\b(?:revenues?|sales)\b", re.IGNORECASE),
+}
+_PHRASES = [
+    f"{lead}{term}{tail}"
+    for term in [
+        "net income", "Net Income", "net loss", "NET EARNINGS", "net income (loss)", "net (loss) income",
+        "net after-tax income", "net after tax loss", "net after-tax (loss) income", "net  income",
+        "per share", "per common share", "per diluted share", "per basic share", "earnings per", "EPS", "eps",
+        "operating activities", "cash flow from operations", "cash flows from operations", "operating cash flow",
+        "operating cash flows", "revenue", "Revenues", "sales", "SALES",
+        "netincome", "net incomes", "pershare", "operating activity", "presales", "revenue-based",
+    ]
+    for lead, tail in [("", ""), ("the ", " was $4.6 million"), ("(", ")")]
+]
+
+
+@pytest.mark.parametrize("predicate", sorted(_V1))
+def test_catalog_terms_recognise_what_the_first_version_did(predicate):
+    from axiomate.gate.lexicon import _terms
+    from axiomate.registry.registry import load_catalog
+    terms = _terms(load_catalog(), predicate)
+    for phrase in _PHRASES:
+        assert bool(terms.search(phrase)) == bool(_V1[predicate].search(phrase)), (predicate, phrase)
+
+
+def test_financial_figure_has_no_terms():
+    assert predicate_evidence("rental revenue of $5.4 million", "financial_figure") is None

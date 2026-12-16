@@ -1,0 +1,12 @@
+{
+  "name": "schema_invalid__geospace_fy2021q3_revenue_change__missing_said_on",
+  "base": "geospace_fy2021q3_revenue_change",
+  "expected_error": "schema_invalid",
+  "expected_field": "said_on",
+  "operations": [
+    {
+      "op": "delete",
+      "path": "claim.said_on"
+    }
+  ]
+}
