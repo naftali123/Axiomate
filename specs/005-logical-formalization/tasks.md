@@ -50,11 +50,11 @@ session reviews every delegated result before ticking the task.
 ## Phase 3 – General predicates and cue lexicon (development data only)
 
 - [ ] T009 **owner** Draft skeletons and formulas for the development sentences (the primary session drafts); the owner confirms or corrects each. Store in `eval/formal/gold/`.
-- [ ] T010 [P] Tests for `formal/hebrew.py` (decisions 3–4): niqqud removal, quote mapping, prefix stripping in allowed orders, the `ו` exception list, offsets kept on the stored text.
-- [ ] T011 Check the licence of the Lojban root list; record the result in `research.md`. If it does not allow reuse, place structures are written from scratch.
+- [x] T010 [P] Tests for `formal/hebrew.py` (decisions 3–4): niqqud removal, quote mapping, prefix stripping in allowed orders, the `ו` exception list, offsets kept on the stored text.
+- [x] T011 Check the licence of the Lojban root list; record the result in `research.md`. If it does not allow reuse, place structures are written from scratch.
 - [ ] T012 Write the general predicates (60–100) into spec 001's catalog as its next version, from the confirmed development formulas (decision 8); test that the catalog still loads and that no Hebrew trigger form belongs to two predicates without a recorded reason.
-- [ ] T013 Write cue lexicon version 1 (`formal/cues.py`), including the ambiguity patterns.
-- [ ] T014 [delegate: sonnet] Implement `formal/hebrew.py` until the tests of T010 pass.
+- [x] T013 Write cue lexicon version 1 (`formal/cues.py`), including the ambiguity patterns.
+- [x] T014 [delegate: sonnet] Implement `formal/hebrew.py` until the tests of T010 pass.
 
 **Checkpoint**: general predicates and the lexicon exist, built only from development data.
 

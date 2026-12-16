@@ -115,7 +115,12 @@ tools/
 
 4. **Prefix letters.** A token may start with up to three of `ו`, `ה`, `ש`,
    `ב`, `כ`, `ל`, `מ` in the orders Hebrew allows (`ו`, `ש`, `וש`, `וכש`,
-   `שב`, `ומה`, …). A word is matched against the lexicon and the catalog both
+   `שב`, `ומה`, …): an optional `ו`, then optionally `ש` or `כש`, then
+   optionally one of `ב`, `כ`, `ל`, `מ`, then optionally the article `ה`,
+   which is written only at the start or after `ו`, `ש` or `מ`. The stem left
+   has at least two letters. A token is a run of letters and digits; a
+   geresh or gershayim inside or at the end of a word, and a `.` or `,`
+   between digits, belong to it; maqaf and hyphen separate tokens. A word is matched against the lexicon and the catalog both
    as written and with each allowed prefix removed. A leading `ו` counts as a
    conjunction unless the token is on a fixed list of words that begin with
    `ו` (`ועדה`, `ורד`, `ויכוח`, …). The list is part of the lexicon and
@@ -152,12 +157,11 @@ tools/
 
 8. **General predicates** are entries of spec 001's catalog in domain
    `general`, in its format: id, glosses, places (role, type `text` or
-   `entity`, required), trigger forms with their tenses, and an optional
-   Lojban root they were adapted from. Only a place the predicate cannot be
-   stated without is required. The first set is written from the development
-   sentences only, 60–100 predicates, as the next catalog version. The Lojban root list is used
-   only after its licence is confirmed (task T011); otherwise place
-   structures are written from scratch.
+   `entity`, required), and trigger forms with their tenses. Only a place the
+   predicate cannot be stated without is required. The first set is written
+   from the development sentences only, 60–100 predicates, as the next catalog
+   version. Place structures are written from scratch: the licence of the
+   Lojban root list could not be confirmed (task T011, `research.md` R1).
 
 9. **The model's task.** One call per sentence that has a skeleton. The
    request holds the instructions and the catalog as a cached prefix, then the
@@ -271,7 +275,7 @@ Errors and outputs follow the conventions of specs 001–002.
 | The `ו` rule splits a word that begins with ו | Exception list in the versioned lexicon; skeleton precision (98%) catches it on held-out |
 | Catalog tuned to the development set | Held-out sentences sealed before the catalog; out-of-catalog sentences count as correct flags but lower coverage, reported as such |
 | Labelling 300 formulas takes the owner's time | Drafts by a model, confirmation by the owner; the guide fixes one way to write each case |
-| Lojban root list licence unclear | Checked before use (T011); fallback is to write place structures from scratch |
+| Lojban root list licence unclear | Checked (T011): not confirmed, so place structures are written from scratch |
 | Wikipedia text changes | Revisions are pinned and extracts stored unchanged with hashes |
 | Shared records do not fit general sentences | Found while building phases 4–6; any change goes into specs 001–002 themselves, not around them |
 
