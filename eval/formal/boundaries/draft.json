@@ -1,0 +1,3388 @@
+{
+ "segmenter_version": "1",
+ "drafted_by": "segmenter",
+ "confirmed_by": null,
+ "confirmed_on": null,
+ "articles": [
+  {
+   "page_id": 167585,
+   "title": "תנועה (מערכות מידע)",
+   "file": "001.txt",
+   "lead_sha256": "1632c006d8dcf2fdb9789b3fd9a8eaf8f220c70d0c1192cafccad508761a4cc5",
+   "segments": [
+    [
+     0,
+     100,
+     "sentence"
+    ],
+    [
+     101,
+     226,
+     "sentence"
+    ],
+    [
+     227,
+     250,
+     "sentence"
+    ],
+    [
+     251,
+     347,
+     "sentence"
+    ],
+    [
+     348,
+     403,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 25779,
+   "title": "מגיש עזרה ראשונה בישראל",
+   "file": "002.txt",
+   "lead_sha256": "0b6fe6d15b152145c6327479173e1c74d7f3aa8d30a07e10c7bd69714821d9b7",
+   "segments": [
+    [
+     0,
+     68,
+     "sentence"
+    ],
+    [
+     69,
+     148,
+     "sentence"
+    ],
+    [
+     149,
+     314,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 123730,
+   "title": "קארל מלון",
+   "file": "003.txt",
+   "lead_sha256": "d76fd6bed082c0ce3524fadf4e22c4b37c6d92227990228a8341c710bedc7265",
+   "segments": [
+    [
+     0,
+     221,
+     "sentence"
+    ],
+    [
+     222,
+     265,
+     "sentence"
+    ],
+    [
+     266,
+     376,
+     "sentence"
+    ],
+    [
+     378,
+     515,
+     "sentence"
+    ],
+    [
+     516,
+     659,
+     "sentence"
+    ],
+    [
+     660,
+     718,
+     "sentence"
+    ],
+    [
+     720,
+     813,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 293561,
+   "title": "ספקס (מחוז)",
+   "file": "004.txt",
+   "lead_sha256": "c357202d3330e418000ce9412eb9a783a4cf8b6812556e6a976d6030dc6418ef",
+   "segments": [
+    [
+     0,
+     57,
+     "sentence"
+    ],
+    [
+     58,
+     180,
+     "sentence"
+    ],
+    [
+     181,
+     207,
+     "sentence"
+    ],
+    [
+     209,
+     289,
+     "sentence"
+    ],
+    [
+     290,
+     428,
+     "sentence"
+    ],
+    [
+     429,
+     505,
+     "sentence"
+    ],
+    [
+     506,
+     683,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 350719,
+   "title": "ביטולה",
+   "file": "005.txt",
+   "lead_sha256": "67eb7bf6a9d932a70029890c9581c59c1f93e89d4ce7f56c43a1398a5da367ec",
+   "segments": [
+    [
+     0,
+     190,
+     "sentence"
+    ],
+    [
+     191,
+     295,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 152809,
+   "title": "תלמיד",
+   "file": "006.txt",
+   "lead_sha256": "865a92118f075d745755660556ecf6f0d55d3634ac5c83cf9b4169c5241886b2",
+   "segments": [
+    [
+     0,
+     110,
+     "sentence"
+    ],
+    [
+     111,
+     232,
+     "sentence"
+    ],
+    [
+     233,
+     314,
+     "sentence"
+    ],
+    [
+     316,
+     399,
+     "sentence"
+    ],
+    [
+     400,
+     470,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 100389,
+   "title": "IOS (סיסקו)",
+   "file": "007.txt",
+   "lead_sha256": "38a6b2e045bc36978ae475dd2f4762f16a58cd9124711ca51bb160230aea5a89",
+   "segments": [
+    [
+     0,
+     112,
+     "sentence"
+    ],
+    [
+     113,
+     254,
+     "sentence"
+    ],
+    [
+     256,
+     420,
+     "sentence"
+    ],
+    [
+     421,
+     539,
+     "sentence"
+    ],
+    [
+     540,
+     718,
+     "sentence"
+    ],
+    [
+     719,
+     856,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 325471,
+   "title": "הנס בתה",
+   "file": "008.txt",
+   "lead_sha256": "73b74f3b512bdd6e7d33d826dc8603299fae92d9fb906e560effc68bff52be1f",
+   "segments": [
+    [
+     0,
+     136,
+     "sentence"
+    ],
+    [
+     137,
+     257,
+     "sentence"
+    ],
+    [
+     258,
+     394,
+     "sentence"
+    ],
+    [
+     395,
+     448,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 155971,
+   "title": "בוזון כיול",
+   "file": "009.txt",
+   "lead_sha256": "781ab4bf3001b885ad4736826777b606404e50fafd2563e870119cf14c59848c",
+   "segments": [
+    [
+     0,
+     67,
+     "sentence"
+    ],
+    [
+     68,
+     163,
+     "sentence"
+    ],
+    [
+     165,
+     287,
+     "sentence"
+    ],
+    [
+     288,
+     418,
+     "sentence"
+    ],
+    [
+     419,
+     558,
+     "sentence"
+    ],
+    [
+     560,
+     633,
+     "sentence"
+    ],
+    [
+     634,
+     688,
+     "sentence"
+    ],
+    [
+     690,
+     777,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 185343,
+   "title": "פוליאנדריה",
+   "file": "010.txt",
+   "lead_sha256": "fab28504d0b2f738f7196680ad74dd17b4132f6e036b0feaaf794a5ed3c29152",
+   "segments": [
+    [
+     0,
+     97,
+     "sentence"
+    ],
+    [
+     99,
+     213,
+     "sentence"
+    ],
+    [
+     214,
+     300,
+     "sentence"
+    ],
+    [
+     302,
+     542,
+     "sentence"
+    ],
+    [
+     544,
+     762,
+     "sentence"
+    ],
+    [
+     764,
+     959,
+     "sentence"
+    ],
+    [
+     960,
+     1142,
+     "sentence"
+    ],
+    [
+     1143,
+     1231,
+     "sentence"
+    ],
+    [
+     1232,
+     1323,
+     "sentence"
+    ],
+    [
+     1324,
+     1362,
+     "sentence"
+    ],
+    [
+     1363,
+     1403,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 49695,
+   "title": "מספר כמעט משוכלל",
+   "file": "011.txt",
+   "lead_sha256": "71a410d2f9cf31e533044da958af3c54b653c88fc73c284527db21279257f06c",
+   "segments": [
+    [
+     0,
+     139,
+     "sentence"
+    ],
+    [
+     140,
+     214,
+     "sentence"
+    ],
+    [
+     215,
+     286,
+     "sentence"
+    ],
+    [
+     287,
+     345,
+     "sentence"
+    ],
+    [
+     347,
+     396,
+     "sentence"
+    ],
+    [
+     398,
+     456,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 35424,
+   "title": "חברת החדשות",
+   "file": "012.txt",
+   "lead_sha256": "4f7932ad773f1b2d66108b6163c6f02b576ae9370ddefdf780ba707fe4f850e5",
+   "segments": [
+    [
+     0,
+     158,
+     "sentence"
+    ],
+    [
+     159,
+     235,
+     "sentence"
+    ],
+    [
+     237,
+     379,
+     "sentence"
+    ],
+    [
+     380,
+     456,
+     "sentence"
+    ],
+    [
+     457,
+     509,
+     "sentence"
+    ],
+    [
+     511,
+     680,
+     "sentence"
+    ],
+    [
+     681,
+     953,
+     "sentence"
+    ],
+    [
+     954,
+     1052,
+     "sentence"
+    ],
+    [
+     1053,
+     1371,
+     "sentence"
+    ],
+    [
+     1372,
+     1607,
+     "sentence"
+    ],
+    [
+     1609,
+     1781,
+     "sentence"
+    ],
+    [
+     1782,
+     1854,
+     "sentence"
+    ],
+    [
+     1855,
+     2047,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 13167,
+   "title": "התבוללות",
+   "file": "013.txt",
+   "lead_sha256": "3014dd37f97c1d11daa61083c287a811fdd537d6cbe5149ad9c0650dd50ab5cc",
+   "segments": [
+    [
+     0,
+     80,
+     "sentence"
+    ],
+    [
+     81,
+     149,
+     "sentence"
+    ],
+    [
+     150,
+     310,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 11756,
+   "title": "פלואוריד",
+   "file": "014.txt",
+   "lead_sha256": "f979b8d85901e7ac5cc70de7b6ad7e90966119dbdf75518f23936bc43edc5339",
+   "segments": [
+    [
+     0,
+     106,
+     "sentence"
+    ],
+    [
+     107,
+     128,
+     "sentence"
+    ],
+    [
+     130,
+     188,
+     "sentence"
+    ],
+    [
+     189,
+     230,
+     "sentence"
+    ],
+    [
+     231,
+     284,
+     "sentence"
+    ],
+    [
+     285,
+     399,
+     "sentence"
+    ],
+    [
+     400,
+     459,
+     "sentence"
+    ],
+    [
+     460,
+     555,
+     "sentence"
+    ],
+    [
+     557,
+     647,
+     "sentence"
+    ],
+    [
+     648,
+     770,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 173635,
+   "title": "משפט אזרחי",
+   "file": "015.txt",
+   "lead_sha256": "44218d3aeabe04afc6ab31c4cd3d97f4ddc35340f1e4c1fa30cc8398f3a34f32",
+   "segments": [
+    [
+     0,
+     133,
+     "sentence"
+    ],
+    [
+     134,
+     302,
+     "sentence"
+    ],
+    [
+     303,
+     450,
+     "sentence"
+    ],
+    [
+     452,
+     619,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 11932,
+   "title": "מלח בישול",
+   "file": "016.txt",
+   "lead_sha256": "614b7964bb515cff2db488514c154813f97c7a4f4552cae1179af712809d0b64",
+   "segments": [
+    [
+     0,
+     149,
+     "sentence"
+    ],
+    [
+     150,
+     177,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 483215,
+   "title": "דוד \"הכי טוב\"",
+   "file": "017.txt",
+   "lead_sha256": "abc940c3291e3f059fa021412dd8cca37721c919c73b72a948a672242d92c6d7",
+   "segments": [
+    [
+     0,
+     134,
+     "sentence"
+    ],
+    [
+     135,
+     218,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 613537,
+   "title": "פול דייוויס",
+   "file": "018.txt",
+   "lead_sha256": "a3ddad9567bcf4b3d86ab84450c162bbf6a06e647484221c228d2877936981e7",
+   "segments": [
+    [
+     0,
+     92,
+     "sentence"
+    ],
+    [
+     94,
+     126,
+     "sentence"
+    ],
+    [
+     127,
+     191,
+     "sentence"
+    ],
+    [
+     192,
+     383,
+     "sentence"
+    ],
+    [
+     385,
+     497,
+     "sentence"
+    ],
+    [
+     498,
+     631,
+     "sentence"
+    ],
+    [
+     632,
+     859,
+     "sentence"
+    ],
+    [
+     861,
+     1025,
+     "sentence"
+    ],
+    [
+     1026,
+     1086,
+     "sentence"
+    ],
+    [
+     1087,
+     1197,
+     "sentence"
+    ],
+    [
+     1198,
+     1280,
+     "sentence"
+    ],
+    [
+     1282,
+     1351,
+     "sentence"
+    ],
+    [
+     1352,
+     1462,
+     "sentence"
+    ],
+    [
+     1463,
+     1528,
+     "sentence"
+    ],
+    [
+     1529,
+     1684,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 420049,
+   "title": "מיקרו אשראי",
+   "file": "019.txt",
+   "lead_sha256": "eaf5cbcecefe72638e38fab1641b06a1534ef12e0175b4d0941b6c0f8d1760bc",
+   "segments": [
+    [
+     0,
+     87,
+     "sentence"
+    ],
+    [
+     88,
+     198,
+     "sentence"
+    ],
+    [
+     199,
+     345,
+     "sentence"
+    ],
+    [
+     346,
+     444,
+     "sentence"
+    ],
+    [
+     446,
+     650,
+     "sentence"
+    ],
+    [
+     651,
+     784,
+     "sentence"
+    ],
+    [
+     785,
+     942,
+     "sentence"
+    ],
+    [
+     943,
+     1009,
+     "sentence"
+    ],
+    [
+     1010,
+     1109,
+     "sentence"
+    ],
+    [
+     1110,
+     1224,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 101761,
+   "title": "ארבעת המופלאים",
+   "file": "020.txt",
+   "lead_sha256": "7bd7e4dce30256e8b20dabd40b811bc8c03b50b862bd236097d82101532c3df8",
+   "segments": [
+    [
+     0,
+     120,
+     "sentence"
+    ],
+    [
+     121,
+     226,
+     "sentence"
+    ],
+    [
+     227,
+     290,
+     "sentence"
+    ],
+    [
+     291,
+     398,
+     "sentence"
+    ],
+    [
+     400,
+     530,
+     "sentence"
+    ],
+    [
+     531,
+     648,
+     "sentence"
+    ],
+    [
+     649,
+     720,
+     "sentence"
+    ],
+    [
+     721,
+     834,
+     "sentence"
+    ],
+    [
+     835,
+     935,
+     "sentence"
+    ],
+    [
+     936,
+     1070,
+     "sentence"
+    ],
+    [
+     1071,
+     1288,
+     "sentence"
+    ],
+    [
+     1289,
+     1377,
+     "sentence"
+    ],
+    [
+     1378,
+     1495,
+     "sentence"
+    ],
+    [
+     1496,
+     1569,
+     "sentence"
+    ],
+    [
+     1571,
+     1663,
+     "sentence"
+    ],
+    [
+     1664,
+     1774,
+     "sentence"
+    ],
+    [
+     1775,
+     1875,
+     "sentence"
+    ],
+    [
+     1876,
+     2044,
+     "sentence"
+    ],
+    [
+     2045,
+     2127,
+     "sentence"
+    ],
+    [
+     2128,
+     2180,
+     "sentence"
+    ],
+    [
+     2182,
+     2308,
+     "sentence"
+    ],
+    [
+     2310,
+     2413,
+     "sentence"
+    ],
+    [
+     2414,
+     2572,
+     "sentence"
+    ],
+    [
+     2573,
+     2690,
+     "sentence"
+    ],
+    [
+     2692,
+     2850,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 395185,
+   "title": "הוויכוח הגדול",
+   "file": "021.txt",
+   "lead_sha256": "a45d7d6e216fcc4d146915e2de7dc2c08da0d4bfd0e11c525e256ad7d6f60a93",
+   "segments": [
+    [
+     0,
+     139,
+     "sentence"
+    ],
+    [
+     140,
+     239,
+     "sentence"
+    ],
+    [
+     240,
+     360,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 258373,
+   "title": "משיבון",
+   "file": "022.txt",
+   "lead_sha256": "073af5e343567e27ee172acb5a8afce56a29e069d04d3355df19e5c153144a39",
+   "segments": [
+    [
+     0,
+     87,
+     "sentence"
+    ],
+    [
+     89,
+     160,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 506746,
+   "title": "Back to Black (שיר)",
+   "file": "023.txt",
+   "lead_sha256": "80aa6550305ca5fc5b4746ed0ae1e01c94090b5333ffa959678b0544fe028e1b",
+   "segments": [
+    [
+     0,
+     123,
+     "sentence"
+    ],
+    [
+     125,
+     202,
+     "sentence"
+    ],
+    [
+     204,
+     281,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 116628,
+   "title": "יום המתים",
+   "file": "024.txt",
+   "lead_sha256": "b4e1af2d89b2926f6d955f5ff6d405db40ac613736c21255705ba53a1a095b19",
+   "segments": [
+    [
+     0,
+     188,
+     "sentence"
+    ],
+    [
+     189,
+     314,
+     "sentence"
+    ],
+    [
+     316,
+     454,
+     "sentence"
+    ],
+    [
+     455,
+     531,
+     "sentence"
+    ],
+    [
+     532,
+     622,
+     "sentence"
+    ],
+    [
+     624,
+     694,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 375240,
+   "title": "מרכז התחמושת",
+   "file": "025.txt",
+   "lead_sha256": "a1ce778ae5f9ea28e10da333089f2181c5f4ed39694515efed748af5db3fb101",
+   "segments": [
+    [
+     0,
+     76,
+     "sentence"
+    ],
+    [
+     77,
+     187,
+     "sentence"
+    ],
+    [
+     188,
+     271,
+     "sentence"
+    ],
+    [
+     273,
+     425,
+     "sentence"
+    ],
+    [
+     426,
+     581,
+     "sentence"
+    ],
+    [
+     582,
+     657,
+     "sentence"
+    ],
+    [
+     659,
+     879,
+     "sentence"
+    ],
+    [
+     881,
+     1073,
+     "sentence"
+    ],
+    [
+     1074,
+     1139,
+     "sentence"
+    ],
+    [
+     1141,
+     1181,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 68332,
+   "title": "יצחק יעקב וייס",
+   "file": "026.txt",
+   "lead_sha256": "8c6befac7f2ce11e0a6a9a3401be41c5ae6ab3d8d37ecd5db016a6a0f084b170",
+   "segments": [
+    [
+     0,
+     134,
+     "sentence"
+    ],
+    [
+     135,
+     205,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 214877,
+   "title": "איסור גנבת אדם",
+   "file": "027.txt",
+   "lead_sha256": "59d558d042e5f7e556faaa23c2eee5a6cdfd20ca441cf382b2371bfc3f31e11b",
+   "segments": [
+    [
+     0,
+     89,
+     "sentence"
+    ],
+    [
+     91,
+     108,
+     "sentence"
+    ],
+    [
+     109,
+     145,
+     "sentence"
+    ],
+    [
+     146,
+     222,
+     "sentence"
+    ],
+    [
+     223,
+     322,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 331915,
+   "title": "אנימניאקס",
+   "file": "028.txt",
+   "lead_sha256": "c26ef4c9aaae2e57a28a27066ddd7e21229bdc8df2d443a21927767bbd4beffe",
+   "segments": [
+    [
+     0,
+     143,
+     "sentence"
+    ],
+    [
+     144,
+     311,
+     "sentence"
+    ],
+    [
+     312,
+     421,
+     "sentence"
+    ],
+    [
+     422,
+     485,
+     "sentence"
+    ],
+    [
+     487,
+     533,
+     "sentence"
+    ],
+    [
+     534,
+     626,
+     "sentence"
+    ],
+    [
+     627,
+     668,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 511880,
+   "title": "מנזר פאונטיינז",
+   "file": "029.txt",
+   "lead_sha256": "323c8c0655c8ab53cc4662e11e1ba843b926c2cc7eb2654eec044e1965c3e250",
+   "segments": [
+    [
+     0,
+     114,
+     "sentence"
+    ],
+    [
+     115,
+     216,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 23218,
+   "title": "עכבישאים",
+   "file": "030.txt",
+   "lead_sha256": "c1f399bfbd9c01bb2eb6afdb479834b3252dacbfcdf2e66cc8a201716a2877df",
+   "segments": [
+    [
+     0,
+     96,
+     "sentence"
+    ],
+    [
+     97,
+     197,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 7866,
+   "title": "הסירנות של טיטאן",
+   "file": "031.txt",
+   "lead_sha256": "12a83bda9cdc92389b43e8de2d7325247a419b4f796fa587d01500d13f60f97d",
+   "segments": [
+    [
+     0,
+     84,
+     "sentence"
+    ],
+    [
+     85,
+     163,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 478160,
+   "title": "כביש 293",
+   "file": "032.txt",
+   "lead_sha256": "6ce18565be4b9ed6c5b007170c5a30931220ff5931ec097b73967b6e7f3e5996",
+   "segments": [
+    [
+     0,
+     118,
+     "sentence"
+    ],
+    [
+     119,
+     134,
+     "sentence"
+    ],
+    [
+     136,
+     261,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 6247,
+   "title": "משחק",
+   "file": "033.txt",
+   "lead_sha256": "ca15709d1aed2f28f7a4ed7f63a68a9ab3b72f6bc4edd566a4966853fb355f4a",
+   "segments": [
+    [
+     0,
+     78,
+     "sentence"
+    ],
+    [
+     79,
+     137,
+     "sentence"
+    ],
+    [
+     139,
+     216,
+     "sentence"
+    ],
+    [
+     217,
+     273,
+     "sentence"
+    ],
+    [
+     274,
+     303,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 474835,
+   "title": "ריצ'רקר",
+   "file": "034.txt",
+   "lead_sha256": "b1cca029a86ff4040799514d378342797fdbf85ec547b4412451a853330c86bf",
+   "segments": [
+    [
+     0,
+     99,
+     "sentence"
+    ],
+    [
+     100,
+     144,
+     "sentence"
+    ],
+    [
+     145,
+     229,
+     "sentence"
+    ],
+    [
+     230,
+     313,
+     "sentence"
+    ],
+    [
+     314,
+     398,
+     "sentence"
+    ],
+    [
+     400,
+     527,
+     "sentence"
+    ],
+    [
+     529,
+     617,
+     "sentence"
+    ],
+    [
+     618,
+     735,
+     "sentence"
+    ],
+    [
+     736,
+     924,
+     "sentence"
+    ],
+    [
+     925,
+     998,
+     "sentence"
+    ],
+    [
+     999,
+     1090,
+     "sentence"
+    ],
+    [
+     1092,
+     1222,
+     "sentence"
+    ],
+    [
+     1223,
+     1378,
+     "sentence"
+    ],
+    [
+     1380,
+     1463,
+     "sentence"
+    ],
+    [
+     1464,
+     1578,
+     "sentence"
+    ],
+    [
+     1579,
+     1661,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 7108,
+   "title": "אבעבועות רוח",
+   "file": "035.txt",
+   "lead_sha256": "60fabb6cb3f8054f41d93be854fe194f040362a1af9bcd6f0e82ad65557eb3bc",
+   "segments": [
+    [
+     0,
+     179,
+     "sentence"
+    ],
+    [
+     180,
+     275,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 544441,
+   "title": "אמנת האופיום הבינלאומית",
+   "file": "036.txt",
+   "lead_sha256": "7a8996ea4ea41108f7a666d744f1bb3c53a66aa5edb9117787948980ee318dd2",
+   "segments": [
+    [
+     0,
+     99,
+     "sentence"
+    ],
+    [
+     100,
+     226,
+     "sentence"
+    ],
+    [
+     227,
+     333,
+     "sentence"
+    ],
+    [
+     334,
+     557,
+     "sentence"
+    ],
+    [
+     559,
+     624,
+     "sentence"
+    ],
+    [
+     625,
+     684,
+     "sentence"
+    ],
+    [
+     686,
+     770,
+     "sentence"
+    ],
+    [
+     771,
+     969,
+     "sentence"
+    ],
+    [
+     970,
+     1066,
+     "sentence"
+    ],
+    [
+     1068,
+     1228,
+     "sentence"
+    ],
+    [
+     1229,
+     1286,
+     "sentence"
+    ],
+    [
+     1287,
+     1707,
+     "sentence"
+    ],
+    [
+     1709,
+     1809,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 68956,
+   "title": "קרבין",
+   "file": "037.txt",
+   "lead_sha256": "d1b0d894db6b13d15997edf5e24f3341836fc55ce243710ff5f5dc873189c2c0",
+   "segments": [
+    [
+     0,
+     30,
+     "sentence"
+    ],
+    [
+     31,
+     171,
+     "sentence"
+    ],
+    [
+     173,
+     305,
+     "sentence"
+    ],
+    [
+     307,
+     430,
+     "sentence"
+    ],
+    [
+     431,
+     573,
+     "sentence"
+    ],
+    [
+     574,
+     664,
+     "sentence"
+    ],
+    [
+     665,
+     762,
+     "sentence"
+    ],
+    [
+     763,
+     870,
+     "sentence"
+    ],
+    [
+     871,
+     959,
+     "sentence"
+    ],
+    [
+     960,
+     1008,
+     "sentence"
+    ],
+    [
+     1009,
+     1069,
+     "sentence"
+    ],
+    [
+     1071,
+     1129,
+     "sentence"
+    ],
+    [
+     1130,
+     1385,
+     "sentence"
+    ],
+    [
+     1386,
+     1433,
+     "sentence"
+    ],
+    [
+     1435,
+     1532,
+     "sentence"
+    ],
+    [
+     1533,
+     1697,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 1399,
+   "title": "כולכיתיים",
+   "file": "038.txt",
+   "lead_sha256": "da1a674ff1950b669054d554c3377012eb6df673c686ac721a106433df0e96ed",
+   "segments": [
+    [
+     0,
+     91,
+     "sentence"
+    ],
+    [
+     92,
+     208,
+     "sentence"
+    ],
+    [
+     209,
+     285,
+     "sentence"
+    ],
+    [
+     286,
+     363,
+     "sentence"
+    ],
+    [
+     365,
+     550,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 2764,
+   "title": "יצחק נבון",
+   "file": "039.txt",
+   "lead_sha256": "dbf436c3fd4279b535ca2bfc9c1d655ebfd2f6c7edd775daf5fd7a1486003ab6",
+   "segments": [
+    [
+     0,
+     155,
+     "sentence"
+    ],
+    [
+     156,
+     206,
+     "sentence"
+    ],
+    [
+     207,
+     266,
+     "sentence"
+    ],
+    [
+     268,
+     350,
+     "sentence"
+    ],
+    [
+     351,
+     406,
+     "sentence"
+    ],
+    [
+     407,
+     476,
+     "sentence"
+    ],
+    [
+     477,
+     550,
+     "sentence"
+    ],
+    [
+     551,
+     608,
+     "sentence"
+    ],
+    [
+     609,
+     670,
+     "sentence"
+    ],
+    [
+     671,
+     786,
+     "sentence"
+    ],
+    [
+     787,
+     898,
+     "sentence"
+    ],
+    [
+     899,
+     980,
+     "sentence"
+    ],
+    [
+     981,
+     1064,
+     "sentence"
+    ],
+    [
+     1066,
+     1137,
+     "sentence"
+    ],
+    [
+     1138,
+     1312,
+     "sentence"
+    ],
+    [
+     1314,
+     1406,
+     "sentence"
+    ],
+    [
+     1407,
+     1541,
+     "sentence"
+    ],
+    [
+     1542,
+     1786,
+     "sentence"
+    ],
+    [
+     1788,
+     1877,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 264359,
+   "title": "קלאופטרה תאה, מלכת הממלכה הסלאוקית",
+   "file": "040.txt",
+   "lead_sha256": "32ca0e19f1d8cdd9a58f5a6e6264b4a8037c48be25997d38da1592c00ed7648a",
+   "segments": [
+    [
+     0,
+     95,
+     "sentence"
+    ],
+    [
+     96,
+     142,
+     "sentence"
+    ],
+    [
+     144,
+     223,
+     "sentence"
+    ],
+    [
+     225,
+     281,
+     "sentence"
+    ],
+    [
+     282,
+     351,
+     "sentence"
+    ],
+    [
+     353,
+     448,
+     "sentence"
+    ],
+    [
+     449,
+     531,
+     "sentence"
+    ],
+    [
+     532,
+     637,
+     "sentence"
+    ],
+    [
+     638,
+     742,
+     "sentence"
+    ],
+    [
+     744,
+     780,
+     "sentence"
+    ],
+    [
+     781,
+     884,
+     "sentence"
+    ],
+    [
+     885,
+     1023,
+     "sentence"
+    ],
+    [
+     1024,
+     1080,
+     "sentence"
+    ],
+    [
+     1082,
+     1205,
+     "sentence"
+    ],
+    [
+     1206,
+     1275,
+     "sentence"
+    ],
+    [
+     1277,
+     1365,
+     "sentence"
+    ],
+    [
+     1366,
+     1422,
+     "sentence"
+    ],
+    [
+     1423,
+     1494,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 375301,
+   "title": "רובוטריקים (סרט)",
+   "file": "041.txt",
+   "lead_sha256": "c243fd06ee3ff360c060e601016cfc13e6cac820edef4ad33f57dfaf95f06962",
+   "segments": [
+    [
+     0,
+     154,
+     "sentence"
+    ],
+    [
+     155,
+     210,
+     "sentence"
+    ],
+    [
+     211,
+     439,
+     "sentence"
+    ],
+    [
+     440,
+     520,
+     "sentence"
+    ],
+    [
+     522,
+     566,
+     "sentence"
+    ],
+    [
+     567,
+     769,
+     "sentence"
+    ],
+    [
+     770,
+     802,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 273796,
+   "title": "מוטי פליישר",
+   "file": "042.txt",
+   "lead_sha256": "c0e96500c537f2a5a5b16a48cedff120a0ca75d7858ad8e8bfb50895abf269cb",
+   "segments": [
+    [
+     0,
+     129,
+     "sentence"
+    ],
+    [
+     130,
+     191,
+     "sentence"
+    ],
+    [
+     192,
+     284,
+     "sentence"
+    ],
+    [
+     285,
+     341,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 241330,
+   "title": "תלום-קשקשים מצוי",
+   "file": "043.txt",
+   "lead_sha256": "f4270afb4c2ab606d00654ec50893183a9a82a3e78240112f28c3cd202b5b5de",
+   "segments": [
+    [
+     0,
+     115,
+     "sentence"
+    ],
+    [
+     116,
+     169,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 89390,
+   "title": "ונוס ממילו",
+   "file": "044.txt",
+   "lead_sha256": "ad82ccbc7245bece5ee388d89a72357c7fa619db674e7cd72bac611c2350c6af",
+   "segments": [
+    [
+     0,
+     67,
+     "sentence"
+    ],
+    [
+     68,
+     162,
+     "sentence"
+    ],
+    [
+     164,
+     219,
+     "sentence"
+    ],
+    [
+     220,
+     300,
+     "sentence"
+    ],
+    [
+     302,
+     407,
+     "sentence"
+    ],
+    [
+     409,
+     489,
+     "sentence"
+    ],
+    [
+     490,
+     579,
+     "sentence"
+    ],
+    [
+     580,
+     646,
+     "sentence"
+    ],
+    [
+     648,
+     711,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 188125,
+   "title": "פרי העץ המורעל",
+   "file": "045.txt",
+   "lead_sha256": "608f8d9a0419c13946ede7301603387fbf5f1dcb1d6686638bc7dbc8ffd3aee5",
+   "segments": [
+    [
+     0,
+     208,
+     "sentence"
+    ],
+    [
+     209,
+     293,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 154435,
+   "title": "עקמת",
+   "file": "046.txt",
+   "lead_sha256": "4afe44b45035fa82e23f1107c0dbcfea78e7b9d7281226532d6ec1a350de6f7c",
+   "segments": [
+    [
+     0,
+     139,
+     "sentence"
+    ],
+    [
+     140,
+     211,
+     "sentence"
+    ],
+    [
+     213,
+     320,
+     "sentence"
+    ],
+    [
+     322,
+     433,
+     "sentence"
+    ],
+    [
+     435,
+     507,
+     "sentence"
+    ],
+    [
+     508,
+     536,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 245949,
+   "title": "ברכת הבנים",
+   "file": "047.txt",
+   "lead_sha256": "b5cdcda7660ad5cbc9594d876c90a11868ecbb9f751642d11c21b8d7be6262a3",
+   "segments": [
+    [
+     0,
+     150,
+     "sentence"
+    ],
+    [
+     151,
+     201,
+     "sentence"
+    ],
+    [
+     203,
+     257,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 481053,
+   "title": "תחום אפור",
+   "file": "048.txt",
+   "lead_sha256": "1754aa4f4881a26fd6bcd1632e0aef903193aef581b23137b4f54c6b3e962116",
+   "segments": [
+    [
+     0,
+     88,
+     "sentence"
+    ],
+    [
+     89,
+     160,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 242309,
+   "title": "כיפה גאודזית",
+   "file": "049.txt",
+   "lead_sha256": "caaf66d061bec6d756c95598a3ec850508a494a8389a4274e4948d3778bad533",
+   "segments": [
+    [
+     0,
+     172,
+     "sentence"
+    ],
+    [
+     173,
+     215,
+     "sentence"
+    ],
+    [
+     216,
+     292,
+     "sentence"
+    ],
+    [
+     293,
+     435,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 338019,
+   "title": "הפארק הלאומי אבל טסמן",
+   "file": "050.txt",
+   "lead_sha256": "d23c88ac1bbae90e82332783b62466f91c88eec466c5ccc08b145c473b8bdb2b",
+   "segments": [
+    [
+     0,
+     173,
+     "sentence"
+    ],
+    [
+     174,
+     265,
+     "sentence"
+    ],
+    [
+     267,
+     397,
+     "sentence"
+    ],
+    [
+     398,
+     455,
+     "sentence"
+    ],
+    [
+     456,
+     521,
+     "sentence"
+    ],
+    [
+     523,
+     588,
+     "sentence"
+    ],
+    [
+     589,
+     649,
+     "sentence"
+    ],
+    [
+     650,
+     746,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 511667,
+   "title": "סרט טלפון לבן",
+   "file": "051.txt",
+   "lead_sha256": "532320fa2858fc7f57258e2eaaeb92488a61476546ea7b1f6174327c612dba97",
+   "segments": [
+    [
+     0,
+     151,
+     "sentence"
+    ],
+    [
+     152,
+     307,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 395916,
+   "title": "ז'אן-מארי לוסטיז'ה",
+   "file": "052.txt",
+   "lead_sha256": "642a886cc3904bc3ad4e22314ef0dd03097ed251533910ef3c9d44fa8e875df0",
+   "segments": [
+    [
+     0,
+     151,
+     "sentence"
+    ],
+    [
+     153,
+     173,
+     "sentence"
+    ],
+    [
+     174,
+     209,
+     "sentence"
+    ],
+    [
+     210,
+     350,
+     "sentence"
+    ],
+    [
+     351,
+     449,
+     "sentence"
+    ],
+    [
+     450,
+     517,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 564770,
+   "title": "כביש 805",
+   "file": "053.txt",
+   "lead_sha256": "ef3927eeb377c2889242980dba2cd6462ea8ccd0a0fd96d099a92f112c4a5797",
+   "segments": [
+    [
+     0,
+     128,
+     "sentence"
+    ],
+    [
+     129,
+     176,
+     "sentence"
+    ],
+    [
+     177,
+     201,
+     "sentence"
+    ],
+    [
+     203,
+     316,
+     "sentence"
+    ],
+    [
+     317,
+     367,
+     "sentence"
+    ],
+    [
+     369,
+     409,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 425180,
+   "title": "מייפל ליף גארדנס",
+   "file": "054.txt",
+   "lead_sha256": "b5b8733ef684174b0e81e27eac9f9b6fa6fd58da27f609e99a614fa0fd67a933",
+   "segments": [
+    [
+     0,
+     114,
+     "sentence"
+    ],
+    [
+     116,
+     178,
+     "sentence"
+    ],
+    [
+     179,
+     332,
+     "sentence"
+    ],
+    [
+     333,
+     408,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 583336,
+   "title": "גואה העתיקה",
+   "file": "055.txt",
+   "lead_sha256": "92f82cdea0b84b494ea3b3f303257f013520a722355de6f4e6513ff87b4b0abd",
+   "segments": [
+    [
+     0,
+     110,
+     "sentence"
+    ],
+    [
+     111,
+     163,
+     "sentence"
+    ],
+    [
+     164,
+     282,
+     "sentence"
+    ],
+    [
+     283,
+     420,
+     "sentence"
+    ],
+    [
+     421,
+     461,
+     "sentence"
+    ],
+    [
+     462,
+     509,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 96537,
+   "title": "כלוביס הראשון",
+   "file": "056.txt",
+   "lead_sha256": "3f3b0e42b89b62c8aa830ab4059dbba912f2e767a2a6add7737bd79f23eba6b4",
+   "segments": [
+    [
+     0,
+     242,
+     "sentence"
+    ],
+    [
+     243,
+     343,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 10080,
+   "title": "תקינות פוליטית",
+   "file": "057.txt",
+   "lead_sha256": "2f10f118ae17879c886338483ccffb1c5e1eb855f533f2dede665c269fc31069",
+   "segments": [
+    [
+     0,
+     217,
+     "sentence"
+    ],
+    [
+     218,
+     442,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 25216,
+   "title": "רגטיים",
+   "file": "058.txt",
+   "lead_sha256": "d6dcf4024c44f2aa7c4c9ee367d78936fec042c1ce94db2efa39670830f5554d",
+   "segments": [
+    [
+     0,
+     73,
+     "sentence"
+    ],
+    [
+     75,
+     121,
+     "sentence"
+    ],
+    [
+     122,
+     267,
+     "sentence"
+    ],
+    [
+     268,
+     440,
+     "sentence"
+    ],
+    [
+     441,
+     669,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 14326,
+   "title": "אנטי-ציקלון",
+   "file": "059.txt",
+   "lead_sha256": "525bde67ea3c00dbb259137afc8a90ed455c95232a5c7f29fc4ecd23aa2053f7",
+   "segments": [
+    [
+     0,
+     165,
+     "sentence"
+    ],
+    [
+     167,
+     241,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 349587,
+   "title": "זואיסיט",
+   "file": "060.txt",
+   "lead_sha256": "cd3beb744d53c5c75b2b0e2e0b3ffa23510e91572fccbac7e488579d5ee866b8",
+   "segments": [
+    [
+     0,
+     215,
+     "sentence"
+    ],
+    [
+     217,
+     455,
+     "sentence"
+    ],
+    [
+     456,
+     532,
+     "sentence"
+    ],
+    [
+     533,
+     672,
+     "sentence"
+    ],
+    [
+     673,
+     736,
+     "sentence"
+    ],
+    [
+     738,
+     834,
+     "sentence"
+    ],
+    [
+     835,
+     988,
+     "sentence"
+    ],
+    [
+     990,
+     1069,
+     "sentence"
+    ],
+    [
+     1070,
+     1154,
+     "sentence"
+    ],
+    [
+     1155,
+     1215,
+     "sentence"
+    ],
+    [
+     1216,
+     1285,
+     "sentence"
+    ],
+    [
+     1286,
+     1374,
+     "sentence"
+    ],
+    [
+     1375,
+     1436,
+     "sentence"
+    ],
+    [
+     1438,
+     1574,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 231471,
+   "title": "אלבסטר",
+   "file": "061.txt",
+   "lead_sha256": "ffc8ec5af48745f1dcbd738d2e44582fe4198608c55e188c3f53f08400bf4cb0",
+   "segments": [
+    [
+     0,
+     210,
+     "sentence"
+    ],
+    [
+     211,
+     287,
+     "sentence"
+    ],
+    [
+     288,
+     331,
+     "sentence"
+    ],
+    [
+     333,
+     388,
+     "sentence"
+    ],
+    [
+     389,
+     579,
+     "sentence"
+    ],
+    [
+     580,
+     698,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 181600,
+   "title": "משפט התיכון",
+   "file": "062.txt",
+   "lead_sha256": "21f5221fdd9d5c9e38d9db7e8b2bb6691d52c2b2c621f80b24a412bd60f5994e",
+   "segments": [
+    [
+     0,
+     128,
+     "sentence"
+    ],
+    [
+     130,
+     180,
+     "sentence"
+    ],
+    [
+     182,
+     315,
+     "sentence"
+    ],
+    [
+     317,
+     372,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 109678,
+   "title": "ארקטורוס (להקה)",
+   "file": "063.txt",
+   "lead_sha256": "f906560edf5c1a158f1df4f91994fe5bb9cd05a6ac64ad7a1d1958b068ada230",
+   "segments": [
+    [
+     0,
+     107,
+     "sentence"
+    ],
+    [
+     108,
+     267,
+     "sentence"
+    ],
+    [
+     269,
+     318,
+     "sentence"
+    ],
+    [
+     319,
+     370,
+     "sentence"
+    ],
+    [
+     371,
+     471,
+     "sentence"
+    ],
+    [
+     472,
+     529,
+     "sentence"
+    ],
+    [
+     531,
+     610,
+     "sentence"
+    ],
+    [
+     612,
+     674,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 297430,
+   "title": "משק לשעת חירום",
+   "file": "064.txt",
+   "lead_sha256": "2eaa166db42060251f50ed6ed8bb77875dc623fffe5725810751199ad15653e1",
+   "segments": [
+    [
+     0,
+     149,
+     "sentence"
+    ],
+    [
+     150,
+     260,
+     "sentence"
+    ],
+    [
+     261,
+     329,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 132395,
+   "title": "דגל האי מאן",
+   "file": "065.txt",
+   "lead_sha256": "f1fc1e3e9362e1e9a149072b3e76828666864f033788734cee56a1eccada8bed",
+   "segments": [
+    [
+     0,
+     75,
+     "sentence"
+    ],
+    [
+     76,
+     110,
+     "sentence"
+    ],
+    [
+     111,
+     181,
+     "sentence"
+    ],
+    [
+     182,
+     242,
+     "sentence"
+    ],
+    [
+     244,
+     274,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 280,
+   "title": "סורק",
+   "file": "066.txt",
+   "lead_sha256": "c01b29908151510cbcce39c9ce719b405d9e5d4603760682139d739cada018f8",
+   "segments": [
+    [
+     0,
+     144,
+     "sentence"
+    ],
+    [
+     146,
+     184,
+     "sentence"
+    ],
+    [
+     185,
+     271,
+     "sentence"
+    ],
+    [
+     272,
+     300,
+     "sentence"
+    ],
+    [
+     301,
+     362,
+     "sentence"
+    ],
+    [
+     363,
+     444,
+     "sentence"
+    ],
+    [
+     445,
+     487,
+     "sentence"
+    ],
+    [
+     488,
+     539,
+     "sentence"
+    ],
+    [
+     540,
+     602,
+     "sentence"
+    ],
+    [
+     603,
+     726,
+     "sentence"
+    ],
+    [
+     728,
+     779,
+     "sentence"
+    ],
+    [
+     780,
+     850,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 449837,
+   "title": "חסידות צ'רנוביל",
+   "file": "067.txt",
+   "lead_sha256": "16d1507b49fa5d621a85bf4cf83405ef549b4908db0fe1f87fd4ce52ee8723c4",
+   "segments": [
+    [
+     0,
+     95,
+     "sentence"
+    ],
+    [
+     96,
+     172,
+     "sentence"
+    ],
+    [
+     173,
+     226,
+     "sentence"
+    ],
+    [
+     227,
+     296,
+     "sentence"
+    ],
+    [
+     297,
+     336,
+     "sentence"
+    ],
+    [
+     337,
+     391,
+     "sentence"
+    ],
+    [
+     393,
+     790,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 34880,
+   "title": "חד-תאיים",
+   "file": "068.txt",
+   "lead_sha256": "ebdd446fac7f27174e2361e5d669c28398d2eecbf57d86db76469374e2fa4189",
+   "segments": [
+    [
+     0,
+     229,
+     "sentence"
+    ],
+    [
+     230,
+     288,
+     "sentence"
+    ],
+    [
+     289,
+     383,
+     "sentence"
+    ],
+    [
+     384,
+     495,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 514377,
+   "title": "קארל הרומאדקה",
+   "file": "069.txt",
+   "lead_sha256": "4d4afbdbca8b36c31f81ad8b2f916f888deec0b00e31b0a0ff211a23ef921b73",
+   "segments": [
+    [
+     0,
+     87,
+     "sentence"
+    ],
+    [
+     88,
+     144,
+     "sentence"
+    ],
+    [
+     146,
+     322,
+     "sentence"
+    ],
+    [
+     323,
+     423,
+     "sentence"
+    ],
+    [
+     425,
+     439,
+     "sentence"
+    ],
+    [
+     440,
+     449,
+     "sentence"
+    ],
+    [
+     450,
+     459,
+     "sentence"
+    ],
+    [
+     460,
+     468,
+     "sentence"
+    ],
+    [
+     469,
+     556,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 342050,
+   "title": "יואש צידון",
+   "file": "070.txt",
+   "lead_sha256": "dc41ee82a94ca55f721b3c8161265f1e423f84fbae962ea56c36ad8a73688af7",
+   "segments": [
+    [
+     0,
+     118,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 8187,
+   "title": "סמכות",
+   "file": "071.txt",
+   "lead_sha256": "ac37da637df0f8558c14f006c4355db649be6429229bc0cabba48e83e1f2345d",
+   "segments": [
+    [
+     0,
+     82,
+     "sentence"
+    ],
+    [
+     83,
+     142,
+     "sentence"
+    ],
+    [
+     143,
+     226,
+     "sentence"
+    ],
+    [
+     228,
+     351,
+     "sentence"
+    ],
+    [
+     353,
+     389,
+     "sentence"
+    ],
+    [
+     390,
+     478,
+     "sentence"
+    ],
+    [
+     479,
+     604,
+     "sentence"
+    ],
+    [
+     606,
+     785,
+     "sentence"
+    ],
+    [
+     786,
+     818,
+     "sentence"
+    ],
+    [
+     820,
+     912,
+     "sentence"
+    ],
+    [
+     913,
+     1056,
+     "sentence"
+    ],
+    [
+     1057,
+     1125,
+     "sentence"
+    ],
+    [
+     1126,
+     1256,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 68743,
+   "title": "שדה המספרים הניתנים לבנייה",
+   "file": "072.txt",
+   "lead_sha256": "3c51afdd1cb55d20b842bfca931919ca0a0a7d52f22511d6224debe78ad18904",
+   "segments": [
+    [
+     0,
+     82,
+     "sentence"
+    ],
+    [
+     84,
+     204,
+     "sentence"
+    ],
+    [
+     205,
+     439,
+     "sentence"
+    ],
+    [
+     441,
+     537,
+     "sentence"
+    ],
+    [
+     538,
+     585,
+     "sentence"
+    ],
+    [
+     586,
+     666,
+     "sentence"
+    ],
+    [
+     668,
+     837,
+     "sentence"
+    ],
+    [
+     838,
+     982,
+     "sentence"
+    ],
+    [
+     983,
+     1040,
+     "sentence"
+    ],
+    [
+     1041,
+     1146,
+     "sentence"
+    ],
+    [
+     1148,
+     1320,
+     "sentence"
+    ],
+    [
+     1321,
+     1417,
+     "sentence"
+    ],
+    [
+     1418,
+     1555,
+     "sentence"
+    ],
+    [
+     1556,
+     1679,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 51986,
+   "title": "בעיטה",
+   "file": "073.txt",
+   "lead_sha256": "8d7d1e6abde82ae9aff55e5bf91acaef17b271e5ae4f6c4ed42746940758e7d5",
+   "segments": [
+    [
+     0,
+     78,
+     "sentence"
+    ],
+    [
+     79,
+     129,
+     "sentence"
+    ],
+    [
+     130,
+     198,
+     "sentence"
+    ],
+    [
+     200,
+     282,
+     "sentence"
+    ],
+    [
+     283,
+     344,
+     "sentence"
+    ],
+    [
+     345,
+     436,
+     "sentence"
+    ],
+    [
+     438,
+     484,
+     "sentence"
+    ],
+    [
+     485,
+     551,
+     "sentence"
+    ],
+    [
+     553,
+     637,
+     "sentence"
+    ],
+    [
+     638,
+     714,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 328294,
+   "title": "עושה שוק",
+   "file": "074.txt",
+   "lead_sha256": "25e6a8d2cda7bcd902df33004120c9198c4cba3d1e6ca159580ed77c22accfeb",
+   "segments": [
+    [
+     0,
+     208,
+     "sentence"
+    ],
+    [
+     209,
+     331,
+     "sentence"
+    ],
+    [
+     332,
+     496,
+     "sentence"
+    ],
+    [
+     497,
+     542,
+     "sentence"
+    ],
+    [
+     543,
+     684,
+     "sentence"
+    ],
+    [
+     686,
+     842,
+     "sentence"
+    ],
+    [
+     844,
+     913,
+     "sentence"
+    ],
+    [
+     915,
+     985,
+     "sentence"
+    ],
+    [
+     986,
+     1023,
+     "sentence"
+    ],
+    [
+     1025,
+     1085,
+     "sentence"
+    ],
+    [
+     1086,
+     1135,
+     "sentence"
+    ],
+    [
+     1137,
+     1198,
+     "sentence"
+    ],
+    [
+     1199,
+     1288,
+     "sentence"
+    ],
+    [
+     1289,
+     1407,
+     "sentence"
+    ],
+    [
+     1409,
+     1565,
+     "sentence"
+    ],
+    [
+     1567,
+     1663,
+     "sentence"
+    ],
+    [
+     1664,
+     1756,
+     "sentence"
+    ],
+    [
+     1757,
+     1832,
+     "sentence"
+    ],
+    [
+     1834,
+     1968,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 181804,
+   "title": "יעל ישראל",
+   "file": "075.txt",
+   "lead_sha256": "fb5a055e59cffaa55c6a5ca608db31f4d152f1c6b6ade0f7f7bc7172846743f7",
+   "segments": [
+    [
+     0,
+     84,
+     "sentence"
+    ],
+    [
+     85,
+     186,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 203481,
+   "title": "נבחרת ליבריה בכדורגל",
+   "file": "076.txt",
+   "lead_sha256": "004eef688fe02d0c7ad0ee892399275515e07ad192ebe19e95d9c5484d1d504d",
+   "segments": [
+    [
+     0,
+     89,
+     "sentence"
+    ],
+    [
+     91,
+     312,
+     "sentence"
+    ],
+    [
+     313,
+     417,
+     "sentence"
+    ],
+    [
+     419,
+     569,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 444940,
+   "title": "NO אקזיט",
+   "file": "077.txt",
+   "lead_sha256": "1c794221f0f0c1155aed16113d6e732982bbd43f744a9a945281dd33fc7235d7",
+   "segments": [
+    [
+     0,
+     72,
+     "sentence"
+    ],
+    [
+     74,
+     239,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 596075,
+   "title": "נלסון רוקפלר",
+   "file": "078.txt",
+   "lead_sha256": "48e439c357b9b3cacfc94cfb47857d3637c4ece956e98d52c24b048d53a732b6",
+   "segments": [
+    [
+     0,
+     124,
+     "sentence"
+    ],
+    [
+     125,
+     220,
+     "sentence"
+    ],
+    [
+     221,
+     305,
+     "sentence"
+    ],
+    [
+     306,
+     391,
+     "sentence"
+    ],
+    [
+     392,
+     418,
+     "sentence"
+    ],
+    [
+     420,
+     672,
+     "sentence"
+    ],
+    [
+     674,
+     772,
+     "sentence"
+    ],
+    [
+     773,
+     839,
+     "sentence"
+    ],
+    [
+     840,
+     993,
+     "sentence"
+    ],
+    [
+     994,
+     1031,
+     "sentence"
+    ],
+    [
+     1032,
+     1123,
+     "sentence"
+    ],
+    [
+     1124,
+     1175,
+     "sentence"
+    ],
+    [
+     1177,
+     1267,
+     "sentence"
+    ],
+    [
+     1268,
+     1320,
+     "sentence"
+    ],
+    [
+     1321,
+     1414,
+     "sentence"
+    ],
+    [
+     1415,
+     1539,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 58641,
+   "title": "קיל",
+   "file": "079.txt",
+   "lead_sha256": "cabe6a530161414dc7c40c2e4707b1502354852b68565b4ec1ad7fd65963a7e6",
+   "segments": [
+    [
+     0,
+     80,
+     "sentence"
+    ],
+    [
+     82,
+     173,
+     "sentence"
+    ],
+    [
+     174,
+     280,
+     "sentence"
+    ],
+    [
+     281,
+     363,
+     "sentence"
+    ],
+    [
+     364,
+     414,
+     "sentence"
+    ],
+    [
+     415,
+     438,
+     "sentence"
+    ],
+    [
+     440,
+     520,
+     "sentence"
+    ],
+    [
+     521,
+     582,
+     "sentence"
+    ],
+    [
+     583,
+     713,
+     "sentence"
+    ],
+    [
+     714,
+     841,
+     "sentence"
+    ]
+   ]
+  },
+  {
+   "page_id": 203120,
+   "title": "מכונת כתיבה",
+   "file": "080.txt",
+   "lead_sha256": "ef5b77636005b669860c38d05d396fb2bda036d63fa92de0624d727be8cef178",
+   "segments": [
+    [
+     0,
+     114,
+     "sentence"
+    ],
+    [
+     115,
+     258,
+     "sentence"
+    ],
+    [
+     260,
+     468,
+     "sentence"
+    ],
+    [
+     470,
+     601,
+     "sentence"
+    ],
+    [
+     602,
+     818,
+     "sentence"
+    ],
+    [
+     820,
+     905,
+     "sentence"
+    ],
+    [
+     906,
+     973,
+     "sentence"
+    ],
+    [
+     975,
+     1138,
+     "sentence"
+    ],
+    [
+     1140,
+     1188,
+     "sentence"
+    ],
+    [
+     1189,
+     1332,
+     "sentence"
+    ],
+    [
+     1333,
+     1406,
+     "sentence"
+    ],
+    [
+     1408,
+     1498,
+     "sentence"
+    ],
+    [
+     1499,
+     1687,
+     "sentence"
+    ],
+    [
+     1688,
+     1857,
+     "sentence"
+    ]
+   ]
+  }
+ ]
+}

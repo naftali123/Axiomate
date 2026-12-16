@@ -4,7 +4,7 @@ Rule (also copied into the manifest): the source is one file of a fixed Hugging 
 (SOURCE below, pinned to a dataset commit and checked by its SHA-256). Articles are taken in order of the SHA-256 of
 their title, skipping titles that start with "רשימת" or contain "פירושונים". From each, the lead: the paragraphs
 (separated by a blank line) before the first paragraph that holds a single line break (a section title, list or
-table). Sentences are cut by the Hebrew segmenter, kind `sentence`, 4 to 40 words, with no trace of dropped text (two
+table) or is a heading by spec 001's rule (short, with no final punctuation). Sentences are cut by the Hebrew segmenter, kind `sentence`, 4 to 40 words, with no trace of dropped text (two
 spaces, a space before `, . ; : )`, a space after `(`, or an end in `:` or `..`), and drawn alternately with and
 without a cue word, at most six per article, until the quota is met.
 
@@ -49,7 +49,8 @@ GAP = re.compile(r"  | [,.;:)]|\( |:$|\.\.$")
 RULE = (
     "Source: one file of a fixed Hugging Face snapshot of Hebrew Wikipedia, pinned to a dataset commit and checked by "
     "SHA-256. Articles: in order of the SHA-256 of the title, skipping titles that start with 'רשימת' or contain "
-    "'פירושונים'. Lead: the paragraphs before the first paragraph that holds a single line break. Sentences: Hebrew "
+    "'פירושונים'. Lead: the paragraphs before the first paragraph that holds a single line break or is a heading (short, no final "
+    "punctuation). Sentences: Hebrew "
     "segmenter, kind sentence, 4 to 40 words, no trace of dropped text (two spaces, a space before , . ; : ) or "
     "after (, an end in : or ..). Cue word: a word stripped of punctuation and of a leading ו, ש, וש or "
     "כש equal to one of the cue list. Draw: walk articles and sentences in order; take a sentence when its class "
@@ -80,13 +81,19 @@ def article_order(titles: list[str]) -> list[int]:
 
 
 def extract_lead(text: str) -> str:
-    """The paragraphs before the first paragraph that holds a single line break, joined by a blank line."""
+    """The paragraphs before the first paragraph that holds a single line break or is a heading (one segment of
+    kind `heading` by the segmenter's rule), joined by a blank line."""
     lead = []
     for paragraph in text.split("\n\n"):
-        if "\n" in paragraph.strip("\n"):
+        paragraph = paragraph.strip("\n")
+        if "\n" in paragraph:
             break
-        if paragraph.strip():
-            lead.append(paragraph.strip())
+        if not paragraph.strip():
+            continue
+        cut = segment(paragraph.strip(), "text")
+        if len(cut) == 1 and cut[0].kind == "heading":
+            break
+        lead.append(paragraph.strip())
     return "\n\n".join(lead)
 
 

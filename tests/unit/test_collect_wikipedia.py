@@ -26,6 +26,7 @@ def test_extract_lead_stops_at_the_first_paragraph_with_a_line_break():
     assert cw.extract_lead(text) == "פסקה ראשונה. עוד משפט.\n\nפסקה שנייה."
     assert cw.extract_lead("רק פסקה אחת.") == "רק פסקה אחת."
     assert cw.extract_lead("נהוג לחלק לשני תחומים:\nתחום א\nתחום ב") == ""
+    assert cw.extract_lead("פתיחה של הערך.\n\nהיסטוריה\n\nטקסט הפרק.") == "פתיחה של הערך."
 
 
 @pytest.mark.parametrize("text", [

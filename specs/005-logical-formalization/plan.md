@@ -197,7 +197,9 @@ tools/
       start with «רשימת» (lists) or contain «פירושונים» (disambiguation).
     - *Paragraphs*: the lead, that is the paragraphs (separated by a blank
       line) before the first paragraph that holds a single line break (a
-      section title, a list or a table). The article's text is stored
+      section title, a list or a table) or is a heading by spec 001's rule
+      (short, with no final punctuation; in this snapshot a section title
+      often stands as a paragraph of its own). The article's text is stored
       unchanged with its hash.
     - *Sentences*: cut by the Hebrew segmenter of decision 2; only segments of
       kind `sentence` of 4 to 40 words count, and only those with no trace of
