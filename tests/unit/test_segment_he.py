@@ -83,3 +83,32 @@ def test_the_result_is_a_pure_function_of_the_text():
 
 def test_it_is_the_segmenter_for_hebrew():
     assert SEGMENTERS["he"] == (SEGMENTER_VERSION, segment)
+
+
+def test_agreement_with_the_confirmed_wikipedia_boundaries_is_at_least_98_percent():
+    """Verification threshold for the Hebrew rules (spec 005, plan decision 2; task T008)."""
+    import hashlib
+    import json
+    import sys
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    sys.path.insert(0, str(root / "tools"))
+    from collect_wikipedia import extract_lead
+
+    labels = json.loads((root / "eval" / "formal" / "boundaries" / "labels.json").read_text(encoding="utf-8"))
+    assert labels["confirmed_by"] and labels["confirmed_on"]
+    total = agreed = 0
+    disagreements = []
+    for article in labels["articles"]:
+        lead = extract_lead((root / "eval" / "formal" / "sources" / article["file"]).read_text(encoding="utf-8"))
+        assert hashlib.sha256(lead.encode("utf-8")).hexdigest() == article["lead_sha256"], article["title"]
+        produced = {(s.start, s.end, s.kind) for s in segment(lead, "text")}
+        for start, end, kind in article["segments"]:
+            total += 1
+            if (start, end, kind) in produced:
+                agreed += 1
+            else:
+                disagreements.append(f"{article['title']}: {lead[start:end][:90]}")
+    assert total >= 200
+    assert agreed / total >= 0.98, f"{agreed}/{total}\n" + "\n".join(disagreements)

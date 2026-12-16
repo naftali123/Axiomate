@@ -11,7 +11,6 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import collect_wikipedia as cw  # noqa: E402
 
-FIXTURES = ROOT / "tests" / "fixtures" / "wikipedia"
 
 
 def test_article_order_is_by_title_hash_and_skips_lists_and_disambiguation():

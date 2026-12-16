@@ -1,6 +1,6 @@
 """Draft the sentence-boundary labels of the Wikipedia leads for the owner to confirm (spec 005, task T008).
 
-Writes `eval/formal/boundaries/draft.json` (the segments the Hebrew segmenter cuts in each lead, with offsets into
+Writes `eval/formal/boundaries/draft.json` (once confirmed, kept as `labels.json`) (the segments the Hebrew segmenter cuts in each lead, with offsets into
 the lead) and `eval/formal/boundaries/review.md` (the same, one segment per line, in Hebrew, for review). Because the
 draft comes from the rules being measured, the review lists first every place where an independent naive rule (a
 sentence ends at `.`, `!` or `?` followed by whitespace) disagrees with them, so that those are looked at, not

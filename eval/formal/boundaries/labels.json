@@ -1,8 +1,8 @@
 {
  "segmenter_version": "1",
  "drafted_by": "segmenter",
- "confirmed_by": null,
- "confirmed_on": null,
+ "confirmed_by": "owner",
+ "confirmed_on": "2026-12-16",
  "articles": [
   {
    "page_id": 167585,
@@ -3384,5 +3384,6 @@
     ]
    ]
   }
- ]
+ ],
+ "note": "Confirmed by the owner with no corrections. 57.2 (a sentence ending in וכו'.) is kept as one segment, as confirmed."
 }
