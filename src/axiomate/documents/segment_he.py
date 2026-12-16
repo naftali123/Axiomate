@@ -10,7 +10,6 @@ Sentences (inside a prose block)
 A sentence ends at `.`, `!` or `?` (a run of them, such as `?!`) followed by whitespace. Hebrew has no capital
 letters, so none is required. The mark does not end a sentence:
 - inside a number (no whitespace follows it);
-- after a listed abbreviation that ends in geresh or gershayim, in the Hebrew (׳ ״) or ASCII (' ") form;
 - after letters separated by full stops (`מ.ק.`, `ת.ז.`) or a single letter standing alone;
 - inside quotation marks or brackets, or after a quotation mark that never closes (the rest of the block then stays
   one sentence).
@@ -18,6 +17,9 @@ Quotation marks are “ ” „ « » and ASCII `"`. An ASCII `"` between two le
 ASCII `'` is never a quotation mark. A quotation `"` opens when it follows the start, whitespace or an opening
 bracket or dash, and closes otherwise. Brackets ( ) [ ] also count as depth. Niqqud and cantillation (U+0591-U+05C7)
 count as letters. When in doubt the rules do not split.
+
+A Hebrew abbreviation is marked with geresh or gershayim (`וכו'`, `מ'`, `ד"ר`) and takes no full stop, so a full
+stop after one is the end of the sentence (`…אגסים וכו'. אחר כך…`), as any other.
 """
 from __future__ import annotations
 
@@ -25,12 +27,7 @@ import re
 
 from axiomate.documents.segment import Segment, segment_with
 
-SEGMENTER_VERSION = "1"
-
-ABBREVIATIONS = frozenset({
-    "וכו'", "מס'", "עמ'", 'ד"ר', "פרופ'", "גב'", "רח'", "וכד'", 'בע"מ', 'ע"י', "וגו'", "מק'", 'נ"ב', 'כ"ת', 'ת"ד',
-    'ע"פ', "סע'", "פס'", "מ'", "ס'",
-})
+SEGMENTER_VERSION = "2"
 
 _MARK_RUN = re.compile(r"[.!?]+")
 _DOTTED = re.compile(r"(?:[^\W\d_]\.)*[^\W\d_]")
@@ -87,7 +84,5 @@ def _ends_sentence(block: str, start: int, end: int) -> bool:
     words = block[:start].split()
     if not words or block[start - 1].isspace():
         return True
-    word = words[-1].lstrip("([“„«\"").replace("׳", "'").replace("״", '"')
-    if block[start] == "." and _DOTTED.fullmatch(word):
-        return False
-    return word not in ABBREVIATIONS
+    word = words[-1].lstrip("([“„«\"")
+    return not (block[start] == "." and _DOTTED.fullmatch(word))

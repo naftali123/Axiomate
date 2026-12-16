@@ -2275,6 +2275,11 @@
     ],
     [
      218,
+     326,
+     "sentence"
+    ],
+    [
+     327,
      442,
      "sentence"
     ]
@@ -3385,5 +3390,5 @@
    ]
   }
  ],
- "note": "Confirmed by the owner with no corrections. 57.2 (a sentence ending in וכו'.) is kept as one segment, as confirmed."
+ "note": "Confirmed by the owner. 57.2 was first confirmed as one segment, then split after וכו'. on the owner's word (16.12.2026): a Hebrew abbreviation with geresh takes no full stop, so a full stop after it ends the sentence."
 }

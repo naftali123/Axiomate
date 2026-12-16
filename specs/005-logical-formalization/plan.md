@@ -91,8 +91,7 @@ tools/
    Hebrew segmenter it selects.
 
 2. **Hebrew sentence splitting.** A sentence ends at `.`, `!` or `?` followed
-   by whitespace. It does not end inside a number (`3.5`), after an
-   abbreviation from a fixed list (`וכו'`, `מס'`, `עמ'`, `ד"ר`, …), or inside
+   by whitespace. It does not end inside a number (`3.5`), inside
    quotation marks or brackets, or after letters separated by full stops
    (`מ.ק.`, `ת.ז.`) or a single letter standing alone. Gershayim and geresh are accepted in both their Hebrew
    and ASCII forms; a gershayim between letters (`צה"ל`) and a geresh after a
@@ -103,7 +102,11 @@ tools/
    do not split, as in spec 001. Blocks and the heading rule are spec 001's. The rules
    are checked like stage 1 of `verification.md`: boundaries in the
    Wikipedia paragraphs against labels confirmed by the owner, threshold
-   98%.
+   98%. A Hebrew abbreviation is marked with geresh or
+   gershayim (`וכו'`, `מ'`, `ד"ר`) and takes no full stop, so a full stop after
+   one ends the sentence like any other (amended 16.12.2026: a fixed list of
+   abbreviations after which a full stop did not end the sentence was removed,
+   after the owner's boundary labels showed `…וכו'. מחייבי…` as two sentences).
 
 3. **Normalisation before matching.** Niqqud and cantillation are removed,
    the ASCII `"` and `'` are mapped to `״` and `׳`, and final letters are kept

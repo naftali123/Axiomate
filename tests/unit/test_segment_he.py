@@ -1,8 +1,9 @@
 """Hebrew sentence splitting (spec 005, plan decision 2; task T002).
 
 A sentence ends at `.`, `!` or `?` followed by whitespace, unless the mark is
-inside a number, after a listed abbreviation, or inside quotation marks or
-brackets. Gershayim and geresh count in their
+inside a number, after letters separated by full stops, or inside quotation
+marks or brackets. A Hebrew abbreviation takes geresh or gershayim, never a
+full stop, so a full stop after one ends the sentence. Gershayim and geresh count in their
 Hebrew (״ ׳) and ASCII (" ') forms, and a gershayim between letters is never a
 quotation mark. When in doubt, do not split.
 """
@@ -28,10 +29,11 @@ CASES = [
     ("הגובה הוא 3.5 מטרים. זה גבוה.", ["הגובה הוא 3.5 מטרים.", "זה גבוה."]),
     ("המדינה קמה ב־1948. היא קטנה.", ["המדינה קמה ב־1948.", "היא קטנה."]),
     ("המחיר עלה ב־2.75%. זה הרבה.", ["המחיר עלה ב־2.75%.", "זה הרבה."]),
-    # abbreviations, both forms: no split after them when in doubt
-    ("הם הביאו תפוחים, אגסים וכו'. אחר כך הלכו.", ["הם הביאו תפוחים, אגסים וכו'. אחר כך הלכו."]),
-    ("הם הביאו תפוחים, אגסים וכו׳. אחר כך הלכו.", ["הם הביאו תפוחים, אגסים וכו׳. אחר כך הלכו."]),
-    ("ראו עמ'. 5 בספר.", ["ראו עמ'. 5 בספר."]),
+    # an abbreviation takes geresh or gershayim, never a full stop: a full stop after one ends the sentence
+    ("הם הביאו תפוחים, אגסים וכו'. אחר כך הלכו.", ["הם הביאו תפוחים, אגסים וכו'.", "אחר כך הלכו."]),
+    ("הם הביאו תפוחים, אגסים וכו׳. אחר כך הלכו.", ["הם הביאו תפוחים, אגסים וכו׳.", "אחר כך הלכו."]),
+    ("גובה המגדל 40 מ'. הוא נבנה מאבן.", ["גובה המגדל 40 מ'.", "הוא נבנה מאבן."]),
+    ("ראו עמ' 5 בספר. שם זה כתוב.", ["ראו עמ' 5 בספר.", "שם זה כתוב."]),
     # letters separated by full stops, or a single letter, are an abbreviation
     ("המכשיר נקרא מ.ק. 25 בצבא. הוא ישן.", ["המכשיר נקרא מ.ק. 25 בצבא.", "הוא ישן."]),
     ("יש להציג ת.ז. בכניסה. תודה.", ["יש להציג ת.ז. בכניסה.", "תודה."]),
